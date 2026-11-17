@@ -1,0 +1,18 @@
+diff --git a/src/libANGLE/renderer/d3d/d3d11/InputLayoutCache.h b/src/libANGLE/renderer/d3d/d3d11/InputLayoutCache.h
+index a67a3a5b7f..ff67ac6790 100644
+--- a/src/libANGLE/renderer/d3d/d3d11/InputLayoutCache.h
++++ b/src/libANGLE/renderer/d3d/d3d11/InputLayoutCache.h
+@@ -52,7 +52,12 @@ struct hash<rx::PackedAttributeLayout>
+ {
+     size_t operator()(const rx::PackedAttributeLayout &value) const
+     {
+-        return angle::ComputeGenericHash(angle::byte_span_from_ref(value));
++        // Hash the same fields as operator==. PackedAttributeLayout has padding
++        // after numAttributes on 64-bit builds; copies need not preserve it.
++        // Hashing that padding can leave a dangling MRU index after eviction.
++        size_t hash = angle::ComputeGenericHash(angle::as_byte_span(value.attributeData));
++        angle::HashCombine(hash, value.numAttributes);
++        return hash;
+     }
+ };
+ }  // namespace std

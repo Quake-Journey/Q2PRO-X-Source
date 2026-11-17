@@ -1,0 +1,146 @@
+diff --git a/include/livekit/room.h b/include/livekit/room.h
+index 0987c29..3d3a2df 100644
+--- a/include/livekit/room.h
++++ b/include/livekit/room.h
+@@ -173,6 +173,24 @@ public:
+   /// Returns a snapshot of all current remote participants.
+   std::vector<std::shared_ptr<RemoteParticipant>> remoteParticipants() const;
+ 
++  /* Explicit, confirmed, client-initiated leave.
++   *
++   * Sends a LiveKit DisconnectRequest for this room and waits (bounded) for
++   * the DisconnectCallback that confirms the server-side close finished.
++   * Destroying the Room object does NOT perform this: the underlying Rust
++   * room has no close-on-drop, so without an explicit Disconnect the old
++   * identity lingers in the room until a relay/transport timeout.
++   *
++   * Return value:
++   *   true  — the room was not connected, or the close was confirmed within
++   *           timeout_ms.
++   *   false — request failed or the ack did not arrive in time.  The caller
++   *           should then keep the Room object alive (registered in the FFI
++   *           handle table) so the final livekit::shutdown() dispose pass can
++   *           still close it with ClientInitiated as a bounded fallback.
++   */
++  bool Disconnect(int timeout_ms);
++
+   /* Register a handler for incoming text streams on a specific topic.
+    *
+    * When a remote participant opens a text stream with the given topic,
+diff --git a/src/ffi_client.cpp b/src/ffi_client.cpp
+index 9c20691..aadd4ac 100644
+--- a/src/ffi_client.cpp
++++ b/src/ffi_client.cpp
+@@ -412,6 +412,43 @@ FfiClient::connectAsync(const std::string &url, const std::string &token,
+   return fut;
+ }
+ 
++std::future<void> FfiClient::disconnectAsync(std::uint64_t room_handle) {
++  // Generate client-side async_id first
++  const AsyncId async_id = generateAsyncId();
++
++  // Register the async handler BEFORE sending the request
++  auto fut = registerAsync<void>(
++      async_id,
++      [async_id](const proto::FfiEvent &event) {
++        return event.has_disconnect() &&
++               event.disconnect().async_id() == async_id;
++      },
++      [](const proto::FfiEvent &event, std::promise<void> &pr) {
++        (void)event; // DisconnectCallback carries no error payload
++        pr.set_value();
++      });
++
++  // Build and send the request.  Reason is left unset: the Rust FFI side
++  // defaults an absent reason to DisconnectReason::ClientInitiated, which is
++  // exactly the graceful-leave semantic we want.
++  proto::FfiRequest req;
++  auto *msg = req.mutable_disconnect();
++  msg->set_room_handle(room_handle);
++  msg->set_request_async_id(async_id);
++
++  try {
++    proto::FfiResponse resp = sendRequest(req);
++    if (!resp.has_disconnect()) {
++      logAndThrow("FfiResponse missing disconnect");
++    }
++  } catch (...) {
++    cancelPendingByAsyncId(async_id);
++    throw;
++  }
++
++  return fut;
++}
++
+ // Track APIs Implementation
+ std::future<std::vector<RtcStats>>
+ FfiClient::getTrackStatsAsync(uintptr_t track_handle) {
+diff --git a/src/ffi_client.h b/src/ffi_client.h
+index bc5fd3e..72306b7 100644
+--- a/src/ffi_client.h
++++ b/src/ffi_client.h
+@@ -96,6 +96,12 @@ public:
+   std::future<proto::ConnectCallback> connectAsync(const std::string &url,
+                                                    const std::string &token,
+                                                    const RoomOptions &options);
++  // Explicit client-initiated room disconnect (DisconnectRequest →
++  // DisconnectCallback).  The returned future completes when the server-side
++  // close finished; Q2PRO-X waits on it (bounded) before dropping the room
++  // handle so a normal exit performs a confirmed leave instead of relying on
++  // relay timeouts.
++  std::future<void> disconnectAsync(std::uint64_t room_handle);
+ 
+   // Track APIs
+   std::future<std::vector<RtcStats>> getTrackStatsAsync(uintptr_t track_handle);
+diff --git a/src/room.cpp b/src/room.cpp
+index a918691..eeefa13 100644
+--- a/src/room.cpp
++++ b/src/room.cpp
+@@ -39,7 +39,9 @@
+ #include "trace/trace_event.h"
+ #include "track.pb.h"
+ #include "track_proto_converter.h"
++#include <chrono>
+ #include <functional>
++#include <future>
+ 
+ namespace livekit {
+ 
+@@ -222,6 +224,37 @@ RemoteParticipant *Room::remoteParticipant(const std::string &identity) const {
+   return it == remote_participants_.end() ? nullptr : it->second.get();
+ }
+ 
++bool Room::Disconnect(int timeout_ms) {
++  std::shared_ptr<FfiHandle> handle;
++  {
++    std::lock_guard<std::mutex> g(lock_);
++    if (!room_handle_ || connection_state_ == ConnectionState::Disconnected)
++      return true; // nothing to leave
++    handle = room_handle_;
++  }
++
++  try {
++    auto fut = FfiClient::instance().disconnectAsync(
++        static_cast<std::uint64_t>(handle->get()));
++    if (fut.wait_for(std::chrono::milliseconds(timeout_ms)) !=
++        std::future_status::ready) {
++      LK_LOG_ERROR("Room::Disconnect: no DisconnectCallback within {} ms",
++                   timeout_ms);
++      return false;
++    }
++    fut.get();
++  } catch (const std::exception &e) {
++    LK_LOG_ERROR("Room::Disconnect failed: {}", e.what());
++    return false;
++  }
++
++  {
++    std::lock_guard<std::mutex> g(lock_);
++    connection_state_ = ConnectionState::Disconnected;
++  }
++  return true;
++}
++
+ std::vector<std::shared_ptr<RemoteParticipant>>
+ Room::remoteParticipants() const {
+   std::lock_guard<std::mutex> guard(lock_);

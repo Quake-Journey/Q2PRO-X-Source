@@ -1,0 +1,64 @@
+# Q2PRO-X local Git: keep text stable across Windows sessions.
+* text=auto eol=lf
+
+# Clean export: these factory presets were authored and shipped with CRLF
+# line endings. Git stores them with LF; a checkout restores the shipped bytes.
+# tools/gen_avfx_preset_generator_data.py digests the exact preset bytes.
+baseq2/q2pro-x/lighting_presets/factory/lp_avfx_alternative.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_avfx_calm_cool.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_avfx_default.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_avfx_simplified.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_avfx_warm_saturated.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_bright.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_default.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_luxury_dark.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_minimal.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_monochrome.cfg eol=crlf
+baseq2/q2pro-x/lighting_presets/factory/lp_saturated.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_a_mk.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_ad_e.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_d_dsv_q1.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_lw_e.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_mh_xq.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_ml_e.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sf_beg.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sf_eg.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sf_fw.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sf_rc.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sf_sbw.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sf_sw.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sf_vw.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sf_wd.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_sp_hs.cfg eol=crlf
+baseq2/q2pro-x/visual_presets/v_p_ygm_e.cfg eol=crlf
+
+# Binary assets that may be intentionally tracked.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.bmp binary
+*.tga binary
+*.jxr binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.wal binary
+*.pcx binary
+*.zip binary
+*.7z binary
+*.rar binary
+*.bsp binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.flac binary
+*.mp4 binary
+*.avi binary
+*.mov binary
+*.dll binary
+*.exe binary
+*.fixture binary

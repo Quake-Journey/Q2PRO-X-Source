@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Q2PRO-X
+GenericName=Quake 2 client
+Exec=Q2PRO-X
+Icon=q2pro
+Terminal=false
+Type=Application
+Categories=Game;ActionGame;

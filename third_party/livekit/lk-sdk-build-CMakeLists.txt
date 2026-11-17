@@ -1,0 +1,188 @@
+cmake_minimum_required(VERSION 3.20)
+project(livekit_mingw VERSION 0.3.3 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+set(SDK_SRC    "${CMAKE_CURRENT_SOURCE_DIR}/../client-sdk-cpp")
+set(PROTO_DIR  "${SDK_SRC}/client-sdk-rust/livekit-ffi/protocol")
+set(PROTO_OUT  "${CMAKE_CURRENT_SOURCE_DIR}/generated")
+set(FFI_INC    "${SDK_SRC}/client-sdk-rust/livekit-ffi/include")
+set(FFI_LIB    "${CMAKE_CURRENT_SOURCE_DIR}/livekit_ffi.dll.a")
+
+include(FetchContent)
+
+# ---- Abseil (build from source with our compiler) ----
+FetchContent_Declare(
+  absl
+  URL "https://github.com/abseil/abseil-cpp/archive/refs/tags/20240116.2.tar.gz"
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(ABSL_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+set(ABSL_PROPAGATE_CXX_STD ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(absl)
+
+# ---- Protobuf 25.3 (matches SDK's pinned version) ----
+FetchContent_Declare(
+  protobuf
+  URL "https://github.com/protocolbuffers/protobuf/releases/download/v25.3/protobuf-25.3.tar.gz"
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(protobuf_INSTALL OFF CACHE BOOL "" FORCE)
+set(utf8_range_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+set(protobuf_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(protobuf_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(protobuf_BUILD_CONFORMANCE OFF CACHE BOOL "" FORCE)
+set(protobuf_BUILD_PROTOC_BINARIES ON CACHE BOOL "" FORCE)
+set(protobuf_WITH_ZLIB OFF CACHE BOOL "" FORCE)
+set(protobuf_ABSL_PROVIDER "package" CACHE STRING "" FORCE)
+FetchContent_MakeAvailable(protobuf)
+
+# protoc target path (for proto generation)
+if(TARGET protobuf::protoc)
+  set(PROTOC_EXE "$<TARGET_FILE:protobuf::protoc>")
+elseif(TARGET protoc)
+  set(PROTOC_EXE "$<TARGET_FILE:protoc>")
+else()
+  message(FATAL_ERROR "Vendored protobuf did not produce protoc target")
+endif()
+
+# ---- spdlog ----
+FetchContent_Declare(
+  spdlog
+  URL "https://github.com/gabime/spdlog/archive/refs/tags/v1.15.1.tar.gz"
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(SPDLOG_BUILD_SHARED  OFF CACHE BOOL "" FORCE)
+set(SPDLOG_BUILD_EXAMPLE OFF CACHE BOOL "" FORCE)
+set(SPDLOG_BUILD_TESTS   OFF CACHE BOOL "" FORCE)
+set(SPDLOG_INSTALL       OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(spdlog)
+
+# ---- Generate proto files at build time ----
+set(PROTO_FILES
+  ${PROTO_DIR}/handle.proto
+  ${PROTO_DIR}/ffi.proto
+  ${PROTO_DIR}/participant.proto
+  ${PROTO_DIR}/room.proto
+  ${PROTO_DIR}/track.proto
+  ${PROTO_DIR}/audio_frame.proto
+  ${PROTO_DIR}/video_frame.proto
+  ${PROTO_DIR}/e2ee.proto
+  ${PROTO_DIR}/stats.proto
+  ${PROTO_DIR}/data_stream.proto
+  ${PROTO_DIR}/data_track.proto
+  ${PROTO_DIR}/rpc.proto
+  ${PROTO_DIR}/track_publication.proto
+)
+
+file(MAKE_DIRECTORY ${PROTO_OUT})
+set(PROTO_SRCS)
+set(PROTO_HDRS)
+foreach(PF ${PROTO_FILES})
+  get_filename_component(PN ${PF} NAME_WE)
+  list(APPEND PROTO_SRCS "${PROTO_OUT}/${PN}.pb.cc")
+  list(APPEND PROTO_HDRS "${PROTO_OUT}/${PN}.pb.h")
+endforeach()
+
+add_custom_command(
+  OUTPUT ${PROTO_SRCS} ${PROTO_HDRS}
+  COMMAND ${PROTOC_EXE} --proto_path=${PROTO_DIR} --cpp_out=${PROTO_OUT} ${PROTO_FILES}
+  DEPENDS ${PROTO_FILES} protobuf::protoc
+  COMMENT "Generating protobuf C++ files"
+  VERBATIM
+)
+
+# ---- proto static library ----
+add_library(livekit_proto STATIC ${PROTO_SRCS})
+target_include_directories(livekit_proto PUBLIC
+  "${PROTO_OUT}"
+)
+target_link_libraries(livekit_proto PUBLIC protobuf::libprotobuf)
+target_compile_options(livekit_proto PRIVATE
+  -Wno-deprecated-declarations
+  -Wno-unused-parameter
+  -fpermissive
+  -Wno-error
+)
+
+# ---- livekit_ffi imported target ----
+add_library(livekit_ffi STATIC IMPORTED)
+set_target_properties(livekit_ffi PROPERTIES
+  IMPORTED_LOCATION "${FFI_LIB}"
+  INTERFACE_INCLUDE_DIRECTORIES "${FFI_INC}"
+)
+
+# ---- livekit static library (C++ wrapper) ----
+add_library(livekit STATIC
+  ${SDK_SRC}/src/audio_frame.cpp
+  ${SDK_SRC}/src/audio_processing_module.cpp
+  ${SDK_SRC}/src/audio_source.cpp
+  ${SDK_SRC}/src/audio_stream.cpp
+  ${SDK_SRC}/src/data_stream.cpp
+  ${SDK_SRC}/src/data_track_error.cpp
+  ${SDK_SRC}/src/data_track_frame.cpp
+  ${SDK_SRC}/src/data_track_stream.cpp
+  ${SDK_SRC}/src/e2ee.cpp
+  ${SDK_SRC}/src/ffi_client.cpp
+  ${SDK_SRC}/src/ffi_handle.cpp
+  ${SDK_SRC}/src/livekit.cpp
+  ${SDK_SRC}/src/local_audio_track.cpp
+  ${SDK_SRC}/src/local_data_track.cpp
+  ${SDK_SRC}/src/local_participant.cpp
+  ${SDK_SRC}/src/local_track_publication.cpp
+  ${SDK_SRC}/src/local_video_track.cpp
+  ${SDK_SRC}/src/logging.cpp
+  ${SDK_SRC}/src/remote_audio_track.cpp
+  ${SDK_SRC}/src/remote_data_track.cpp
+  ${SDK_SRC}/src/remote_participant.cpp
+  ${SDK_SRC}/src/remote_track_publication.cpp
+  ${SDK_SRC}/src/remote_video_track.cpp
+  ${SDK_SRC}/src/room.cpp
+  ${SDK_SRC}/src/room_proto_converter.cpp
+  ${SDK_SRC}/src/rpc_error.cpp
+  ${SDK_SRC}/src/stats.cpp
+  ${SDK_SRC}/src/subscription_thread_dispatcher.cpp
+  ${SDK_SRC}/src/track.cpp
+  ${SDK_SRC}/src/track_proto_converter.cpp
+  ${SDK_SRC}/src/track_publication.cpp
+  ${SDK_SRC}/src/video_frame.cpp
+  ${SDK_SRC}/src/video_source.cpp
+  ${SDK_SRC}/src/video_stream.cpp
+  ${SDK_SRC}/src/video_utils.cpp
+  ${SDK_SRC}/src/trace/event_tracer.cpp
+  ${SDK_SRC}/src/trace/tracing.cpp
+)
+
+target_include_directories(livekit
+  PUBLIC
+    "${SDK_SRC}/include"
+  PRIVATE
+    "${SDK_SRC}/src"
+    "${SDK_SRC}/src/trace"
+    "${FFI_INC}"
+    "${PROTO_OUT}"
+)
+
+target_compile_options(livekit PRIVATE
+  -Wno-deprecated-declarations
+  -Wno-unused-parameter
+  -fpermissive
+  -Wno-error
+)
+
+target_compile_definitions(livekit PRIVATE
+  SPDLOG_ACTIVE_LEVEL=0
+  NOMINMAX
+  WIN32_LEAN_AND_MEAN
+)
+
+target_link_libraries(livekit
+  PRIVATE
+    spdlog::spdlog
+    livekit_ffi
+    livekit_proto
+    protobuf::libprotobuf
+)

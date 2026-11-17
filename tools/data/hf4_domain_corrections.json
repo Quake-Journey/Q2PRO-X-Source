@@ -1,0 +1,494 @@
+{
+  "metadata": {
+    "al_binaural_crossfeed": {
+      "values_en": "0..6",
+      "values_ru": "0..6"
+    },
+    "cl_gunalpha": {
+      "values_en": "0.1..1",
+      "values_ru": "0.1..1"
+    },
+    "cl_gunfov": {
+      "values_en": "0=follow view FOV | 30..160 degrees",
+      "values_ru": "0=как поле зрения камеры | 30..160 градусов"
+    },
+    "cl_http_max_connections": {
+      "values_en": "1..4",
+      "values_ru": "1..4"
+    },
+    "foghue": {
+      "values_en": "0..1",
+      "values_ru": "0..1"
+    },
+    "foglightness": {
+      "values_en": "0..1",
+      "values_ru": "0..1"
+    },
+    "fogsaturation": {
+      "values_en": "0..1",
+      "values_ru": "0..1"
+    },
+    "gl_bloom_sigma": {
+      "values_en": "1..25",
+      "values_ru": "1..25"
+    },
+    "gl_damageblend_frac": {
+      "values_en": "0..0.5",
+      "values_ru": "0..0.5"
+    },
+    "gl_post_contrast": {
+      "values_en": "0.5..2",
+      "values_ru": "0.5..2"
+    },
+    "gl_sharpen": {
+      "values_en": "0..10",
+      "values_ru": "0..10"
+    },
+    "hqx_cb": {
+      "values_en": "0..256",
+      "values_ru": "0..256"
+    },
+    "hqx_cr": {
+      "values_en": "0..256",
+      "values_ru": "0..256"
+    },
+    "hqx_y": {
+      "values_en": "0..256",
+      "values_ru": "0..256"
+    },
+    "intensity": {
+      "values_en": "1..5",
+      "values_ru": "1..5"
+    },
+    "m_accel": {
+      "values_en": "0..1",
+      "values_ru": "0..1"
+    },
+    "mvd_buffer_size": {
+      "values_en": "2..256",
+      "values_ru": "2..256"
+    },
+    "net_clientport": {
+      "values_en": "-1..65535",
+      "values_ru": "-1..65535"
+    },
+    "qport": {
+      "values_en": "0..65535",
+      "values_ru": "0..65535"
+    },
+    "scr_centertime": {
+      "values_en": "0..30",
+      "values_ru": "0..30"
+    },
+    "sv_mvd_bufsize": {
+      "values_en": "1..4",
+      "values_ru": "1..4"
+    },
+    "ui_pingrate": {
+      "values_en": "0..100",
+      "values_ru": "0..100"
+    },
+    "viewsize": {
+      "values_en": "40..100",
+      "values_ru": "40..100"
+    },
+    "cl_vis_items_alpha": {
+      "values_en": "0.05..0.95",
+      "values_ru": "0.05..0.95"
+    },
+    "cl_vis_items_brightness": {
+      "values_en": "0..10",
+      "values_ru": "0..10"
+    },
+    "cl_vis_items_scale": {
+      "values_en": "0.1..5",
+      "values_ru": "0.1..5"
+    },
+    "cl_vis_items_shell_alpha": {
+      "values_en": "0.05..0.95",
+      "values_ru": "0.05..0.95"
+    },
+    "cl_vis_items_shell_scale": {
+      "values_en": "0.01..4",
+      "values_ru": "0.01..4"
+    },
+    "cl_vis_weapons_scale": {
+      "values_en": "0.1..5",
+      "values_ru": "0.1..5"
+    },
+    "cl_vis_players_alpha": {
+      "values_en": "0.05..0.95",
+      "values_ru": "0.05..0.95"
+    },
+    "cl_vis_players_brightness": {
+      "values_en": "0..10",
+      "values_ru": "0..10"
+    },
+    "cl_vis_players_shell_alpha": {
+      "values_en": "0.05..0.95",
+      "values_ru": "0.05..0.95"
+    },
+    "cl_vis_players_shell_scale": {
+      "values_en": "0..0.05",
+      "values_ru": "0..0.05"
+    },
+    "cl_vis_players_duel_hold_ms": {
+      "values_en": "100..3000",
+      "values_ru": "100..3000"
+    },
+    "cl_vis_players_team_hold_ms": {
+      "values_en": "100..3000",
+      "values_ru": "100..3000"
+    },
+    "cl_modhelp_scale": {
+      "values_en": "0.1..2",
+      "values_ru": "0.1..2"
+    },
+    "cl_demoplayer_overlay_seek_step_sec": {
+      "values_en": "1..3600",
+      "values_ru": "1..3600"
+    },
+    "cl_demoplayer_overlay_seek_jump_sec": {
+      "values_en": "1..3600",
+      "values_ru": "1..3600"
+    },
+    "vid_oled_ui_cycle_sec": {
+      "values_en": "5..600",
+      "values_ru": "5..600"
+    },
+    "vid_oled_ui_max_alpha": {
+      "values_en": "0.05..1",
+      "values_ru": "0.05..1"
+    },
+    "cl_cvar_browser_alpha": {
+      "values_en": "0.05..1",
+      "values_ru": "0.05..1"
+    },
+    "cl_avfx_rain_water_contact_bubble_size": {
+      "values_en": "0.1..5",
+      "values_ru": "0.1..5"
+    },
+    "cl_avfx_snow_gpu_footprint_size_wu": {
+      "values_en": "2..32",
+      "values_ru": "2..32"
+    },
+    "cl_avfx_meteor_size": {
+      "values_en": "0.1..4",
+      "values_ru": "0.1..4"
+    },
+    "cl_avfx_meteor_impact_radius": {
+      "values_en": "256..8192",
+      "values_ru": "256..8192"
+    },
+    "cl_avfx_meteor_impact_brightness": {
+      "values_en": "0..8",
+      "values_ru": "0..8"
+    },
+    "cl_avfx_meteor_impact_intensity": {
+      "values_en": "0..8",
+      "values_ru": "0..8"
+    },
+    "cl_avfx_meteor_impact_size": {
+      "values_en": "0.1..4",
+      "values_ru": "0.1..4"
+    },
+    "cl_avfx_meteor_impact_puddle_evap_radius": {
+      "values_en": "0..4096",
+      "values_ru": "0..4096"
+    },
+    "cl_avfx_meteor_impact_shimmer_strength": {
+      "values_en": "0..2",
+      "values_ru": "0..2"
+    },
+    "cl_avfx_meteor_impact_shimmer_radius": {
+      "values_en": "0.5..3",
+      "values_ru": "0.5..3"
+    },
+    "cl_avfx_meteor_trail_length": {
+      "values_en": "0.1..3",
+      "values_ru": "0.1..3"
+    },
+    "cl_avfx_meteor_train_time": {
+      "values_en": "0.1..10",
+      "values_ru": "0.1..10"
+    },
+    "cl_avfx_volclouds_trans_cutoff": {
+      "values_en": "0.005..0.2",
+      "values_ru": "0.005..0.2"
+    },
+    "cl_it_bsp_match_radius": {
+      "values_en": "1..512",
+      "values_ru": "1..512"
+    },
+    "cl_it_instance_cluster_radius": {
+      "values_en": "1..512",
+      "values_ru": "1..512"
+    },
+    "cl_it_pickup_attach_radius": {
+      "values_en": "1..2048",
+      "values_ru": "1..2048"
+    },
+    "al_reverb_decay": {
+      "values_en": "0.1..50",
+      "values_ru": "0.1..50"
+    },
+    "al_reverb_delay": {
+      "values_en": "0.1..4",
+      "values_ru": "0.1..4"
+    },
+    "al_reverb_diffusion": {
+      "values_en": "0..2",
+      "values_ru": "0..2"
+    },
+    "al_reverb_hf": {
+      "values_en": "0..4",
+      "values_ru": "0..4"
+    },
+    "al_reverb_late": {
+      "values_en": "0..4",
+      "values_ru": "0..4"
+    },
+    "al_reverb_reflections": {
+      "values_en": "0..4",
+      "values_ru": "0..4"
+    },
+    "al_eax_explosion_late": {
+      "values_en": "1..2",
+      "values_ru": "1..2"
+    },
+    "al_eax_explosion_decay": {
+      "values_en": "1..3",
+      "values_ru": "1..3"
+    },
+    "s_mixahead": {
+      "values_en": "0..1 (seconds)",
+      "values_ru": "0..1 (секунды)"
+    },
+    "fixedtime": {
+      "values_en": "0=off | 1..1000 ms",
+      "values_ru": "0=выкл. | 1..1000 мс"
+    },
+    "gl_modulate": {
+      "values_en": "0..1000000",
+      "values_ru": "0..1000000"
+    },
+    "gl_partscale": {
+      "values_en": ">=0; menu 0.25..8",
+      "values_ru": ">=0; в меню 0.25..8"
+    },
+    "gl_glowmap_intensity": {
+      "values_en": ">=0; menu 0..2",
+      "values_ru": ">=0; в меню 0..2"
+    },
+    "flood_waitdelay": {
+      "values_en": ">=0 seconds",
+      "values_ru": ">=0 секунд"
+    },
+    "cl_it_warn_s": {
+      "values_en": "0..600 seconds",
+      "values_ru": "0..600 секунд"
+    },
+    "cl_avfx_meteor_brightness": {
+      "values_en": "0..6; trail saturates at 4",
+      "values_ru": "0..6; хвост ограничен значением 4"
+    },
+    "cl_avfx_rain_puddle_reflection_distort": {
+      "values_en": "0..4; SSR strength saturates at 1",
+      "values_ru": "0..4; сила SSR ограничена значением 1"
+    },
+    "cl_avfx_rain_puddle_reflection_distort_speed": {
+      "values_en": "0..10",
+      "values_ru": "0..10"
+    },
+    "cl_avfx_water_reflection_distort_speed": {
+      "values_en": "0..10",
+      "values_ru": "0..10"
+    },
+    "cl_avfx_sun_day_length": {
+      "values_en": "0.1..1440 minutes",
+      "values_ru": "0.1..1440 минут"
+    },
+    "cl_dlight_hacks": {
+      "values_en": "0=none | 1=red rocket light | 2=smaller rocket/grenade explosion light radius | 4=no machinegun/chaingun muzzle lights",
+      "values_ru": "0=нет | 1=красный свет ракеты | 2=меньший радиус света взрыва ракеты/гранаты | 4=без вспышек пулемёта/чейнгана"
+    },
+    "gl_screenshot_async": {
+      "values_en": "0=synchronous | 1=background PNG | 2=background JPG and PNG",
+      "values_ru": "0=синхронно | 1=PNG в фоне | 2=JPG и PNG в фоне"
+    },
+    "logfile": {
+      "values_en": "0=off | 1=overwrite | 2=append",
+      "values_ru": "0=выкл. | 1=перезаписать | 2=дописать"
+    },
+    "logfile_flush": {
+      "values_en": "0=block buffered | 1=line buffered | 2=unbuffered",
+      "values_ru": "0=блочная буферизация | 1=построчная буферизация | 2=без буферизации"
+    },
+    "r_override_textures": {
+      "values_en": "0=off | 1=replace palettized textures | 2=replace all textures",
+      "values_ru": "0=выкл. | 1=заменять палитровые текстуры | 2=заменять все текстуры"
+    },
+    "cl_avfx_render_lod_wu": {
+      "values_en": "128..32768; particles 256..4096",
+      "values_ru": "128..32768; частицы 256..4096"
+    },
+    "fov": {
+      "values_en": "1..170",
+      "values_ru": "1..170 (градусы)"
+    },
+    "vid_oled_idle_delay_sec": {
+      "values_en": ">=20; menu 20..3600",
+      "values_ru": ">=20; в меню 20..3600"
+    },
+    "cl_railcore_width": {
+      "values_en": "0..6",
+      "values_ru": "0..6"
+    },
+    "fogdensity": {
+      "values_en": "0..1",
+      "values_ru": "0..1"
+    },
+    "gl_brightness": {
+      "values_en": "-1..1",
+      "values_ru": "-1..1"
+    },
+    "msg": {
+      "values_en": "0..3",
+      "values_ru": "0=все | 1=важные | 2=только ошибки | 3=ничего"
+    },
+    "fs_debug": {
+      "values_en": "0=off | 1=on",
+      "values_ru": "0=выкл. | 1=вкл."
+    },
+    "vid_oled_idle_restore_sec": {
+      "values_en": ">=0.1; menu 0.1..5",
+      "values_ru": ">=0.1; в меню 0.1..5"
+    },
+    "cl_avfx_surface_materials_drawing_editor_scale": {
+      "values_en": "default 1.00 | range 0.50..4.00",
+      "values_ru": "по умолчанию 1.00 | диапазон 0.50..4.00"
+    },
+    "cl_zoom_fov": {
+      "values_en": "10..170 (degrees, default 40)",
+      "values_ru": "10..170 (градусы, по умолчанию 40)"
+    },
+    "gl_bloom_strength": {
+      "values_en": "0..5",
+      "values_ru": "0..5"
+    },
+    "sv_waterjump_hack": {
+      "values_en": "0=off | 1=Q2PRO clients | 2=all clients",
+      "values_ru": "0=выкл. | 1=для Q2PRO-клиентов | 2=для всех клиентов"
+    },
+    "cl_avfx_stars_real_brightness": {
+      "values_en": "0..5; some rendering paths saturate at 3",
+      "values_ru": "0..5; отдельные пути отрисовки ограничены значением 3"
+    },
+    "gl_hdr_egl_app_white_max": {
+      "values_en": "0.25..8.0 (default 1.1; recommended 1.1 for win32egl HDR)",
+      "values_ru": "0.25..8.0 (по умолчанию 1.1; рекомендовано 1.1 для win32egl HDR)"
+    },
+    "s_khz": {
+      "values_en": "11|22|44|48|96",
+      "values_ru": "11|22|44|48|96"
+    },
+    "vc_vad_threshold": {
+      "values_en": "0.0..1.0 float (default 0.02)",
+      "values_ru": "0.0..1.0 float (по умолчанию 0.02)"
+    },
+    "dedicated": {
+      "values_en": "0=client | 1=dedicated server (startup)",
+      "values_ru": "0=клиент | 1=выделенный сервер (при запуске)"
+    },
+    "vid_oled_idle_fade_sec": {
+      "values_en": ">=5; menu 5..120",
+      "values_ru": ">=5; в меню 5..120"
+    },
+    "vid_oled_bar_delay_sec": {
+      "values_en": ">=10; menu 10..3600",
+      "values_ru": ">=10; в меню 10..3600"
+    },
+    "cl_avfx_stars_bloom_intensity": {
+      "values_en": "0..5; some rendering paths saturate at 3",
+      "values_ru": "0..5; отдельные пути отрисовки ограничены значением 3"
+    },
+    "vid_oled_bar_active_min": {
+      "values_en": ">=1; menu 1..10",
+      "values_ru": ">=1; в меню 1..10"
+    },
+    "vid_oled_bar_interval_min": {
+      "values_en": ">=1; menu 1..60",
+      "values_ru": ">=1; в меню 1..60"
+    },
+    "rate": {
+      "values_en": "1000..1000000",
+      "values_ru": "1000..1000000 (байт/с)"
+    },
+    "sensitivity": {
+      "values_en": "0.01..50",
+      "values_ru": "0.01..50"
+    },
+    "cl_avfx_stars_bloom_threshold": {
+      "values_en": "0..5; some rendering paths saturate at 3",
+      "values_ru": "0..5; отдельные пути отрисовки ограничены значением 3"
+    },
+    "vid_oled_idle_hold_sec": {
+      "values_en": ">=0; menu 0..30",
+      "values_ru": ">=0; в меню 0..30"
+    },
+    "cl_avfx_stars_brightness": {
+      "values_en": "0..10; some rendering paths saturate at 3",
+      "values_ru": "0..10; отдельные пути отрисовки ограничены значением 3"
+    }
+  },
+  "menu_bounds": {
+    "cl_gunalpha": [
+      "0.1",
+      "1"
+    ],
+    "cl_vis_items_alpha": [
+      "0.05",
+      "0.95"
+    ],
+    "cl_vis_items_shell_alpha": [
+      "0.05",
+      "0.95"
+    ],
+    "cl_vis_players_alpha": [
+      "0.05",
+      "0.95"
+    ],
+    "cl_vis_players_shell_alpha": [
+      "0.05",
+      "0.95"
+    ],
+    "intensity": [
+      "1",
+      "5"
+    ],
+    "cl_avfx_snow_water_patch_drift_speed": [
+      "0",
+      "16"
+    ],
+    "cl_avfx_meteor_size": [
+      "0.1",
+      "4"
+    ],
+    "cl_avfx_meteor_impact_radius": [
+      "256",
+      "8192"
+    ],
+    "cl_avfx_meteor_trail_length": [
+      "0.1",
+      "3"
+    ],
+    "cl_avfx_meteor_train_time": [
+      "0.1",
+      "10"
+    ],
+    "cl_cvar_browser_alpha": [
+      "0.05",
+      "1"
+    ]
+  }
+}

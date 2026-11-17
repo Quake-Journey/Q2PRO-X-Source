@@ -1,0 +1,561 @@
+{
+ "format": 1,
+ "note": "Checks that pass from a fresh clone of this repository after tools/fetch_dependencies.py and the build.",
+ "checks": [
+  {
+   "script": "check_20260810_vid_gamma_compatibility.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_contact_core.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_cvar_info_truth.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "required by tools/data/avfx_cvar_info_internal_allowlist.json"
+  },
+  {
+   "script": "check_avfx_landing_pair_contract.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_liquid_model_reflection_replay.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_metal_environment.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "required by tools/check_avfx_mover_snapshot.py"
+  },
+  {
+   "script": "check_avfx_metal_pipeline.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "required by tools/check_avfx_metal_environment.py"
+  },
+  {
+   "script": "check_avfx_mover_planar.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_mover_snapshot.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "required by tools/check_avfx_static_snapshot_order_contract.py"
+  },
+  {
+   "script": "check_avfx_preset_generator_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_reflection_camera_handoff.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_reflection_receiver_occlusion.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_shared_puddle_ssr_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_static_snapshot_order_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_surface_coverings_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_surface_material_derivative_control_flow.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "required by tools/check_q2prox_required_product_features.py"
+  },
+  {
+   "script": "check_avfx_surface_volumes_sky_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_avfx_weapon_water_no_blood_contract.py",
+   "args": [
+    "--repo",
+    "{repo}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_cmd_info_coverage.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_console_alt_font.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "required by tools/check_console_styles.py"
+  },
+  {
+   "script": "check_console_download_bar_font_contract.py",
+   "args": [
+    "--root",
+    "{repo}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_console_print_metadata.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "required by tools/check_console_styles.py"
+  },
+  {
+   "script": "check_console_styles.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_cursor_clip.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_cvar_domains.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_cvar_info_coverage.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_demo_writer_rate_contract.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_egl_first_scene_prewarm_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_flashlight_world_occlusion_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_http_download_progress_contract.py",
+   "args": [
+    "--repo",
+    "{repo}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_http_download_progress_integration.py",
+   "args": [
+    "--repo",
+    "{repo}",
+    "--root",
+    "{repo}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_item_pose.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_legacy_text_rendering.py",
+   "args": [
+    "--root",
+    "{repo}",
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_live_item_timer_followups.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_live_item_timer_pause.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_menu_background_alpha.py",
+   "args": [
+    "--out",
+    "{out}",
+    "--build",
+    "{build}"
+   ],
+   "needs_build": true,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_menu_colors.py",
+   "args": [
+    "--out",
+    "{out}",
+    "--build",
+    "{build}"
+   ],
+   "needs_build": true,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_menu_palette_navigation.py",
+   "args": [
+    "--out",
+    "{out}",
+    "--build",
+    "{build}"
+   ],
+   "needs_build": true,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_mod_skin_override_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_model_group.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_mouse_input.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_otx_archive.py",
+   "args": [
+    "--out",
+    "{out}",
+    "--build",
+    "{build}"
+   ],
+   "needs_build": true,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_otx_config_ownership.py",
+   "args": [
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_otx_schedule.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_own_hit_filter_core.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "required by tools/check_q2prox_required_product_features.py"
+  },
+  {
+   "script": "check_pce1_explosive_contact_regression.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_pce1_shared_liquid_receiver_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_pce_vapor_blood_parallel_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_postprocess_scene_allocation.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_projectile_prediction_audio.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_cfg_exec_capacity.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_hitsound.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_menu_settings_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_mod_ui.py",
+   "args": [
+    "--out",
+    "{out}",
+    "--build",
+    "{build}"
+   ],
+   "needs_build": true,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_modcfg_clear_default_ui.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_modcfg_load_reporting.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_modcfg_parent_refresh.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_modcfg_seam_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_modcfg_transition_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_modcfg_ui_encoding.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_online_skins_navigation.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_own_hit_visibility_contract.py",
+   "args": [
+    "--repo",
+    "{repo}"
+   ],
+   "needs_build": false,
+   "purpose": "required by tools/check_q2prox_required_product_features.py"
+  },
+  {
+   "script": "check_q2prox_particle_family_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "required by tools/gen_q2prox_particle_families.py"
+  },
+  {
+   "script": "check_q2prox_particle_family_contract_red.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "required by tools/check_q2prox_particle_family_contract.py"
+  },
+  {
+   "script": "check_q2prox_preset_persistence.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_reconnect_preserves_mod_local.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_required_product_features.py",
+   "args": [
+    "--repo",
+    "{repo}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_shader_cache_upgrade_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_q2prox_startup_intro_menu_state_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_server_timing_contract.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_slider_domains.py",
+   "args": [
+    "--out",
+    "{out}",
+    "--build",
+    "{build}"
+   ],
+   "needs_build": true,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_ui_save_stall_contract.py",
+   "args": [],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_visibility_bloom_pipeline.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "maintained check (passes from this repository)"
+  }
+ ]
+}

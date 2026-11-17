@@ -1,0 +1,423 @@
+{
+  "_comment": [
+    "AVFX cvars deliberately kept OUT of the public cvar-info tables.",
+    "Exact names only - no prefixes, no wildcards. Every entry states owner",
+    "source, registered default, consumer and the concrete reason.",
+    "Consumed by tools/check_avfx_cvar_info_truth.py (hard release gate)."
+  ],
+  "entries": [
+    {
+      "name": "cl_avfx_flow_view_anchor",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "the runoff cascade animation clock in avfx.c",
+      "reason": "Development-only regression switch that restores the legacy view-time anchor for runoff cascade animation. Its own registration comment records that the mode causes the water pop-in defect the PO reported; it exists to reproduce that defect, so it must not be offered as a user setting."
+    },
+    {
+      "name": "cl_avfx_global_music_user_preset_name_1",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global Music 1\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom music preset slot 1",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom music preset slot 1 (shown as \"Global Music 1\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_music_user_preset_name_2",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global Music 2\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom music preset slot 2",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom music preset slot 2 (shown as \"Global Music 2\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_music_user_preset_name_3",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global Music 3\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom music preset slot 3",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom music preset slot 3 (shown as \"Global Music 3\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_music_user_preset_name_4",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global Music 4\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom music preset slot 4",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom music preset slot 4 (shown as \"Global Music 4\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_music_user_preset_name_5",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global Music 5\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom music preset slot 5",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom music preset slot 5 (shown as \"Global Music 5\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_music_user_preset_name_6",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global Music 6\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom music preset slot 6",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom music preset slot 6 (shown as \"Global Music 6\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_1",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 1\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 1",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 1 (shown as \"Global 1\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_10",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 10\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 10",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 10 (shown as \"Global 10\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_11",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 11\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 11",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 11 (shown as \"Global 11\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_12",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 12\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 12",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 12 (shown as \"Global 12\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_2",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 2\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 2",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 2 (shown as \"Global 2\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_3",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 3\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 3",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 3 (shown as \"Global 3\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_4",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 4\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 4",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 4 (shown as \"Global 4\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_5",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 5\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 5",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 5 (shown as \"Global 5\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_6",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 6\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 6",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 6 (shown as \"Global 6\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_7",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 7\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 7",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 7 (shown as \"Global 7\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_8",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 8\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 8",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 8 (shown as \"Global 8\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_global_user_preset_name_9",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Global 9\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of global custom AVFX preset slot 9",
+      "reason": "User data, not a setting: this holds the name the user typed for global custom AVFX preset slot 9 (shown as \"Global 9\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_music_user_preset_name_1",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Music 1\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom music preset slot 1",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom music preset slot 1 (shown as \"Music 1\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_music_user_preset_name_2",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Music 2\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom music preset slot 2",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom music preset slot 2 (shown as \"Music 2\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_music_user_preset_name_3",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Music 3\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom music preset slot 3",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom music preset slot 3 (shown as \"Music 3\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_music_user_preset_name_4",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Music 4\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom music preset slot 4",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom music preset slot 4 (shown as \"Music 4\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_music_user_preset_name_5",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Music 5\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom music preset slot 5",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom music preset slot 5 (shown as \"Music 5\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_music_user_preset_name_6",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Music 6\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom music preset slot 6",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom music preset slot 6 (shown as \"Music 6\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_no_contact_hurt_dmg",
+      "owner": "src/client/avfx.c",
+      "default": "1000",
+      "consumer": "read by the no-contact trigger_hurt classifier in avfx.c",
+      "reason": "Non-archived internal threshold that decides which trigger_hurt brush volumes count as lethal for the no-contact rule. It is a classifier constant of the accepted contact policy, not a visual preference, and belongs to the same hidden family as cl_avfx_no_contact_debug."
+    },
+    {
+      "name": "cl_avfx_no_preset_bootstrap_mode",
+      "owner": "src/client/avfx.c",
+      "default": "2",
+      "consumer": "read by the AVFX first-run bootstrap in avfx.c",
+      "reason": "Non-archived internal policy selector for how a client with no stored AVFX preset bootstraps itself on first run. It is consumed once during startup and has no in-session meaning."
+    },
+    {
+      "name": "cl_avfx_perf",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "the AVFX per-subsystem timing report in CL_AVFX_AddFrameVisuals",
+      "reason": "Non-archived session-only telemetry switch that prints per-subsystem AVFX frame timings to the console. It is a measurement instrument for bug reports, classified session-only in src/common/q2prox_session_only_registry.c, and changes no visuals."
+    },
+    {
+      "name": "cl_avfx_perf_interval_ms",
+      "owner": "src/client/avfx.c",
+      "default": "1000",
+      "consumer": "the AVFX timing report cadence",
+      "reason": "Reporting period of the cl_avfx_perf telemetry above. Meaningless unless that session-only instrument is running, and it changes no visuals."
+    },
+    {
+      "name": "cl_avfx_perf_spike_ms",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "the single-frame spike capture in the AVFX timing report",
+      "reason": "Threshold in milliseconds above which the session-only telemetry dumps a per-subsystem breakdown for that one frame. A capture trigger for diagnosis, not a visual or performance setting."
+    },
+    {
+      "name": "cl_avfx_rain_gpu_debris",
+      "owner": "src/client/avfx.c",
+      "default": "-1",
+      "consumer": "read by the rain debris path selector in avfx.c and view.c",
+      "reason": "Non-archived AUTO override for which of the foam/dust debris shaders may run on the GPU. Its own registration comment states it stays hidden and technical: the default resolves per hardware and each half falls back to CPU independently when its shader does not compile."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_dbg9_small_override",
+      "owner": "src/client/avfx.c",
+      "default": "1",
+      "consumer": "snow debug visualisation mode 9 in src/refresh/main.c",
+      "reason": "Colour-override switch inside snow debug visualisation 9, used to tell small-face tiles from spill tiles while diagnosing coverage. It only affects a debug overlay that is off in normal play."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_hardstep_alpha",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "read by the per-face alpha mask builder in src/refresh/main.c",
+      "reason": "Non-archived regression toggle that restores the pre-fix wide-feather behaviour on stair landings, kept only so a defect can be reproduced on demand. Turning it on reintroduces the collapsed-wedge corner the fix removed."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_material_min_fill_effective",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "written by the snow accumulation tick; read by cl_avfx_info and the material shader upload",
+      "reason": "Derived state mirror, not an input: the code overwrites it every frame with the time-ramped effective value of cl_avfx_snow_gpu_material_min_fill. A user-set value is discarded on the next frame, so a browser row would advertise a control that cannot be controlled."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_mesh",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "gated in avfx.c behind cl_avfx_snow_gpu_mesh_dev; emitter in avfx_surface_field.c",
+      "reason": "Quarantined dev-only path (Phase B3 mesh, rejected by the PO). Production never reaches it: the emitter requires the hidden session-only cl_avfx_snow_gpu_mesh_dev 1 as well, so a browser row would advertise a toggle that does nothing on a shipped client."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_mesh_dev",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "the quarantine gate in front of AVFX_Field_EmitSnowMeshesV2",
+      "reason": "Hidden unlock for the quarantined Phase B3 snow mesh path that the PO rejected. Documenting it would advertise a way to switch a shipped client into a known-bad rendering path."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_mesh_h_max",
+      "owner": "src/client/avfx.c",
+      "default": "4",
+      "consumer": "read only inside the quarantined B3 mesh path",
+      "reason": "Tuning parameter of the quarantined B3 mesh path; unreachable without the hidden dev toggle."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_mesh_noise",
+      "owner": "src/client/avfx.c",
+      "default": "0.35",
+      "consumer": "read only inside the quarantined B3 mesh path",
+      "reason": "Tuning parameter of the quarantined B3 mesh path; unreachable without the hidden dev toggle."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_mesh_quality",
+      "owner": "src/client/avfx.c",
+      "default": "1",
+      "consumer": "read only inside the quarantined B3 mesh path",
+      "reason": "Tuning parameter of the quarantined B3 mesh path; unreachable without the hidden dev toggle."
+    },
+    {
+      "name": "cl_avfx_snow_gpu_mesh_suppress_flat",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "the ownership pass in src/client/avfx_surface_field.c",
+      "reason": "Debug switch of the quarantined Phase B3 mesh path, reachable only together with cl_avfx_snow_gpu_mesh_dev; it has no effect on a shipped client."
+    },
+    {
+      "name": "cl_avfx_snow_mesh",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "gated in avfx.c behind cl_avfx_snow_mesh_legacy_debug",
+      "reason": "Rejected Phase 3A connected-mesh path, retained only so archived configs that still carry the name do not ghost users with broken visuals. Setting it to 1 does NOT enable the path unless the hidden cl_avfx_snow_mesh_legacy_debug 1 is also set."
+    },
+    {
+      "name": "cl_avfx_snow_mesh_fallback",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "read only inside the rejected Phase 3A mesh path",
+      "reason": "Tuning parameter of the rejected Phase 3A path, retained for config compatibility only."
+    },
+    {
+      "name": "cl_avfx_snow_mesh_near_wu",
+      "owner": "src/client/avfx.c",
+      "default": "4096",
+      "consumer": "read only inside the rejected Phase 3A mesh path",
+      "reason": "Tuning parameter of the rejected Phase 3A path, retained for config compatibility only."
+    },
+    {
+      "name": "cl_avfx_snow_mesh_noise",
+      "owner": "src/client/avfx.c",
+      "default": "0.35",
+      "consumer": "read only inside the rejected Phase 3A mesh path",
+      "reason": "Tuning parameter of the rejected Phase 3A path, retained for config compatibility only."
+    },
+    {
+      "name": "cl_avfx_snow_mesh_subdiv",
+      "owner": "src/client/avfx.c",
+      "default": "2",
+      "consumer": "read only inside the rejected Phase 3A mesh path",
+      "reason": "Tuning parameter of the rejected Phase 3A path, retained for config compatibility only."
+    },
+    {
+      "name": "cl_avfx_snow_wall_fill_eff",
+      "owner": "src/client/avfx.c",
+      "default": "0",
+      "consumer": "written by the wall-snow resolver; read by cl_avfx_info diagnostics",
+      "reason": "Derived state mirror of the effective wall fill actually used this frame, published so the diagnostic can print what the renderer saw. Not an input."
+    },
+    {
+      "name": "cl_avfx_sun_manual_hour_control",
+      "owner": "src/client/avfx.c",
+      "default": "-1",
+      "consumer": "written by the sun menu/apply path; read by the manual sun-mode resolver",
+      "reason": "Internal disambiguation marker recording whether the user last set the sun by angles or by hour, so an older config without the marker still resolves correctly. Not a setting: the meaningful controls are the sun angle and hour cvars themselves."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_1",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 1\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 1",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 1 (shown as \"Custom 1\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_10",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 10\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 10",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 10 (shown as \"Custom 10\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_11",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 11\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 11",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 11 (shown as \"Custom 11\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_12",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 12\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 12",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 12 (shown as \"Custom 12\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_2",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 2\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 2",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 2 (shown as \"Custom 2\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_3",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 3\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 3",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 3 (shown as \"Custom 3\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_4",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 4\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 4",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 4 (shown as \"Custom 4\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_5",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 5\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 5",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 5 (shown as \"Custom 5\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_6",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 6\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 6",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 6 (shown as \"Custom 6\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_7",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 7\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 7",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 7 (shown as \"Custom 7\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_8",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 8\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 8",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 8 (shown as \"Custom 8\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    },
+    {
+      "name": "cl_avfx_user_preset_name_9",
+      "owner": "src/client/avfx.c (CL_AVFX_CustomPresetNameCvarScoped)",
+      "default": "empty string (the menu shows the placeholder \"Custom 9\" until the user names the slot)",
+      "consumer": "the AVFX preset menu row and the custom-preset writer, which read the label of per-mod custom AVFX preset slot 9",
+      "reason": "User data, not a setting: this holds the name the user typed for per-mod custom AVFX preset slot 9 (shown as \"Custom 9\" until they rename it). It is written by the Save flow and the menu, is deliberately excluded from the preset writer's owned schema, and describing it in the browser would offer a text field whose only correct value is whatever the user last called that slot."
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "_comment": [
+    "Registered cvars deliberately kept OUT of the public cvar-info tables",
+    "(non-AVFX; AVFX names live in avfx_cvar_info_internal_allowlist.json).",
+    "Exact names only - no prefixes, no wildcards. Every entry states owner",
+    "source, registered default, consumer and the concrete reason.",
+    "Consumed by tools/check_cvar_info_coverage.py: an entry must be registered",
+    "and must NOT be documented."
+  ],
+  "entries": [
+    {
+      "name": "cl_avfx_contact_user_preset_name_1",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 1. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_2",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 2. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_3",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 3. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_4",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 4. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_5",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 5. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_6",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 6. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_7",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 7. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_8",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 8. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_9",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 9. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_10",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 10. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_11",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 11. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_avfx_contact_user_preset_name_12",
+      "owner": "src/client/avfx_contact_preset.c (cp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the Player Contact Effects preset menu slot label and the Save flow that writes q2pro-x/contact_fx/cf_global_user_<n>.cfg",
+      "reason": "User data, not a setting: it holds the name the user typed for Player Contact Effects user preset slot 12. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_lighting_user_preset_name_1",
+      "owner": "src/client/lighting_preset.c (lp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the lighting preset menu slot label and the Save flow that writes the lighting user slot file",
+      "reason": "User data, not a setting: it holds the name the user typed for lighting user preset slot 1. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_lighting_user_preset_name_2",
+      "owner": "src/client/lighting_preset.c (lp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the lighting preset menu slot label and the Save flow that writes the lighting user slot file",
+      "reason": "User data, not a setting: it holds the name the user typed for lighting user preset slot 2. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_lighting_user_preset_name_3",
+      "owner": "src/client/lighting_preset.c (lp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the lighting preset menu slot label and the Save flow that writes the lighting user slot file",
+      "reason": "User data, not a setting: it holds the name the user typed for lighting user preset slot 3. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_lighting_user_preset_name_4",
+      "owner": "src/client/lighting_preset.c (lp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the lighting preset menu slot label and the Save flow that writes the lighting user slot file",
+      "reason": "User data, not a setting: it holds the name the user typed for lighting user preset slot 4. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_visibility_user_preset_name_1",
+      "owner": "src/client/visibility_preset.c (vp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the visibility preset menu slot label and the Save flow that writes the visibility user slot file",
+      "reason": "User data, not a setting: it holds the name the user typed for visibility user preset slot 1. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_visibility_user_preset_name_2",
+      "owner": "src/client/visibility_preset.c (vp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the visibility preset menu slot label and the Save flow that writes the visibility user slot file",
+      "reason": "User data, not a setting: it holds the name the user typed for visibility user preset slot 2. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_visibility_user_preset_name_3",
+      "owner": "src/client/visibility_preset.c (vp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the visibility preset menu slot label and the Save flow that writes the visibility user slot file",
+      "reason": "User data, not a setting: it holds the name the user typed for visibility user preset slot 3. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    },
+    {
+      "name": "cl_visibility_user_preset_name_4",
+      "owner": "src/client/visibility_preset.c (vp_slot_name_var)",
+      "default": "empty string (the menu shows the slot placeholder until the user names it)",
+      "consumer": "the visibility preset menu slot label and the Save flow that writes the visibility user slot file",
+      "reason": "User data, not a setting: it holds the name the user typed for visibility user preset slot 4. It is written by the Save flow and the menu and is never part of the preset schema; a console or Cvar Browser hint would present a personal label as a tunable option."
+    }
+  ]
+}

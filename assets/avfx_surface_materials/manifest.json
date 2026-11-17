@@ -1,0 +1,2861 @@
+{
+  "schema": "avfx_surface_materials.manifest",
+  "schema_version": 2,
+  "builder": {
+    "command": "python tools/build_avfx_surface_material_assets.py",
+    "builder_version": "1.2.0",
+    "tool_versions": {
+      "python": "3.14.0",
+      "numpy": "2.4.4"
+    }
+  },
+  "families": [
+    {
+      "family_id": "mold",
+      "output": {
+        "path": "baseq2/q2pro-x/avfx/surface_materials/mold_v1.avsm",
+        "file_bytes": 22369728,
+        "file_sha256": "d3e776de5e636cf6b8a1dbb0952b6893e6f76c8329bfc58d7b205137d8e73125",
+        "payload_bytes": 22369600,
+        "payload_sha256": "fb794fac49c34ceb3492f939b1b3ccec04852cdc5d6462b1aa6298ccf6093e46",
+        "header": {
+          "magic": "Q2SM",
+          "version": 1,
+          "header_bytes": 128,
+          "width": 512,
+          "height": 512,
+          "layers": 8,
+          "mip_count": 10,
+          "plane_count": 2,
+          "flags": 0,
+          "plane0_format": 1,
+          "plane1_format": 2
+        }
+      },
+      "layers": [
+        {
+          "id": "mold_current_mixed",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1592590593,
+            "palette": [
+              [
+                16,
+                36,
+                12
+              ],
+              [
+                30,
+                66,
+                22
+              ],
+              [
+                46,
+                92,
+                32
+              ],
+              [
+                64,
+                104,
+                40
+              ]
+            ],
+            "normal_amp": 1.5,
+            "roughness": [
+              0.72,
+              0.16
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "blobs",
+            "beta": 3.0,
+            "scale": 1.0,
+            "coverage": 0.6,
+            "edge": 0.14,
+            "breakup": 0.45,
+            "speck": 0.1,
+            "color_beta": 3.4,
+            "color_amt": 0.28,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB RGB albedo + linear mask A",
+            "plane1": "linear normalXY(0..1) + height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "232e5318f9a5d94157106ca737fb381f12bae511151180a1ede095272f16c242",
+            "plane1": "c60200c62c87d413a33690f38cb5660ae8b75de7008baedec77d111563537c83"
+          }
+        },
+        {
+          "id": "mold_soft_green_wash",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1592590594,
+            "palette": [
+              [
+                26,
+                54,
+                22
+              ],
+              [
+                44,
+                86,
+                36
+              ],
+              [
+                72,
+                118,
+                58
+              ]
+            ],
+            "normal_amp": 0.5,
+            "roughness": [
+              0.86,
+              0.08
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "haze",
+            "beta": 2.4,
+            "scale": 1.4,
+            "coverage": 0.8,
+            "edge": 0.34,
+            "breakup": 0.15,
+            "speck": 0.3,
+            "color_beta": 3.8,
+            "color_amt": 0.18,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB RGB albedo + linear mask A",
+            "plane1": "linear normalXY(0..1) + height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "e5235bdcbd53a0f55f62717584adb82233886dc0d51d0bbe4b3ca829a075a4dc",
+            "plane1": "0eec2c28c43c5ba9054d70d8629df712a09eed746fc63365d10a274cf1f2ce08"
+          }
+        },
+        {
+          "id": "mold_damp_dark",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1592590595,
+            "palette": [
+              [
+                4,
+                14,
+                6
+              ],
+              [
+                10,
+                30,
+                14
+              ],
+              [
+                20,
+                50,
+                24
+              ],
+              [
+                34,
+                68,
+                34
+              ]
+            ],
+            "normal_amp": 2.1,
+            "roughness": [
+              0.55,
+              0.26
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "blobs",
+            "beta": 3.6,
+            "scale": 0.7,
+            "coverage": 0.55,
+            "edge": 0.1,
+            "breakup": 0.55,
+            "speck": 0.06,
+            "color_beta": 3.0,
+            "color_amt": 0.3,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB RGB albedo + linear mask A",
+            "plane1": "linear normalXY(0..1) + height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "3c9cd4f7db520338fe533316f023e0d1e8d72a151a505a6db35d28f88cf1b16b",
+            "plane1": "7bfa90c7c573b3fc167a50248c2ffc43a066906ce34c2cf286363b65d233c81c"
+          }
+        },
+        {
+          "id": "mold_black_spotting",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1592590596,
+            "palette": [
+              [
+                4,
+                5,
+                4
+              ],
+              [
+                10,
+                11,
+                9
+              ],
+              [
+                22,
+                24,
+                20
+              ],
+              [
+                48,
+                50,
+                42
+              ]
+            ],
+            "normal_amp": 1.2,
+            "roughness": [
+              0.66,
+              0.18
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "dots",
+            "beta": 1.4,
+            "scale": 1.0,
+            "coverage": 0.22,
+            "edge": 0.06,
+            "breakup": 0.2,
+            "speck": 0.2,
+            "color_beta": 2.6,
+            "color_amt": 0.22,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB RGB albedo + linear mask A",
+            "plane1": "linear normalXY(0..1) + height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "3ee90689f48f35e082a76cf3d6c3dcbb15e5cfa78fe7d0896d008f85ae601be7",
+            "plane1": "a5f13a8e87d33c73f108fe411bc20b21237f0c36e90007217a737634756fe8b0"
+          }
+        },
+        {
+          "id": "mold_grey_powdery",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1592590597,
+            "palette": [
+              [
+                60,
+                62,
+                60
+              ],
+              [
+                92,
+                94,
+                92
+              ],
+              [
+                124,
+                126,
+                124
+              ],
+              [
+                158,
+                158,
+                156
+              ]
+            ],
+            "normal_amp": 0.7,
+            "roughness": [
+              0.9,
+              0.06
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "granular",
+            "beta": 2.0,
+            "scale": 1.2,
+            "coverage": 0.48,
+            "edge": 0.2,
+            "breakup": 0.35,
+            "speck": 0.45,
+            "color_beta": 4.0,
+            "color_amt": 0.12,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB RGB albedo + linear mask A",
+            "plane1": "linear normalXY(0..1) + height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "d78d652bcc39db374f833dfd376a1d7d42820c21fa242f14f919a1075ce33793",
+            "plane1": "d11ee973af3c6e8e61a8e4a27f5771acd2501191201a6bfab81fdaeab5a5e4d6"
+          }
+        },
+        {
+          "id": "mold_white_fuzzy",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1592590598,
+            "palette": [
+              [
+                120,
+                140,
+                132
+              ],
+              [
+                160,
+                180,
+                172
+              ],
+              [
+                196,
+                210,
+                204
+              ],
+              [
+                224,
+                232,
+                228
+              ]
+            ],
+            "normal_amp": 1.0,
+            "roughness": [
+              0.82,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "halo",
+            "beta": 2.8,
+            "scale": 0.9,
+            "coverage": 0.42,
+            "edge": 0.24,
+            "breakup": 0.3,
+            "speck": 0.35,
+            "color_beta": 3.6,
+            "color_amt": 0.16,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB RGB albedo + linear mask A",
+            "plane1": "linear normalXY(0..1) + height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "0441b0b4f2f5dd45d888cb599cf89bc4f22599ed07b1344001cb73e5635eff74",
+            "plane1": "3e4f72f6652e2e06b0fdc42837ea93b1e449434610eef79665d9367b07108775"
+          }
+        },
+        {
+          "id": "mold_olive_fibrous",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1592590599,
+            "palette": [
+              [
+                36,
+                34,
+                8
+              ],
+              [
+                66,
+                62,
+                16
+              ],
+              [
+                100,
+                92,
+                28
+              ],
+              [
+                126,
+                112,
+                40
+              ]
+            ],
+            "normal_amp": 1.6,
+            "roughness": [
+              0.74,
+              0.16
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "fibrous",
+            "beta": 2.6,
+            "scale": 1.1,
+            "coverage": 0.5,
+            "edge": 0.16,
+            "breakup": 0.4,
+            "speck": 0.14,
+            "color_beta": 3.2,
+            "color_amt": 0.26,
+            "aniso": [
+              4.0,
+              0.7
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB RGB albedo + linear mask A",
+            "plane1": "linear normalXY(0..1) + height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "c4b34ffdb625e87f5354fd5d3254715b83734b9d5b3212b86e9d9f579c970e3e",
+            "plane1": "f9c11ebaba55b1c78a2e01933ffb938f89497c4c5181b4f034bfa3e589b4ce2c"
+          }
+        },
+        {
+          "id": "mold_aged_brown_green",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1592590600,
+            "palette": [
+              [
+                54,
+                34,
+                16
+              ],
+              [
+                84,
+                58,
+                26
+              ],
+              [
+                58,
+                74,
+                32
+              ],
+              [
+                92,
+                104,
+                46
+              ],
+              [
+                108,
+                72,
+                34
+              ]
+            ],
+            "normal_amp": 0.9,
+            "roughness": [
+              0.78,
+              0.14
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "mottle",
+            "beta": 3.4,
+            "scale": 1.5,
+            "coverage": 0.72,
+            "edge": 0.3,
+            "breakup": 0.2,
+            "speck": 0.1,
+            "color_beta": 2.4,
+            "color_amt": 0.42,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB RGB albedo + linear mask A",
+            "plane1": "linear normalXY(0..1) + height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "48d8d250dade3eb79c45819badb0088af83143ed0c5fe100d00d1c85101883f8",
+            "plane1": "81d15e12fa01714ad5535ced0d261ccee60d3859256ff4fb27e18d35619ff942"
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "wall_water",
+      "output": {
+        "path": "baseq2/q2pro-x/avfx/surface_materials/wall_water_v1.avsm",
+        "file_bytes": 16777328,
+        "file_sha256": "6289bc0c046e4aadeb52750b57f8fcc5f14319c4b88fa476a5585d6563f4b863",
+        "payload_bytes": 16777200,
+        "payload_sha256": "dfc9cf00157e74efef7384f6e17ba83f9c3980360990686f124d4e7bae4bb7ce",
+        "header": {
+          "magic": "Q2SM",
+          "version": 1,
+          "header_bytes": 128,
+          "width": 512,
+          "height": 512,
+          "layers": 6,
+          "mip_count": 10,
+          "plane_count": 2,
+          "flags": 0,
+          "plane0_format": 1,
+          "plane1_format": 2
+        }
+      },
+      "layers": [
+        {
+          "id": "ww_fine_droplets",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 2007433473,
+            "palette": [
+              [
+                150,
+                160,
+                168
+              ],
+              [
+                176,
+                186,
+                193
+              ],
+              [
+                203,
+                210,
+                216
+              ]
+            ],
+            "normal_amp": 1.7,
+            "roughness": [
+              0.55,
+              -0.32,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "droplets",
+            "beta": 0.6,
+            "scale": 0.8,
+            "coverage": 0.55,
+            "edge": 0.05,
+            "breakup": 0.2,
+            "speck": 0.1,
+            "color_beta": 3.4,
+            "color_amt": 0.16,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained tint + linear droplet/film support mask A",
+            "plane1": "linear micro-normalXY(0..1) + thickness/height + roughness/gloss"
+          },
+          "base_mip_sha256": {
+            "plane0": "b75190e64b8e11c5daf168a23d4e538e50e667a0ecc4359e0c74489570a68dc1",
+            "plane1": "e73ebb49cf6d616f47ea14d84999ae4b20502e588b3efd7e40a97780d8f85858"
+          }
+        },
+        {
+          "id": "ww_bead_trails",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 2007433474,
+            "palette": [
+              [
+                120,
+                130,
+                140
+              ],
+              [
+                150,
+                161,
+                171
+              ],
+              [
+                186,
+                194,
+                201
+              ]
+            ],
+            "normal_amp": 1.5,
+            "roughness": [
+              0.52,
+              -0.3,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "bead_chain",
+            "beta": 2.2,
+            "scale": 1.0,
+            "coverage": 0.42,
+            "edge": 0.08,
+            "breakup": 0.3,
+            "speck": 0.1,
+            "color_beta": 3.2,
+            "color_amt": 0.18,
+            "aniso": [
+              3.4,
+              0.6
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained tint + linear droplet/film support mask A",
+            "plane1": "linear micro-normalXY(0..1) + thickness/height + roughness/gloss"
+          },
+          "base_mip_sha256": {
+            "plane0": "20fb3d4f842ca7345ebeef1a46259498503095a5f695687369a9ff41508aca63",
+            "plane1": "a7096c9b7b041f660291a3ec3763d04e9696cebb2c73ec2a3e50a9fb49ddb845"
+          }
+        },
+        {
+          "id": "ww_thin_rivulets",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 2007433475,
+            "palette": [
+              [
+                110,
+                128,
+                150
+              ],
+              [
+                141,
+                159,
+                178
+              ],
+              [
+                171,
+                187,
+                202
+              ]
+            ],
+            "normal_amp": 1.3,
+            "roughness": [
+              0.5,
+              -0.28,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "rivulet",
+            "beta": 2.8,
+            "scale": 1.1,
+            "coverage": 0.26,
+            "edge": 0.06,
+            "breakup": 0.18,
+            "speck": 0.08,
+            "color_beta": 3.0,
+            "color_amt": 0.2,
+            "aniso": [
+              4.2,
+              0.5
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained tint + linear droplet/film support mask A",
+            "plane1": "linear micro-normalXY(0..1) + thickness/height + roughness/gloss"
+          },
+          "base_mip_sha256": {
+            "plane0": "fb8f98aba6e041d281b5f852e335b3c1a1014e7a7e9cb7a35cd20028e709d1b3",
+            "plane1": "f1b8048c6489b490485eebb26aef71113986e4b5c4a68eeb79dbe0623f37fcbd"
+          }
+        },
+        {
+          "id": "ww_heavy_streams",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 2007433476,
+            "palette": [
+              [
+                90,
+                110,
+                135
+              ],
+              [
+                120,
+                145,
+                170
+              ],
+              [
+                151,
+                175,
+                198
+              ]
+            ],
+            "normal_amp": 2.0,
+            "roughness": [
+              0.46,
+              -0.34,
+              0.14
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "stream",
+            "beta": 3.0,
+            "scale": 1.5,
+            "coverage": 0.44,
+            "edge": 0.1,
+            "breakup": 0.22,
+            "speck": 0.06,
+            "color_beta": 2.8,
+            "color_amt": 0.22,
+            "aniso": [
+              3.0,
+              0.55
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained tint + linear droplet/film support mask A",
+            "plane1": "linear micro-normalXY(0..1) + thickness/height + roughness/gloss"
+          },
+          "base_mip_sha256": {
+            "plane0": "f860c5ad42820a2327374e531743ba3dcd36befeb579b9facfda0079c30a281e",
+            "plane1": "808a77c82c97d53219880139b95b82c53c3f892ed3c6b1f32632f23e18c71ab1"
+          }
+        },
+        {
+          "id": "ww_broad_film",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 2007433477,
+            "palette": [
+              [
+                140,
+                150,
+                158
+              ],
+              [
+                168,
+                178,
+                186
+              ],
+              [
+                196,
+                205,
+                211
+              ]
+            ],
+            "normal_amp": 0.5,
+            "roughness": [
+              0.42,
+              -0.3,
+              0.06
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "film",
+            "beta": 2.2,
+            "scale": 1.6,
+            "coverage": 0.82,
+            "edge": 0.3,
+            "breakup": 0.1,
+            "speck": 0.2,
+            "color_beta": 3.8,
+            "color_amt": 0.12,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained tint + linear droplet/film support mask A",
+            "plane1": "linear micro-normalXY(0..1) + thickness/height + roughness/gloss"
+          },
+          "base_mip_sha256": {
+            "plane0": "c6bc7ae41362892e8b85b0f2ce99226c10efbd943254105cbdce4a1ed18db10e",
+            "plane1": "c0cb2d3e06509bc2160113be7f39743ca7741eac8efae3b7247f5a438ee087d8"
+          }
+        },
+        {
+          "id": "ww_mixed_runoff",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 2007433478,
+            "palette": [
+              [
+                115,
+                125,
+                135
+              ],
+              [
+                150,
+                160,
+                169
+              ],
+              [
+                188,
+                196,
+                203
+              ]
+            ],
+            "normal_amp": 1.6,
+            "roughness": [
+              0.54,
+              -0.3,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "mixed",
+            "beta": 2.0,
+            "scale": 1.0,
+            "coverage": 0.4,
+            "edge": 0.08,
+            "breakup": 0.42,
+            "speck": 0.14,
+            "color_beta": 3.0,
+            "color_amt": 0.18,
+            "aniso": [
+              2.6,
+              0.7
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained tint + linear droplet/film support mask A",
+            "plane1": "linear micro-normalXY(0..1) + thickness/height + roughness/gloss"
+          },
+          "base_mip_sha256": {
+            "plane0": "76471ae6b55f0a2e75cc06de6a85e7f40dbc8e75bfb24e77551b0bb629aed5dd",
+            "plane1": "17568c16cfa816374949803fa597031f124b9081fa5114743c09ef69654e1718"
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "greenery",
+      "output": {
+        "path": "baseq2/q2pro-x/avfx/surface_materials/greenery_v1.avsm",
+        "file_bytes": 16777328,
+        "file_sha256": "e7010448e907f7365f6c5301a0c20d7aa51bef602465dd28eb943ea9f4dd3436",
+        "payload_bytes": 16777200,
+        "payload_sha256": "9a08c09145067a7d927999a49e43b0d038141d7a2f9929d05a28758a95e9caa5",
+        "header": {
+          "magic": "Q2SM",
+          "version": 1,
+          "header_bytes": 128,
+          "width": 512,
+          "height": 512,
+          "layers": 6,
+          "mip_count": 10,
+          "plane_count": 2,
+          "flags": 0,
+          "plane0_format": 1,
+          "plane1_format": 2
+        }
+      },
+      "layers": [
+        {
+          "id": "gr_soft_moss",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1738998017,
+            "palette": [
+              [
+                44,
+                62,
+                30
+              ],
+              [
+                74,
+                104,
+                44
+              ],
+              [
+                126,
+                156,
+                72
+              ]
+            ],
+            "normal_amp": 1.9,
+            "roughness": [
+              0.8,
+              0.1,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "carpet",
+            "beta": 1.4,
+            "scale": 0.9,
+            "coverage": 0.78,
+            "edge": 0.16,
+            "breakup": 0.16,
+            "speck": 0.16,
+            "color_beta": 3.2,
+            "color_amt": 0.2,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained profile albedo + linear growth/shape mask A",
+            "plane1": "linear micro-normalXY(0..1) + root/height/thickness + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "22e464ae2786090e3d6c15e394ee11188a30f08c97b40eff2b9d8bd354ffc7e9",
+            "plane1": "73717f68c3d9d75ed6d6b6e5204d5bc8d440283d907de0a3ec3d588ed445163b"
+          }
+        },
+        {
+          "id": "gr_lichen",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1738998018,
+            "palette": [
+              [
+                96,
+                104,
+                74
+              ],
+              [
+                150,
+                158,
+                118
+              ],
+              [
+                196,
+                200,
+                168
+              ]
+            ],
+            "normal_amp": 0.7,
+            "roughness": [
+              0.86,
+              0.06,
+              0.14
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "islands",
+            "beta": 2.4,
+            "scale": 1.0,
+            "coverage": 0.44,
+            "edge": 0.045,
+            "breakup": 0.34,
+            "speck": 0.24,
+            "color_beta": 2.6,
+            "color_amt": 0.34,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained profile albedo + linear growth/shape mask A",
+            "plane1": "linear micro-normalXY(0..1) + root/height/thickness + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "b877e92278950dd3c32ccfdf74e0df66aeabf04125bb982802dc60436311e12d",
+            "plane1": "3e7ab255bd8631183d7695622274c5eb718cc7cbd1614d1317dee6a1ce1abb88"
+          }
+        },
+        {
+          "id": "gr_ivy",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1738998019,
+            "palette": [
+              [
+                26,
+                48,
+                24
+              ],
+              [
+                52,
+                88,
+                40
+              ],
+              [
+                96,
+                132,
+                58
+              ]
+            ],
+            "normal_amp": 1.6,
+            "roughness": [
+              0.66,
+              0.08,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "branch",
+            "beta": 2.6,
+            "scale": 1.3,
+            "coverage": 0.34,
+            "edge": 0.07,
+            "breakup": 0.26,
+            "speck": 0.1,
+            "color_beta": 3.0,
+            "color_amt": 0.18,
+            "aniso": [
+              0.55,
+              3.6
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained profile albedo + linear growth/shape mask A",
+            "plane1": "linear micro-normalXY(0..1) + root/height/thickness + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "22bba89e795d1e1b414af40d2f44bfa0ca4a2ece8c519bc5df04aac61c800fc0",
+            "plane1": "fde4eb92fcbbab9117498c1069f132d31169031487a4ee46080fa40e2f0ed55d"
+          }
+        },
+        {
+          "id": "gr_leafy",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1738998020,
+            "palette": [
+              [
+                30,
+                60,
+                26
+              ],
+              [
+                66,
+                112,
+                44
+              ],
+              [
+                118,
+                166,
+                70
+              ]
+            ],
+            "normal_amp": 1.8,
+            "roughness": [
+              0.6,
+              0.1,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "leaves",
+            "beta": 1.1,
+            "scale": 1.0,
+            "coverage": 0.62,
+            "edge": 0.06,
+            "breakup": 0.3,
+            "speck": 0.12,
+            "color_beta": 2.8,
+            "color_amt": 0.22,
+            "aniso": [
+              1.0,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained profile albedo + linear growth/shape mask A",
+            "plane1": "linear micro-normalXY(0..1) + root/height/thickness + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "57e9f06b82ee0211abcafbf46052b1d2970f92eb4025b907f5448d23e90c26b2",
+            "plane1": "53802424ed472f2628a6987a8073b3af118bd3d20cdba13c373ebc3435e254fd"
+          }
+        },
+        {
+          "id": "gr_weeds",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1738998021,
+            "palette": [
+              [
+                40,
+                66,
+                28
+              ],
+              [
+                82,
+                118,
+                46
+              ],
+              [
+                140,
+                172,
+                82
+              ]
+            ],
+            "normal_amp": 1.5,
+            "roughness": [
+              0.72,
+              0.08,
+              0.14
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "fronds",
+            "beta": 2.0,
+            "scale": 0.8,
+            "coverage": 0.3,
+            "edge": 0.05,
+            "breakup": 0.38,
+            "speck": 0.14,
+            "color_beta": 3.4,
+            "color_amt": 0.2,
+            "aniso": [
+              0.6,
+              3.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained profile albedo + linear growth/shape mask A",
+            "plane1": "linear micro-normalXY(0..1) + root/height/thickness + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "ea39432e9c4b4e5292afb8bc1760be1a5739ecc05d00c7420b3c636c8990652d",
+            "plane1": "f3483f602f8817353373006522c73a6d7a79ad54454ec9d5f95ba16f735636bb"
+          }
+        },
+        {
+          "id": "gr_damp_mix",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1738998022,
+            "palette": [
+              [
+                38,
+                56,
+                34
+              ],
+              [
+                78,
+                100,
+                56
+              ],
+              [
+                132,
+                148,
+                92
+              ]
+            ],
+            "normal_amp": 1.4,
+            "roughness": [
+              0.78,
+              0.08,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "mask_mode": "mixed_growth",
+            "beta": 1.8,
+            "scale": 1.2,
+            "coverage": 0.56,
+            "edge": 0.12,
+            "breakup": 0.28,
+            "speck": 0.18,
+            "color_beta": 3.0,
+            "color_amt": 0.26,
+            "aniso": [
+              1.2,
+              1.0
+            ]
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB restrained profile albedo + linear growth/shape mask A",
+            "plane1": "linear micro-normalXY(0..1) + root/height/thickness + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "994702c97afec7781b889d91b83c386796889e28858b07e68dc396ba12698981",
+            "plane1": "994ad7cff1b6104c81a163e59ebe50b52c21a0d1e7b32650771c628a49768ee1"
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "cracks",
+      "output": {
+        "path": "baseq2/q2pro-x/avfx/surface_materials/cracks_v1.avsm",
+        "file_bytes": 16777328,
+        "file_sha256": "008800fe49bd71154829ec4633d5e68452228164629522434f2f341f77881099",
+        "payload_bytes": 16777200,
+        "payload_sha256": "9b18bad20055f4747a92ce98329cd6e418f8bbbc2953cd0c67ef1b579b699c1b",
+        "header": {
+          "magic": "Q2SM",
+          "version": 1,
+          "header_bytes": 128,
+          "width": 512,
+          "height": 512,
+          "layers": 6,
+          "mip_count": 10,
+          "plane_count": 2,
+          "flags": 0,
+          "plane0_format": 1,
+          "plane1_format": 2
+        }
+      },
+      "layers": [
+        {
+          "id": "cr_hairline",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1671889153,
+            "palette": [
+              [
+                28,
+                27,
+                26
+              ],
+              [
+                74,
+                72,
+                70
+              ],
+              [
+                126,
+                124,
+                121
+              ]
+            ],
+            "normal_amp": 0.8,
+            "roughness": [
+              0.62,
+              0.16,
+              0.08
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "speck": 0.06,
+            "grain": 2.6,
+            "rim": 0.1,
+            "depth": 0.28,
+            "color_beta": 3.4,
+            "color_amt": 0.1
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB cavity/rim material response + linear crack/rim mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + correlated depth/chip height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "3085310556327ea6a33695c27dd830ff4848a7627e741dabb391b4c68d18aa6c",
+            "plane1": "d16fb511e3755d2301b549292cbff83d962448885e4a3e2003fe1cd918d0adef"
+          }
+        },
+        {
+          "id": "cr_branching",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1671889154,
+            "palette": [
+              [
+                20,
+                19,
+                19
+              ],
+              [
+                62,
+                60,
+                58
+              ],
+              [
+                118,
+                115,
+                112
+              ]
+            ],
+            "normal_amp": 1.5,
+            "roughness": [
+              0.66,
+              0.18,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "speck": 0.1,
+            "grain": 2.0,
+            "rim": 0.35,
+            "depth": 0.66,
+            "color_beta": 3.0,
+            "color_amt": 0.14
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB cavity/rim material response + linear crack/rim mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + correlated depth/chip height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "f5ae5770f6b90181df9221e7971a90a2d426219cbacd106997ccdf030d152801",
+            "plane1": "71bcf00bb4bb14bce576b07076663df0e72af029a826d465b65fd3200f3ff2a7"
+          }
+        },
+        {
+          "id": "cr_network",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1671889155,
+            "palette": [
+              [
+                38,
+                35,
+                32
+              ],
+              [
+                92,
+                87,
+                81
+              ],
+              [
+                150,
+                144,
+                136
+              ]
+            ],
+            "normal_amp": 1.1,
+            "roughness": [
+              0.72,
+              0.14,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "speck": 0.16,
+            "grain": 1.4,
+            "rim": 0.28,
+            "depth": 0.45,
+            "color_beta": 2.6,
+            "color_amt": 0.18
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB cavity/rim material response + linear crack/rim mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + correlated depth/chip height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "4f5d17937435fec09fb656475736cc0faff7334fcf03e4d69dc58b72e9b68482",
+            "plane1": "cb853eef2a51edf2b760ab4e4fdaaf7b077822eb33006243e4ade0147613872b"
+          }
+        },
+        {
+          "id": "cr_chipped",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1671889156,
+            "palette": [
+              [
+                34,
+                32,
+                30
+              ],
+              [
+                108,
+                103,
+                97
+              ],
+              [
+                176,
+                170,
+                161
+              ]
+            ],
+            "normal_amp": 1.7,
+            "roughness": [
+              0.74,
+              0.12,
+              0.14
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "speck": 0.22,
+            "grain": 1.0,
+            "rim": 0.95,
+            "depth": 0.55,
+            "color_beta": 2.2,
+            "color_amt": 0.22
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB cavity/rim material response + linear crack/rim mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + correlated depth/chip height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "69503bec0dd99c7a8e86c4f1b44a4c3eabfc08656e83003bb3d0b02895bee56c",
+            "plane1": "7a5bc1a6272cef92dcacd357492506b8a38349196bdef175d7c63e396df0f0b9"
+          }
+        },
+        {
+          "id": "cr_deep",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1671889157,
+            "palette": [
+              [
+                14,
+                13,
+                13
+              ],
+              [
+                48,
+                46,
+                45
+              ],
+              [
+                96,
+                93,
+                90
+              ]
+            ],
+            "normal_amp": 2.0,
+            "roughness": [
+              0.6,
+              0.2,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "speck": 0.08,
+            "grain": 1.8,
+            "rim": 0.45,
+            "depth": 1.0,
+            "color_beta": 3.2,
+            "color_amt": 0.12
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB cavity/rim material response + linear crack/rim mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + correlated depth/chip height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "7b4592486aac485e954bb181b32fd28d0c22dff740262f377efe98d7ffa9c2a2",
+            "plane1": "5f697f7ebde9f2f041f6f86a89b3461830d4240a40026356d5805810513cf3ac"
+          }
+        },
+        {
+          "id": "cr_mixed",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1671889158,
+            "palette": [
+              [
+                26,
+                25,
+                24
+              ],
+              [
+                80,
+                77,
+                74
+              ],
+              [
+                138,
+                133,
+                128
+              ]
+            ],
+            "normal_amp": 1.3,
+            "roughness": [
+              0.68,
+              0.16,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "speck": 0.14,
+            "grain": 2.2,
+            "rim": 0.4,
+            "depth": 0.55,
+            "color_beta": 2.8,
+            "color_amt": 0.16
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB cavity/rim material response + linear crack/rim mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + correlated depth/chip height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "e6073448f1905b1b42862f0a1100ad6797779a4f2fedfa91c70e96ec1dee4fc7",
+            "plane1": "2cc104abe8de4bebb871a5c0ebb03e4ed6edf71170c5b0fe137e2b50d82c236d"
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "brick",
+      "output": {
+        "path": "baseq2/q2pro-x/avfx/surface_materials/brick_v1.avsm",
+        "file_bytes": 16777328,
+        "file_sha256": "b5889ec6ad6007a8ba4922b0d7fe1dd81789af46f7d48f062a3353a82451272a",
+        "payload_bytes": 16777200,
+        "payload_sha256": "92f8e73555d6087bc1f6026c6cd5664cceadb9263f881b62fc6cad048627b35b",
+        "header": {
+          "magic": "Q2SM",
+          "version": 1,
+          "header_bytes": 128,
+          "width": 512,
+          "height": 512,
+          "layers": 6,
+          "mip_count": 10,
+          "plane_count": 2,
+          "flags": 0,
+          "plane0_format": 1,
+          "plane1_format": 2
+        }
+      },
+      "layers": [
+        {
+          "id": "br_clean",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1649541377,
+            "palette": [
+              [
+                96,
+                58,
+                44
+              ],
+              [
+                146,
+                94,
+                70
+              ],
+              [
+                184,
+                132,
+                104
+              ]
+            ],
+            "normal_amp": 0.7,
+            "roughness": [
+              0.6,
+              0.14,
+              0.06
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "grain": 2.2,
+            "aggregate": 0.3,
+            "pit": 0.1,
+            "mottle": 0.16,
+            "mottle_beta": 3.2,
+            "soot": 0.0,
+            "efflor": 0.04,
+            "height_amt": 0.35
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB fired-clay material + linear face-wear/chip-susceptibility mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + micro height detail + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "fa96012639d6f27d0e7dc608c7b632389296e2c5872f70a7abc185ad3337d662",
+            "plane1": "1271d9f68b6fc2978fdd6fd1bb9be8a4bb9202dc637126085a2e23ca10fa7831"
+          }
+        },
+        {
+          "id": "br_aged",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1649541378,
+            "palette": [
+              [
+                74,
+                44,
+                36
+              ],
+              [
+                138,
+                82,
+                60
+              ],
+              [
+                192,
+                142,
+                112
+              ]
+            ],
+            "normal_amp": 1.5,
+            "roughness": [
+              0.7,
+              0.18,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "grain": 1.5,
+            "aggregate": 0.62,
+            "pit": 0.34,
+            "mottle": 0.3,
+            "mottle_beta": 2.4,
+            "soot": 0.1,
+            "efflor": 0.1,
+            "height_amt": 0.62
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB fired-clay material + linear face-wear/chip-susceptibility mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + micro height detail + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "da984980f3a63e7287de0bb1daef2d8da082071eb141b420e34dbe13085dd743",
+            "plane1": "22d1901d277c30ff66e92d4d96ae2df87ad6ae9be1cac95e08c3890686a4bbd8"
+          }
+        },
+        {
+          "id": "br_plaster",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1649541379,
+            "palette": [
+              [
+                118,
+                84,
+                66
+              ],
+              [
+                176,
+                152,
+                132
+              ],
+              [
+                214,
+                206,
+                196
+              ]
+            ],
+            "normal_amp": 1.1,
+            "roughness": [
+              0.66,
+              0.16,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "grain": 1.9,
+            "aggregate": 0.34,
+            "pit": 0.24,
+            "mottle": 0.42,
+            "mottle_beta": 1.8,
+            "soot": 0.04,
+            "efflor": 0.3,
+            "height_amt": 0.48
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB fired-clay material + linear face-wear/chip-susceptibility mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + micro height detail + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "b488f77b844b18217922a3c57e8ec115add6a455a5a31babe95f074eefc5d3cf",
+            "plane1": "5e65e17cd59de5bd40a452e245a43769f569bda3b79eba14d606428f2710ffd3"
+          }
+        },
+        {
+          "id": "br_dark",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1649541380,
+            "palette": [
+              [
+                30,
+                22,
+                20
+              ],
+              [
+                72,
+                46,
+                38
+              ],
+              [
+                112,
+                78,
+                64
+              ]
+            ],
+            "normal_amp": 1.0,
+            "roughness": [
+              0.48,
+              0.22,
+              0.08
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "grain": 2.6,
+            "aggregate": 0.4,
+            "pit": 0.18,
+            "mottle": 0.26,
+            "mottle_beta": 2.8,
+            "soot": 0.55,
+            "efflor": 0.02,
+            "height_amt": 0.44
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB fired-clay material + linear face-wear/chip-susceptibility mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + micro height detail + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "e334b53af3997732e159023e7e42263fac8e47b11aca53d9bda00f3eb8f5a7ff",
+            "plane1": "a73187373fecc2ec4b5ecdb5df84e30f9b359cfc217f006860ed12304ab6a688"
+          }
+        },
+        {
+          "id": "br_pale",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1649541381,
+            "palette": [
+              [
+                150,
+                142,
+                126
+              ],
+              [
+                196,
+                190,
+                174
+              ],
+              [
+                226,
+                222,
+                210
+              ]
+            ],
+            "normal_amp": 0.9,
+            "roughness": [
+              0.72,
+              0.12,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "grain": 1.7,
+            "aggregate": 0.44,
+            "pit": 0.26,
+            "mottle": 0.24,
+            "mottle_beta": 2.6,
+            "soot": 0.02,
+            "efflor": 0.42,
+            "height_amt": 0.4
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB fired-clay material + linear face-wear/chip-susceptibility mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + micro height detail + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "09a2528e6ebae4ebd828de4b13d1f1dfa5aa76e79058357913e7cd19fa8c9e66",
+            "plane1": "441823e6b1da34c11f34cef853f84c10ca270c378b5ce4e6b12d2122ec47eb8b"
+          }
+        },
+        {
+          "id": "br_damp",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 1649541382,
+            "palette": [
+              [
+                52,
+                34,
+                30
+              ],
+              [
+                104,
+                62,
+                50
+              ],
+              [
+                158,
+                108,
+                88
+              ]
+            ],
+            "normal_amp": 2.0,
+            "roughness": [
+              0.78,
+              0.16,
+              0.14
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "grain": 1.2,
+            "aggregate": 0.7,
+            "pit": 0.55,
+            "mottle": 0.38,
+            "mottle_beta": 2.0,
+            "soot": 0.3,
+            "efflor": 0.08,
+            "height_amt": 1.0
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "sRGB fired-clay material + linear face-wear/chip-susceptibility mask A",
+            "plane1": "linear tangent micro-normalXY(0..1) + micro height detail + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "8534c205a354c3df8bc343e0252304b1c8c5bb8814a057a7b9acbecebf9028e4",
+            "plane1": "2d5b920c3daedf6351ca94d553d9f9740d3f82a37c5a378f46f0c1e9ef2d3324"
+          }
+        }
+      ]
+    },
+    {
+      "family_id": "crawlers",
+      "output": {
+        "path": "baseq2/q2pro-x/avfx/surface_materials/crawlers_v1.avsm",
+        "file_bytes": 25165928,
+        "file_sha256": "0e16007f7914b306efdc40fed82ceba9db170c41a5d66fd67ec889404d4781d8",
+        "payload_bytes": 25165800,
+        "payload_sha256": "c2af57ab919794b05ee1f424e5a11ce85a2e59216b8e84dd74d977fa612308fd",
+        "header": {
+          "magic": "Q2SM",
+          "version": 1,
+          "header_bytes": 128,
+          "width": 512,
+          "height": 512,
+          "layers": 9,
+          "mip_count": 10,
+          "plane_count": 2,
+          "flags": 0,
+          "plane0_format": 1,
+          "plane1_format": 2
+        }
+      },
+      "layers": [
+        {
+          "id": "cr_ants",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322241,
+            "palette": [
+              [
+                14,
+                9,
+                7
+              ],
+              [
+                54,
+                30,
+                18
+              ],
+              [
+                96,
+                60,
+                34
+              ]
+            ],
+            "normal_amp": 1.1,
+            "roughness": [
+              0.74,
+              0.1
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 0.74,
+            "legs": 6,
+            "body": [
+              [
+                -0.56,
+                0.2,
+                0.86
+              ],
+              [
+                0.02,
+                0.13,
+                0.8
+              ],
+              [
+                0.5,
+                0.15,
+                0.95
+              ]
+            ],
+            "waist": 0.2,
+            "leg_len": 0.62,
+            "leg_thick": 0.036,
+            "leg_splay": 1.05,
+            "gait": 0.44,
+            "knee": 0.26,
+            "foot": -0.4,
+            "antenna": 0.44,
+            "antenna_thick": 0.026,
+            "gloss": 0.16,
+            "elytra": 0.0
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "12ef9a1abcab861ef8136a1fda969ae368150abf44e8c7a5f5d004a424a056e8",
+            "plane1": "334787d58b6c43d339f749fea05836ec04ab79954941b3a1bf4eac3efb0e0573"
+          }
+        },
+        {
+          "id": "cr_beetles",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322242,
+            "palette": [
+              [
+                8,
+                7,
+                8
+              ],
+              [
+                34,
+                28,
+                24
+              ],
+              [
+                74,
+                66,
+                52
+              ]
+            ],
+            "normal_amp": 2.0,
+            "roughness": [
+              0.34,
+              0.16
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 1.06,
+            "legs": 6,
+            "body": [
+              [
+                -0.28,
+                0.44,
+                1.0
+              ],
+              [
+                0.16,
+                0.34,
+                0.94
+              ],
+              [
+                0.52,
+                0.2,
+                0.82
+              ]
+            ],
+            "waist": 0.86,
+            "leg_len": 0.86,
+            "leg_thick": 0.05,
+            "leg_splay": 1.15,
+            "gait": 0.62,
+            "knee": 0.42,
+            "foot": -0.48,
+            "antenna": 0.16,
+            "antenna_thick": 0.024,
+            "gloss": 0.42,
+            "elytra": 1.0
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "c76c38186b5326cf4ecf436dde8b7636a071ef1731f605e19475f5f2119dd308",
+            "plane1": "9fc9ac01edcecd6d844469022b6d3d104b6b3d0d9d1f960760d9dda6a9b58724"
+          }
+        },
+        {
+          "id": "cr_spiders",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322243,
+            "palette": [
+              [
+                10,
+                9,
+                8
+              ],
+              [
+                46,
+                38,
+                30
+              ],
+              [
+                92,
+                80,
+                62
+              ]
+            ],
+            "normal_amp": 1.2,
+            "roughness": [
+              0.68,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 0.98,
+            "legs": 8,
+            "body": [
+              [
+                -0.3,
+                0.26,
+                1.0
+              ],
+              [
+                0.16,
+                0.21,
+                0.92
+              ],
+              [
+                0.34,
+                0.09,
+                0.7
+              ]
+            ],
+            "waist": 0.44,
+            "leg_len": 0.96,
+            "leg_thick": 0.032,
+            "leg_splay": 1.34,
+            "gait": 0.4,
+            "knee": 0.46,
+            "foot": -0.52,
+            "antenna": 0.0,
+            "antenna_thick": 0.0,
+            "gloss": 0.24,
+            "elytra": 0.0
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "0f94b66af3d682bacf88d7dfbdbb4bd3188790ce198dd00995dfc30855e23b0b",
+            "plane1": "b9871548bfa6739a6359fe954af21e60d1f45ce254c53275e21f7b193b217e31"
+          }
+        },
+        {
+          "id": "cr_roaches",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322244,
+            "palette": [
+              [
+                16,
+                10,
+                6
+              ],
+              [
+                62,
+                38,
+                20
+              ],
+              [
+                116,
+                78,
+                40
+              ]
+            ],
+            "normal_amp": 1.4,
+            "roughness": [
+              0.46,
+              0.14
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 0.92,
+            "legs": 6,
+            "body": [
+              [
+                -0.44,
+                0.3,
+                0.96
+              ],
+              [
+                0.06,
+                0.29,
+                1.0
+              ],
+              [
+                0.46,
+                0.17,
+                0.78
+              ]
+            ],
+            "waist": 0.78,
+            "leg_len": 0.7,
+            "leg_thick": 0.034,
+            "leg_splay": 1.18,
+            "gait": 0.48,
+            "knee": 0.24,
+            "foot": -0.42,
+            "antenna": 0.82,
+            "antenna_thick": 0.022,
+            "gloss": 0.52,
+            "elytra": 0.35
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "35f13485657ed1afb90bf24a307294453fd55142a7b6bd97177a3ecf0908186c",
+            "plane1": "cfe851fc2f33e80a05cbfc55339eba3a256105150265c8726e5b3e4b33b5f5c9"
+          }
+        },
+        {
+          "id": "cr_tiny",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322245,
+            "palette": [
+              [
+                18,
+                14,
+                10
+              ],
+              [
+                58,
+                48,
+                34
+              ],
+              [
+                104,
+                92,
+                66
+              ]
+            ],
+            "normal_amp": 1.0,
+            "roughness": [
+              0.62,
+              0.12
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 0.52,
+            "legs": 6,
+            "body": [
+              [
+                -0.38,
+                0.22,
+                0.9
+              ],
+              [
+                0.06,
+                0.2,
+                0.88
+              ],
+              [
+                0.42,
+                0.15,
+                0.86
+              ]
+            ],
+            "waist": 0.52,
+            "leg_len": 0.54,
+            "leg_thick": 0.032,
+            "leg_splay": 1.0,
+            "gait": 0.42,
+            "knee": 0.28,
+            "foot": -0.38,
+            "antenna": 0.34,
+            "antenna_thick": 0.022,
+            "gloss": 0.3,
+            "elytra": 0.25,
+            "mixed": 1.0
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "01c774bc6166e4180afd0bbaa091273cae37e1f11f40e0aed2c5b19827a40581",
+            "plane1": "77344505df3468719c19dd54c459cad4d55c0e990879df8f4699d233b05f4fe3"
+          }
+        },
+        {
+          "id": "cr_mixed",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322246,
+            "palette": [
+              [
+                10,
+                9,
+                8
+              ],
+              [
+                44,
+                34,
+                24
+              ],
+              [
+                92,
+                76,
+                50
+              ]
+            ],
+            "normal_amp": 1.3,
+            "roughness": [
+              0.58,
+              0.14
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 0.88,
+            "legs": 6,
+            "body": [
+              [
+                -0.42,
+                0.28,
+                0.94
+              ],
+              [
+                0.06,
+                0.24,
+                0.92
+              ],
+              [
+                0.44,
+                0.16,
+                0.84
+              ]
+            ],
+            "waist": 0.6,
+            "leg_len": 0.74,
+            "leg_thick": 0.034,
+            "leg_splay": 1.16,
+            "gait": 0.44,
+            "knee": 0.32,
+            "foot": -0.44,
+            "antenna": 0.5,
+            "antenna_thick": 0.024,
+            "gloss": 0.34,
+            "elytra": 0.45,
+            "mixed": 1.6
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "67e01c49e175127bd87eec2353dcc03b27009ab646ad2898b1994d902f022bcc",
+            "plane1": "8ca1fafa795a9b1b73855e5ffb0ecd09008b9541a09326c5f86feda55387c809"
+          }
+        },
+        {
+          "id": "cr_tadpoles",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322247,
+            "palette": [
+              [
+                10,
+                12,
+                8
+              ],
+              [
+                40,
+                46,
+                26
+              ],
+              [
+                86,
+                92,
+                52
+              ]
+            ],
+            "normal_amp": 1.5,
+            "roughness": [
+              0.42,
+              0.18
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 1.3,
+            "legs": 0,
+            "body": [
+              [
+                -0.5,
+                0.13,
+                1.0
+              ],
+              [
+                0.0,
+                0.11,
+                1.0
+              ],
+              [
+                0.5,
+                0.1,
+                1.0
+              ]
+            ],
+            "waist": 1.0,
+            "leg_len": 0.0,
+            "leg_thick": 0.0,
+            "leg_splay": 0.0,
+            "gait": 0.0,
+            "knee": 0.0,
+            "foot": 0.0,
+            "antenna": 0.0,
+            "antenna_thick": 0.0,
+            "gloss": 0.46,
+            "elytra": 0.0,
+            "kind": "tadpole",
+            "wave_amp": 0.3,
+            "waves": 1.6
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "b3add3b3f5a25f2cea2dfa1544cfd091f34bb6e3b232fe4ac51ef1d61d63eee0",
+            "plane1": "d7b283b11a224cf13c26e44da34aacb4ac3bbe0f978afcfedbf53e3b57a574fc"
+          }
+        },
+        {
+          "id": "cr_snails",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322248,
+            "palette": [
+              [
+                22,
+                16,
+                10
+              ],
+              [
+                74,
+                56,
+                32
+              ],
+              [
+                132,
+                108,
+                70
+              ]
+            ],
+            "normal_amp": 1.7,
+            "roughness": [
+              0.38,
+              0.2
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 0.96,
+            "legs": 0,
+            "body": [
+              [
+                -0.3,
+                0.24,
+                1.0
+              ],
+              [
+                0.0,
+                0.22,
+                1.0
+              ],
+              [
+                0.36,
+                0.16,
+                1.0
+              ]
+            ],
+            "waist": 1.0,
+            "leg_len": 0.0,
+            "leg_thick": 0.0,
+            "leg_splay": 0.0,
+            "gait": 0.0,
+            "knee": 0.0,
+            "foot": 0.0,
+            "antenna": 0.3,
+            "antenna_thick": 0.02,
+            "gloss": 0.58,
+            "elytra": 0.0,
+            "kind": "snail",
+            "shell": 0.42
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "d9cb2897002d8bd91d9639ce7778cde1fd1b7c21e6b1eef750b9911cb94c92a1",
+            "plane1": "b4d60a3443a9be893e918fdc99be215271ab25bcc8cc5b8a2e6053baaa1359fc"
+          }
+        },
+        {
+          "id": "cr_snakes",
+          "source_kind": "project_generated",
+          "generation_recipe": {
+            "builder": "build_avfx_surface_material_assets.py",
+            "builder_version": "1.2.0",
+            "seed": 209322249,
+            "palette": [
+              [
+                10,
+                15,
+                7
+              ],
+              [
+                64,
+                82,
+                30
+              ],
+              [
+                154,
+                130,
+                68
+              ]
+            ],
+            "normal_amp": 2.2,
+            "roughness": [
+              0.38,
+              0.22
+            ],
+            "noise": "periodic FFT fractal (seamless, aniso-capable)",
+            "scale": 1.62,
+            "legs": 0,
+            "body": [
+              [
+                -0.5,
+                0.19,
+                1.0
+              ],
+              [
+                0.0,
+                0.18,
+                1.0
+              ],
+              [
+                0.5,
+                0.12,
+                1.0
+              ]
+            ],
+            "waist": 1.0,
+            "leg_len": 0.0,
+            "leg_thick": 0.0,
+            "leg_splay": 0.0,
+            "gait": 0.0,
+            "knee": 0.0,
+            "foot": 0.0,
+            "antenna": 0.0,
+            "antenna_thick": 0.0,
+            "gloss": 0.52,
+            "elytra": 0.0,
+            "kind": "snake",
+            "wave_amp": 0.3,
+            "waves": 1.45
+          },
+          "author": "Q2PRO-X project (procedural)",
+          "spdx_license": "CC0-1.0",
+          "project_generated_ownership": true,
+          "input_hashes": [],
+          "transformations": [
+            "srgb_encode(plane0.rgb)",
+            "gradient-normal(plane1.rg)",
+            "box-mip + per-mip normal renormalize"
+          ],
+          "channel_semantics": {
+            "plane0": "ATLAS 4 identities x 4 gait frames; sRGB creature material + linear silhouette alpha A",
+            "plane1": "linear tangent micro-normalXY(0..1) + body height + roughness"
+          },
+          "base_mip_sha256": {
+            "plane0": "18b32a97b4aa539f858e4ea6d10982a6478bb659967420fa93c2b1a394925914",
+            "plane1": "e4c07d1fd620a5dfe049054f616e1ecc31425f930cdbb4a09f71ad3afbc3ed34"
+          }
+        }
+      ]
+    }
+  ]
+}

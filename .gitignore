@@ -1,0 +1,45 @@
+# Build outputs
+/build-win64/
+/build*/
+/dist/
+/build-checks/
+*.o
+*.obj
+*.pdb
+*.ilk
+__pycache__/
+*.pyc
+
+# Downloaded and unpacked dependencies (tools/fetch_dependencies.py)
+/.deps-cache/
+/.deps-state.json
+/deps/
+/third_party/ffmpeg/
+/third_party/runtime/
+/subprojects/*/
+!/subprojects/packagefiles/
+/subprojects/packagecache/
+/subprojects/.wraplock
+
+# Runtime resources unpacked from the release asset (listed in its RESOURCE_MANIFEST.json)
+/baseq2/q2prox_health_ambient.pak
+/baseq2/pics/
+/baseq2/sound/
+/baseq2/q2pro-x/*.pak
+/baseq2/q2pro-x/*.exe
+/baseq2/q2pro-x/data/
+/baseq2/q2pro-x/pics/
+/baseq2/q2pro-x/avfx/surface_materials/*.avsm
+/baseq2/q2pro-x/avfx/surface_materials/*.q2ct
+/baseq2/q2pro-x/avfx/surface_volumes/shapes/
+/baseq2/q2pro-x/avfx/surface_drawing/materials/
+
+# Local game data and personal settings never belong in this repository
+/baseq2/pak*.pak
+/baseq2/PAK*.PAK
+/baseq2/q2config.cfg
+/baseq2/autoexec.cfg
+/baseq2/q2pro-x/q2config.cfg
+*.local.cfg
+*.dmp
+*.log

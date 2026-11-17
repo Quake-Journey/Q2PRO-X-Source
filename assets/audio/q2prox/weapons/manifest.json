@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "pak_name": "zzzz-q2pro-x-sounds.pak",
+  "entries": [
+    {
+      "source": "hgrena1b.wav",
+      "entry": "sound/weapons/hgrena1b.wav",
+      "sha256": "77A32D86C94480356D67B566C0358D2359F369FDF267335749940DB9A7E87453",
+      "description": "Q2PRO-X hand-grenade pin-pull replacement"
+    },
+    {
+      "source": "hit.wav",
+      "entry": "sound/q2pro-x/hitsounds/hit.wav",
+      "sha256": "0D0FA2A567D9687E376CBEDE26B080815F5FF2345884FFC8CCE951184854628F",
+      "description": "Q2PRO-X optional hit feedback; Beta6 public runtime asset"
+    },
+    {
+      "source": "hit-marker.wav",
+      "entry": "sound/weapons/marker.wav",
+      "sha256": "0D0FA2A567D9687E376CBEDE26B080815F5FF2345884FFC8CCE951184854628F",
+      "description": "Q2PRO-X optional hit feedback; Beta6 public runtime asset"
+    },
+    {
+      "source": "hit-1.wav",
+      "entry": "sound/q2pro-x/hitsounds/hit-1.wav",
+      "sha256": "CFF6A57435AFA3ACAAB718DAA689DB3271ED46AC97289DFD668E942C005C7E1B",
+      "description": "Q2PRO-X optional hit feedback; Beta6 public runtime asset"
+    },
+    {
+      "source": "hit-2.wav",
+      "entry": "sound/q2pro-x/hitsounds/hit-2.wav",
+      "sha256": "CAC4B7EAA4630CCA3843879345689EE7413C68A20102BCC7A1C94453FB69E07E",
+      "description": "Q2PRO-X optional hit feedback; Beta6 public runtime asset"
+    },
+    {
+      "source": "hit-3.wav",
+      "entry": "sound/q2pro-x/hitsounds/hit-3.wav",
+      "sha256": "FCEDC2EBEDA39C112F338A95DB83C5E087DF0206A9F20A42CB9CA28AB909D180",
+      "description": "Q2PRO-X optional hit feedback; Beta6 public runtime asset"
+    },
+    {
+      "source": "hit-4.wav",
+      "entry": "sound/q2pro-x/hitsounds/hit-4.wav",
+      "sha256": "8474A097D58AE2455D0217F54626E5E6ABE8D1CFF8A6F90053CC48AA52692D2E",
+      "description": "Q2PRO-X optional hit feedback; Beta6 public runtime asset"
+    }
+  ],
+  "hit_onset_processing": {
+    "original_sha256": "7071CFF90BDBCFF63B3CB47E0C17722F75EAB2B90E1CF747FEEFD0B9C673B885",
+    "removed_silent_frames": 1170,
+    "removed_ms": 53.06122448979592,
+    "remaining_preroll_ms": 0.9977324263038548,
+    "format_and_remaining_pcm_unchanged": true
+  },
+  "public_beta6_entries": [
+    "sound/q2pro-x/hitsounds/hit.wav",
+    "sound/weapons/marker.wav",
+    "sound/q2pro-x/hitsounds/hit-1.wav",
+    "sound/q2pro-x/hitsounds/hit-2.wav",
+    "sound/q2pro-x/hitsounds/hit-3.wav",
+    "sound/q2pro-x/hitsounds/hit-4.wav"
+  ],
+  "public_beta6_distribution": "Loose hits-only assets; private sound replacement PAK stays excluded"
+}

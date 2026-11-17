@@ -1,0 +1,2172 @@
+{
+ "format": 1,
+ "product": "Q2PRO-X 1.6 HF5 by ly",
+ "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF5 distribution.",
+ "files": [
+  {
+   "dist": "Q2PRO-X.exe",
+   "from": "build",
+   "path": "Q2PRO-X.exe"
+  },
+  {
+   "dist": "alsoft.ini",
+   "from": "repo",
+   "path": "third_party/runtime/alsoft.ini",
+   "sha256": "31ef29cde6ed5ae2949e678c0723495ac8d25e468ce7d12021a60645b2c18bea"
+  },
+  {
+   "dist": "avcodec-62.dll",
+   "from": "repo",
+   "path": "third_party/ffmpeg/bin/avcodec-62.dll",
+   "sha256": "86818846a9a74420f5f65fd8ebe0897bc9141e84e9c91f0f8b7607ee193a26d7"
+  },
+  {
+   "dist": "avformat-62.dll",
+   "from": "repo",
+   "path": "third_party/ffmpeg/bin/avformat-62.dll",
+   "sha256": "4d0a70445d5139b713596a677a9dcac64dc8f7c27053e9dbd0998e2cbdbef611"
+  },
+  {
+   "dist": "avutil-60.dll",
+   "from": "repo",
+   "path": "third_party/ffmpeg/bin/avutil-60.dll",
+   "sha256": "a98d20df601b48d85d701c8a92b83c67e088ceac34ebe434673defd15448ca9d"
+  },
+  {
+   "dist": "baseq2/pics/i_armorshard.png",
+   "from": "repo",
+   "path": "baseq2/pics/i_armorshard.png",
+   "sha256": "4136ddaf08f512ef197e864fb8d8eaaa8468ff4e222b2b01d018c0d7fc9dcd93"
+  },
+  {
+   "dist": "baseq2/pics/i_largehealth.png",
+   "from": "repo",
+   "path": "baseq2/pics/i_largehealth.png",
+   "sha256": "b97442b66f8e7d5bb8132ba986da474ec33a490d0766839b26ec3f8861d7a503"
+  },
+  {
+   "dist": "baseq2/pics/i_mediumhealth.png",
+   "from": "repo",
+   "path": "baseq2/pics/i_mediumhealth.png",
+   "sha256": "f1b96b5f2b4caac585641e1868e164d19a5a63a5242ad27d89dd34a848e02739"
+  },
+  {
+   "dist": "baseq2/pics/i_megahealth.png",
+   "from": "repo",
+   "path": "baseq2/pics/i_megahealth.png",
+   "sha256": "4a5ff624039523e7335d7c0069ae010d9b29b908cbcbc94f5e9340502023454d"
+  },
+  {
+   "dist": "baseq2/pics/i_smallhealth.png",
+   "from": "repo",
+   "path": "baseq2/pics/i_smallhealth.png",
+   "sha256": "cc976f9065b6382db011518ae20c2730e57176a8cd81d755841028fbc9e3bee3"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p1.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p1.png",
+   "sha256": "c2479dcfca4dee884965aa5c8e83a05bbcdf9a19ca5e71fa5ea623a12a19aa1a"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p10.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p10.png",
+   "sha256": "480af257adc8e258b2475ef4b7580e40454d034fd36186a2b3c412c71b6d9dc0"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p11.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p11.png",
+   "sha256": "7ed7762e97d85fa47d843ecf673fbd6e5dc779033c2d329cec7848481c322319"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p12.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p12.png",
+   "sha256": "7195619a52afe5e2b84f8514f5c8a0b6f85a44f4d0ce3ab73c11b98a8e9cc876"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p2.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p2.png",
+   "sha256": "a5f0f985827c8ae54177b4b0f4dd627fa0e53a14172f204fd42d913c4f83974d"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p3.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p3.png",
+   "sha256": "37b698ee002ea1df982dfbf18b879eca59d8f51ab613339e95e61477d48f75a0"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p4.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p4.png",
+   "sha256": "83c15e20124c6b69928cd7d22dd3210010bec73e76f9defc4ea4c0663e4ec6be"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p5.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p5.png",
+   "sha256": "c73219d07817369d5699a2eefad972e55bd497820ed7bbc2ac47cdc611681e85"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p6.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p6.png",
+   "sha256": "a7c0292cb2e09d518ab791d2201f9a52189a6dc61739556631571dffafaf27ea"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p7.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p7.png",
+   "sha256": "f2e6be38a7ecd43dd608f16838e81d6ad3266b8419d30d74807409ff286e8e63"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p8.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p8.png",
+   "sha256": "be5da2592ebb330c6d39cd4cc64f21a5c94f3dba67cb21ab0be22bb71d1697b7"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ps/p9.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ps/p9.png",
+   "sha256": "e990b41190debba714042eb43fe83caa3ab98329fd733f65febdfebc04900ec5"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/snow_blanket.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/snow_blanket.png",
+   "sha256": "c5f4d7bbf165eb1e1521abe4fbb7f5300802d508e3865f3c481919b6f4bf5d0b"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s1.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s1.png",
+   "sha256": "03b73b61708aea093f125a725b0ad240848942fb493ff1cfaacd956ef4540429"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s10.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s10.png",
+   "sha256": "9aca3762fd0532c65c77e65f1cd7b4b7bd780096338e9c15d7267994cb3a2f27"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s11.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s11.png",
+   "sha256": "3b169d85a1088f5e3186ecd9afabd0daba463a415836357781bbf20e7eb1fe3d"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s12.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s12.png",
+   "sha256": "125267a5fa0c6202f18d09de4e18168bb8c0faef93035332ca567a2bce3e1f74"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s13.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s13.png",
+   "sha256": "35a2634427c8741276948f3bab11f5adb9271b26caa7f11ece118af7ffbe594a"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s14.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s14.png",
+   "sha256": "c37689fa617b2090cd1ec9b465258d9763e85ddf41c2369ee7f96a9187790918"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s15.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s15.png",
+   "sha256": "0daad0b5080c6f0645ad9729eb2a6370de81a124a5a1adf8fea9221a8380591a"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s16.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s16.png",
+   "sha256": "12435705a01f3247392a7245a166d6a12d2cd56ced7411ac5915416144a19909"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s17.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s17.png",
+   "sha256": "404d8bd766e3ab75ba85f34e6077f584e6d9b89eadae241e21566ecf64cf28ff"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s18.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s18.png",
+   "sha256": "b21916359d762bf1278038a0f903c55782a83b6d97e17acd78b8740378cc733b"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s19.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s19.png",
+   "sha256": "70bce3724745fa3dacd57bc7943ec5fc2897a0c782bf0cabed8455f6ceace194"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s2.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s2.png",
+   "sha256": "c69cc76857f16bc23a713ea2103a5efbbb62eaa080dfc5e4c179e5ff5a1e4da5"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s20.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s20.png",
+   "sha256": "2cc88c691959526e97ebfa35c88e07a0018c604e169f2c7cdbd238859b2dcbac"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s3.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s3.png",
+   "sha256": "907dfc986ab4b235980b0153976c650c8a3fea484bd4295e40b3ce4a47db24ba"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s4.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s4.png",
+   "sha256": "86b37d4224594ec46b38ea4dd4a878a9b1ae4a56c4906ce3c3ad85e20ca5baa2"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s5.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s5.png",
+   "sha256": "2f56ea6294e5a72771453754ba387028798186643ac870c259176fb8347ee21f"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s6.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s6.png",
+   "sha256": "c9b8825d201a4569b76b044167cd955337589d2aa17cec7aad69e16e0f888663"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s7.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s7.png",
+   "sha256": "e95a7d73fec5e2ffb65e60460775e0b5ba6f1a23ddf96d38eb4c33340b200e68"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s8.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s8.png",
+   "sha256": "bc09b1f1efa1d783b9c3b96f35eb0b31cf7ef3ca253e7ce7ad5fa2f259a25d75"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ss/s9.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ss/s9.png",
+   "sha256": "49f8e6b653b20a8b9167037feff930624d483a82b63745c93150d71af0dd839c"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w1.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w1.png",
+   "sha256": "a9cd6cd32fd69654adc310a3661ba54544c12a37249f1ace63f5643a0b2a227d"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w10.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w10.png",
+   "sha256": "27f304f0e71185309bda14800d73c942140021496e3bd2c62d903633005ea562"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w11.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w11.png",
+   "sha256": "bc28ee00c3e87c7d4361b392cd0eb6f533a88d23da4121bf5f01bbfde21d7aac"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w12.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w12.png",
+   "sha256": "998b4cc274c25ad671aaa2abc88300cc5e95317a4460be2f9a327fd81dbc1281"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w2.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w2.png",
+   "sha256": "271fafc9c725a81cde107db957b19b4364e8591141990102b8a237b86efe524a"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w3.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w3.png",
+   "sha256": "1e94017d72423ab1f35a23403c319f8c0fdf9e62f6ffef248fddb119b09cd862"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w4.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w4.png",
+   "sha256": "e301cfdfb963c1d45931f5e20eb520769af3e23fbbd89a92de2910197265b2cf"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w5.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w5.png",
+   "sha256": "0e030e834aea67965415ee448eceee10fc37dd708ddfcc1fa27371750b72896e"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w6.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w6.png",
+   "sha256": "0cc2d453038b5eec1e2e6ec5d90c6800ff701af6a4c19fbaa54451da0dc850c6"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w7.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w7.png",
+   "sha256": "0877391e07326a66a98c01ed3be1e31f182d4df35de11f4fbaa763f0d56e5b5c"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w8.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w8.png",
+   "sha256": "6a2306794b75cb172e6facfa73e9cf8dbeeb62c99ca508a6cb910ccc60d4e91e"
+  },
+  {
+   "dist": "baseq2/pics/q2prox/avfx/ws/w9.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox/avfx/ws/w9.png",
+   "sha256": "2737d5e51bd5d86e27b74531afe53f3e7615597deb2585428bc74ea67da8fc02"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_console_font.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_console_font.png",
+   "sha256": "75f89429aac979db0c0b63f2137748f12ea6af9e2bfe1b2da20323fa1fa4c4a6"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_console_jost_regular.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_console_jost_regular.png",
+   "sha256": "511d3e062740b3b638dd29a1f3443893b05e996d9ad1bf93033f64e12630d786"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_console_sf_regular.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_console_sf_regular.png",
+   "sha256": "82ab7110f9da6ad4d08c6b1699e4a77d529c63bdebf9f77b50e086b456f0d148"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_cvar_font.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_cvar_font.png",
+   "sha256": "097570504b3843de24b1db3ea82a910cee849e868753ac625557ad292adda00f"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_interface_iskra_regular.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_interface_iskra_regular.png",
+   "sha256": "e31a8aa303d24121346e636eab801b59bb9282bae595f1ce1b56e98261d4447f"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_interface_iskra_square.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_interface_iskra_square.png",
+   "sha256": "5773aa73aafba4e6c74e6530d97b1cb6991f3be547523b28498d36193649706b"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_interface_iskra_tall.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_interface_iskra_tall.png",
+   "sha256": "6c01bc9d67de781daaf820fc0bd43d2eb4fccda49f32235d0869e5e32ee78013"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_menu_jost_bold.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_menu_jost_bold.png",
+   "sha256": "b1448904861ce343e77189a684fbb981a0f4c0cac1bdf1643dd740e519a7493a"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_menu_jost_regular.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_menu_jost_regular.png",
+   "sha256": "9e6f1d0eb0ab1c896ac3a2fb339bb714d5725cdde21728a73486fe272c2bf6e7"
+  },
+  {
+   "dist": "baseq2/pics/q2prox_menu_logo.png",
+   "from": "repo",
+   "path": "baseq2/pics/q2prox_menu_logo.png",
+   "sha256": "5f8f7f34b21f00f1e535ffefee9123415613c5902f1a0dc477cfe6d473ed9e74"
+  },
+  {
+   "dist": "baseq2/pics/w_grenades.png",
+   "from": "repo",
+   "path": "baseq2/pics/w_grenades.png",
+   "sha256": "dab9493faed0e40e6cf4fde16516b63fbadc4c9cf5dc1d53da9fd27f894008af"
+  },
+  {
+   "dist": "baseq2/q2pro-x/Q2PRO-X Weapon Menu Names.exe",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/Q2PRO-X Weapon Menu Names.exe",
+   "sha256": "50f332c263488bbb819a0956e2d40359a66ab51b98f67500987d5e8fee5a7309"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_drawing/materials/0ae17fc7.q2drmat",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_drawing/materials/0ae17fc7.q2drmat",
+   "sha256": "628b77e798d351f36fc604fc93a32c447531f41ecf0d393f42c5f91901b7931a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_drawing/materials/quakejourney_791f73e6.q2drmat",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_drawing/materials/quakejourney_791f73e6.q2drmat",
+   "sha256": "683530aead5d1501a66b8eb1b125aa58a21e565853ffd65d53f0269301289a91"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_drawing/preset/shipped/v_p_d_dsv_q1/baseq2/q2dm1/04cfa792-1.q2draw",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_drawing/preset/shipped/v_p_d_dsv_q1/baseq2/q2dm1/04cfa792-1.q2draw",
+   "sha256": "3840d0b9e7dd53fa7ff4fd56f887af75597814abfd2f2c94e5e84a2183b57374"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/brick_v1.avsm",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_materials/brick_v1.avsm",
+   "sha256": "b5889ec6ad6007a8ba4922b0d7fe1dd81789af46f7d48f062a3353a82451272a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/coverings_manifest.json",
+   "from": "repo",
+   "path": "assets/avfx_surface_coverings/manifest.json",
+   "text": true,
+   "sha256_lf": "750701dc362a40c9799e100cf09009b4a40c8ff411ab833972db3768e16980cb"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/coverings_thumbs_v1.q2ct",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_materials/coverings_thumbs_v1.q2ct",
+   "sha256": "7aec4c98b92d7b7891e422375faf9f448f7412ac0773226d8b9ca067517ea6ff"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/coverings_v1.avsm",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_materials/coverings_v1.avsm",
+   "sha256": "a9e922696f7bfe74218c397a87653b87dc14c5d85e90232ebbc133ec1c18dff5"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/cracks_v1.avsm",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_materials/cracks_v1.avsm",
+   "sha256": "008800fe49bd71154829ec4633d5e68452228164629522434f2f341f77881099"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/crawlers_v1.avsm",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_materials/crawlers_v1.avsm",
+   "sha256": "0e16007f7914b306efdc40fed82ceba9db170c41a5d66fd67ec889404d4781d8"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/greenery_v1.avsm",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_materials/greenery_v1.avsm",
+   "sha256": "e7010448e907f7365f6c5301a0c20d7aa51bef602465dd28eb943ea9f4dd3436"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/mold_v1.avsm",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_materials/mold_v1.avsm",
+   "sha256": "d3e776de5e636cf6b8a1dbb0952b6893e6f76c8329bfc58d7b205137d8e73125"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_materials/wall_water_v1.avsm",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_materials/wall_water_v1.avsm",
+   "sha256": "6289bc0c046e4aadeb52750b57f8fcc5f14319c4b88fa476a5585d6563f4b863"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/018ece7d.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/018ece7d.q2svshape",
+   "sha256": "7a0a3d5793726f00e41b598436f746e1c57c041f08ccbfca1040f4ac7dbcb69d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/0703e2d4.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/0703e2d4.q2svshape",
+   "sha256": "05cd6ed95b6e6a9a72bbc0606126dce43c8b13fa06432ad2cc39821dbcb112ee"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/08089e59.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/08089e59.q2svshape",
+   "sha256": "f97a0c7245cb6497195644b0009850a304fc2920c171068f148a1a866782e85d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/122b7bbc.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/122b7bbc.q2svshape",
+   "sha256": "56ee93da3979bcb315e3a9a9656dc7f56fc33d934beb7ed9244af8778459b86a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/1767b284.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/1767b284.q2svshape",
+   "sha256": "96aac32b1eabc5ff0c6d9dfc9e7d1b5d60b2fd94a15343618acdc4226770579f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/2_26174885.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/2_26174885.q2svshape",
+   "sha256": "aded70cf34ac223b81702816adf3792256e4bb92b35de614c70ef59bc55d1bb4"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/2_e52d4cc9.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/2_e52d4cc9.q2svshape",
+   "sha256": "6901dba57fba8a6fb87c9caf876b668adaddbd0d35c0c0ec4a102a267fed08c6"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/39ef8454.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/39ef8454.q2svshape",
+   "sha256": "e233379592f3d497d2cffe11ed8269b596121bbf01b405e9bbf298ac9efa310d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/3_d1827f5d.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/3_d1827f5d.q2svshape",
+   "sha256": "854a523e44c78be8e915f0a2c492fe28630e33ca593fa05c4d3236ba541f5e39"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/3aeef0b8.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/3aeef0b8.q2svshape",
+   "sha256": "2f4bf3edefe090b24e9c08cef722835506a16ca9fea37577d13538e972796bff"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/3e514ba4.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/3e514ba4.q2svshape",
+   "sha256": "69ab2e7ccc1da4fdb8dd3182b3a4b93fca57dd0603eef0da29b4eac343b38f68"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/446a46be.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/446a46be.q2svshape",
+   "sha256": "c4763465a72b4cb12df7300fdbf66106d2cae017569622614d82e006e4a8b19a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/4f755b00.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/4f755b00.q2svshape",
+   "sha256": "d544b3864e7cab76d5c2b7cd9032389eb9a0b3a40698749e66053e6efb87161d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/51167204.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/51167204.q2svshape",
+   "sha256": "64fb8d2eacca2c8f06615f3399d01d4dd07dc737eb13459102868d2ef9762a01"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/56617e21.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/56617e21.q2svshape",
+   "sha256": "c58bc3bf5293fa69bf892d9b1d7d377df082e0521f1808dcaa97bf0a34a8f7d1"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/56cace61.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/56cace61.q2svshape",
+   "sha256": "9e34053004d12eff38733853c572310e4ce77fc2f19b364d5c0e3f2f554b2aa5"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/5bc0f516.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/5bc0f516.q2svshape",
+   "sha256": "16e0f01545ddbd8fd5e783e5de0e7fc50646f658cc9935db78150637289a517e"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/750aea5d.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/750aea5d.q2svshape",
+   "sha256": "55f17d6fc70692255d632ff3e74764e846dacf07d04a40946c1666c88164727f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/8b40e8f7.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/8b40e8f7.q2svshape",
+   "sha256": "80ff10d0f11896b7dd6033530f260c143372bbd5187ff81be6be98a49fe7d1f8"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/a02c757d.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/a02c757d.q2svshape",
+   "sha256": "9d6506fc496ac55a05235daa4632f359f3aa4952c324893b9f81c27db03ceff6"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/a193722a.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/a193722a.q2svshape",
+   "sha256": "b10f2832e33bf78fd30029dc83f726a2b1fcd670ca2e732d73c863c3be174d2e"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/ab751806.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/ab751806.q2svshape",
+   "sha256": "10d7cd114e3e371856f0f6699c2c003a62dfdf7fef431b84c0b0904de76d13bb"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/abb2071c.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/abb2071c.q2svshape",
+   "sha256": "3b4f8a84c6cbcfe22ec3ce905ee1a011b169ec9a25d9e07e0b4a08f21d60ed67"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/b16a49b5.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/b16a49b5.q2svshape",
+   "sha256": "646902bde4664d8a7a45af0fcc8eb7720f48d7601aff1d41bfd3dd8bbd0cb96f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/c7ecbec9.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/c7ecbec9.q2svshape",
+   "sha256": "9726a3d157cd1cf761ee5d55f9ec312199951ab2273abf72d4124d8c81b497c0"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/caea1fd9.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/caea1fd9.q2svshape",
+   "sha256": "c5cb0ddd4932b40e2a24e6527d3764d9b1d134faac5e44c1cd2ca8b3b435f962"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/ce5ebec1.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/ce5ebec1.q2svshape",
+   "sha256": "b18d28e96092c366be189826e59fd1320fcaea35f54f7a7778476e4c545dcea8"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/d1050536.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/d1050536.q2svshape",
+   "sha256": "9a62edd30868b436f0b01df956f7e0905a3a3f76a719a2111acffb00c74cc99c"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/dabfd07f.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/dabfd07f.q2svshape",
+   "sha256": "92146ef77f3f94e3b2b783dba3cf0f9cf7af65cc2ab3830f67e9ea8ad631988c"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/dc0ca973.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/dc0ca973.q2svshape",
+   "sha256": "bdcbccc53a8b2319decb8e611a8df5277e9d6a3a200da974913dd703c4d0d108"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/dd2a5615.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/dd2a5615.q2svshape",
+   "sha256": "e90a9c2a11661140f9de2907cbe8b4588c8b164540a7eb677bc18414b74d5afb"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/f66b7cb0.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/f66b7cb0.q2svshape",
+   "sha256": "2ad76a5af24bb6e077628d849ba1d8e996aadcbca35079dd2fc7d18afa9ad52f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/f6b7d8d4.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/f6b7d8d4.q2svshape",
+   "sha256": "fd64a664bc1ff7ef842e5c012fab237ea9bbd8afb1a64a5ad929438e2c67cebd"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shapes/f71a87ed.q2svshape",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shapes/f71a87ed.q2svshape",
+   "sha256": "dfc4c4b555efe1132f51daa091d984016be991fcdab3829e237b7c897c8b7fea"
+  },
+  {
+   "dist": "baseq2/q2pro-x/avfx/surface_volumes/shipped/v_p_d_dsv_q1/baseq2/q2dm1/04cfa792-1.q2sv",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/avfx/surface_volumes/shipped/v_p_d_dsv_q1/baseq2/q2dm1/04cfa792-1.q2sv",
+   "sha256": "a79e16c13fabc1ab7483d3f1cfbc7592b299936a70865337b7b7fad3e5f572b3"
+  },
+  {
+   "dist": "baseq2/q2pro-x/contact_fx/factory/basic/cf_b_balanced.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/contact_fx/factory/basic/cf_b_balanced.cfg",
+   "sha256": "34a1585f43ad7fa4b29c7f1b651d0d3578b0d76fc94d060093c87e7d9a6f5739"
+  },
+  {
+   "dist": "baseq2/q2pro-x/contact_fx/factory/extra/cf_x_bloody_world.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/contact_fx/factory/extra/cf_x_bloody_world.cfg",
+   "sha256": "7e391e1679cde06817d8f56fb59e807988c1eba62ee0b311915bc95888767941"
+  },
+  {
+   "dist": "baseq2/q2pro-x/contact_fx/factory/extra/cf_x_cinematic.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/contact_fx/factory/extra/cf_x_cinematic.cfg",
+   "sha256": "9c5775270d9c25b5593f235d9c7d566ad22fc66d399e48c55008725e5b8b6201"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/contact_fx/blood_masks.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/contact_fx/blood_masks.png",
+   "sha256": "7fb3f0ebba24ed854834ab0006021de62fff5dbc0ad3c84bd3b89aeb56a17465"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/contact_fx/impact_masks.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/contact_fx/impact_masks.png",
+   "sha256": "031c29df665a0361274bf0e2b3ac6399b6faab26088b645b6f7471da8f555dcf"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/contact_fx/vapor_noise.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/contact_fx/vapor_noise.png",
+   "sha256": "67b8544b2ec5b1e1139d4dde91f7aad91ed6f48539edea2e3d08f4370c809464"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/earth/earth_16k.jpg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/earth/earth_16k.jpg",
+   "sha256": "7dd1dac926101b5d7b7f2e952e53acf209421b5cce57c03168bce0aad675998a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/earth/earth_4k.jpg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/earth/earth_4k.jpg",
+   "sha256": "9b970b4e687dfa60669471d146baf9f04cf14e4aa6ebb0395e521c5fa50be7d2"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/earth/earth_8k.jpg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/earth/earth_8k.jpg",
+   "sha256": "a7030a53a7db9dcaba98eaa0c788be932d4487ab220e2ac99dd80d1bf62fdb3e"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/moon/hd8k.jpg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/moon/hd8k.jpg",
+   "sha256": "d1875bcec83588ca25e4802e576f6bb9f88b39e1e403cb41ff55867419c54796"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/moon/lroc_color_2k.jpg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/moon/lroc_color_2k.jpg",
+   "sha256": "f7130a1822681fa7512d7dcfd40db8c10b9ba4f06777910348698260ed7a2170"
+  },
+  {
+   "dist": "baseq2/q2pro-x/data/water/foam_mask_256.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/data/water/foam_mask_256.png",
+   "sha256": "7c3ab375ae3640d1b25e9ea4a39d1b8c4730dfac1fffdd1e42a9904f7c1bdbad"
+  },
+  {
+   "dist": "baseq2/q2pro-x/gamex86_64.dll",
+   "from": "build",
+   "path": "gamex86_64.dll"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_alternative.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_alternative.cfg",
+   "text": true,
+   "sha256_lf": "d021ccd6b5813561e0e77711ce15e05e9649305c78369cbada106d80bea8b14e"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_calm_cool.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_calm_cool.cfg",
+   "text": true,
+   "sha256_lf": "cf92adcba2677ce14268180634f90884cc181be6ad11edae0f279ef956f18152"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_default.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_default.cfg",
+   "text": true,
+   "sha256_lf": "c5e929d6227d70a30da88e08f9395ebf767c8d660528d4c83efdbca8a8a78ac8"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_simplified.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_simplified.cfg",
+   "text": true,
+   "sha256_lf": "5309be8750f1d3ee9ccc1b57673d33b55d49ca50df1bf0a30140c8c6b0e7e06d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_warm_saturated.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_avfx_warm_saturated.cfg",
+   "text": true,
+   "sha256_lf": "c8ff1e6181d294cc48cf8bf207f18575c80db37f565b1033a908dd36f6b28792"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_bright.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_bright.cfg",
+   "text": true,
+   "sha256_lf": "b4cffbd84bde68b230a50d42026463e435c2402998b4a0db4ead37faec138516"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_default.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_default.cfg",
+   "text": true,
+   "sha256_lf": "211591e8b68c5427173b7cb204b905a8d45207985841755833c814441c470f98"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_luxury_dark.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_luxury_dark.cfg",
+   "text": true,
+   "sha256_lf": "323e81733ccffd80c5e0749551d8a5b64d2c5a5565aadb1056a4f9259d91a3f0"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_minimal.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_minimal.cfg",
+   "text": true,
+   "sha256_lf": "68a76bb2c557be01bbd3b15b24b468a6d8b823603150fdd2b720c1c170f12ec1"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_monochrome.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_monochrome.cfg",
+   "text": true,
+   "sha256_lf": "fbc982fd1629d1c9dcd3ce3bce3f9258fe14a64097f93b3b053b257d5527cefb"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_saturated.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_saturated.cfg",
+   "text": true,
+   "sha256_lf": "790289b9bfcd3bf357c199c7d2a5a8fab56a0b55d7d72b173d675582fab0890f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/lighting_presets/factory/lp_super_bright.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/lighting_presets/factory/lp_super_bright.cfg",
+   "sha256": "236baa022bcdd108ba0170a2fc7a837a5d213134a4e03ed5b3c9ed5e1a688e8f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/coverings_floor_thumbs.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/coverings_floor_thumbs.png",
+   "sha256": "4c872234b9f98357df769d80d7608e834a2de059120bcecd5b42c0b8766dbecb"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/coverings_wall_thumbs.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/coverings_wall_thumbs.png",
+   "sha256": "cc2d8f5bf83af448e0edb67f8d5a2beb5a8961c79b3a7048c1d393e77a01c1a6"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_console_font.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_console_font.png",
+   "sha256": "75f89429aac979db0c0b63f2137748f12ea6af9e2bfe1b2da20323fa1fa4c4a6"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_console_jost_regular.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_console_jost_regular.png",
+   "sha256": "511d3e062740b3b638dd29a1f3443893b05e996d9ad1bf93033f64e12630d786"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_console_sf_regular.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_console_sf_regular.png",
+   "sha256": "82ab7110f9da6ad4d08c6b1699e4a77d529c63bdebf9f77b50e086b456f0d148"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_cvar_font.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_cvar_font.png",
+   "sha256": "097570504b3843de24b1db3ea82a910cee849e868753ac625557ad292adda00f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_interface_iskra_regular.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_interface_iskra_regular.png",
+   "sha256": "e31a8aa303d24121346e636eab801b59bb9282bae595f1ce1b56e98261d4447f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_interface_iskra_square.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_interface_iskra_square.png",
+   "sha256": "5773aa73aafba4e6c74e6530d97b1cb6991f3be547523b28498d36193649706b"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_interface_iskra_tall.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_interface_iskra_tall.png",
+   "sha256": "6c01bc9d67de781daaf820fc0bd43d2eb4fccda49f32235d0869e5e32ee78013"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_menu_jost_bold.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_menu_jost_bold.png",
+   "sha256": "b1448904861ce343e77189a684fbb981a0f4c0cac1bdf1643dd740e519a7493a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_menu_jost_regular.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_menu_jost_regular.png",
+   "sha256": "9e6f1d0eb0ab1c896ac3a2fb339bb714d5725cdde21728a73486fe272c2bf6e7"
+  },
+  {
+   "dist": "baseq2/q2pro-x/pics/q2prox_menu_logo.png",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/pics/q2prox_menu_logo.png",
+   "sha256": "5f8f7f34b21f00f1e535ffefee9123415613c5902f1a0dc477cfe6d473ed9e74"
+  },
+  {
+   "dist": "baseq2/q2pro-x/q2pro-x-mp.menu2",
+   "from": "repo",
+   "path": "src/client/ui/q2pro-x-mp.menu2",
+   "text": true,
+   "sha256_lf": "ad92cd5abd0f7aff06a85900f3e7f993243206685023fb27ed7decef6294bc8d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/q2pro-x.menu",
+   "from": "repo",
+   "path": "src/client/ui/q2pro-x.menu",
+   "text": true,
+   "sha256_lf": "36bc5534d59b861eea57d146b866d7ea81e7aba737357178e3525c46830741c2"
+  },
+  {
+   "dist": "baseq2/q2pro-x/q2pro-x.menu.ru",
+   "from": "repo",
+   "path": "src/client/ui/q2pro-x.menu.ru",
+   "text": true,
+   "sha256_lf": "7ba810ab63e8dbb817b5e7f3a05dc22c0afc188313d2403c4a27b77d7e5b5162"
+  },
+  {
+   "dist": "baseq2/q2pro-x/q2pro-x.menu2",
+   "from": "repo",
+   "path": "src/client/ui/q2pro-x.menu2",
+   "text": true,
+   "sha256_lf": "03d84ffdc02a8789ce0e1075d5fd77892f5fd9137831d01d77d52da5e3b3372f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/q2pro.modhelp",
+   "from": "repo",
+   "path": "src/client/ui/q2pro.modhelp",
+   "text": true,
+   "sha256_lf": "881b979a56821a1baf51f9830dcfeec0ae6c25cd85ea0ad8e7021f6d1a252d73"
+  },
+  {
+   "dist": "baseq2/q2pro-x/q2prox_startup_intro.pak",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/q2prox_startup_intro.pak",
+   "sha256": "9c127bfbfe3ceeb7562008198449055ab3fafa83ca33920e77457fb72e6db9d2"
+  },
+  {
+   "dist": "baseq2/q2pro-x/utils/q2pro-x-bridge32.exe",
+   "from": "build",
+   "path": "helpers32/q2pro-x-bridge32.exe"
+  },
+  {
+   "dist": "baseq2/q2pro-x/utils/q2pro-x-openal32.exe",
+   "from": "build",
+   "path": "helpers32/q2pro-x-openal32.exe"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visibility_presets/factory/README.txt",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visibility_presets/factory/README.txt",
+   "sha256": "d6d58c52b273c1f2c74a863efec7be6a47109058eb542882d18284c2eec4ff54"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visibility_presets/factory/vp_default_off.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visibility_presets/factory/vp_default_off.cfg",
+   "sha256": "5e2ff4369d935d67b44033bea7c0d685576ffc8d17d9b1327b206a3bb410b630"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visibility_presets/factory/vp_ffa_auto.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visibility_presets/factory/vp_ffa_auto.cfg",
+   "sha256": "16d61eae447f3e5805a8dbb7f9fffe1b650f64abb95bdacdb6a03433a8e7785d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visibility_presets/factory/vp_models_purple_lime.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visibility_presets/factory/vp_models_purple_lime.cfg",
+   "sha256": "4fd384500cfec9792e3c5361835240e2085164ad2b02cbae77627805897476a2"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visibility_presets/factory/vp_models_rgb.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visibility_presets/factory/vp_models_rgb.cfg",
+   "sha256": "b8655e0e5e3afc241add034ee2e55c5b7f38c9f414ff9bc685fa4444c2efd61d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visibility_presets/factory/vp_parts_items_light.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visibility_presets/factory/vp_parts_items_light.cfg",
+   "sha256": "a97c22b9c05a48f0ac4684e1cd00b4c6a2f300111f5ef9d3c20637ebe8771c9f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_a_mk.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_a_mk.cfg",
+   "text": true,
+   "sha256_lf": "386c575db6fced32767ecfd108e07830979e571222ee196dda6ba8ee0fc9dec8"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_ad_e.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_ad_e.cfg",
+   "text": true,
+   "sha256_lf": "342324d1fad25a617f9545be051fe4b941cbd1bdddcdc282c768c24edc0b62fa"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_d_dsv_q1.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_d_dsv_q1.cfg",
+   "text": true,
+   "sha256_lf": "93bd18cad6366aee716a67739f70ae53ea8a17583d5ebd2bbd30536eaa9c58b3"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_bn.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_bn.cfg",
+   "sha256": "db026c8cc0714d704bfea108cddbce4c69b8b20f5a2f8306fba587f35c0074a8"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_d.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_d.cfg",
+   "sha256": "d405268488c991038205aef7a2fa506f1cbebc5c9e8a275781269efdbb82acc5"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_fc.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_fc.cfg",
+   "sha256": "0fd4295148c050f88da391eb17237ff42c91c96515efc9a90372c7c9bfecad00"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_gs.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_gs.cfg",
+   "sha256": "8162dcf5a4e7ed5ba6f9b75d3fb03517ef919ba77d8cd369b756c0aef84d35de"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_jd.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_jd.cfg",
+   "sha256": "8af77c647426a9bb7e54796b283c53daebf57e18684e589b2b5f14e510ffbd7e"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_ms.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_ms.cfg",
+   "sha256": "afb42167dfbce6b1e03da929df19c13482ff8444c13705b7d2caa7706e4b9bf7"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_n.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_n.cfg",
+   "sha256": "157e33b7b307008e12b7edd5099514f02c88b95aa8b0dee9981f05047e074360"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_rs.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_rs.cfg",
+   "sha256": "8b75978f15949c06a1e9045bec746cc869bf0d184b1bd808f2de42842549ce8e"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_h_sc.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_h_sc.cfg",
+   "sha256": "7149deb40bcb6551a9c2799e36f1bffdd713bbd31d21caf2b2d2962ed2c8a040"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_lw_e.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_lw_e.cfg",
+   "text": true,
+   "sha256_lf": "c5951fe9c964954b3f3641e9e1997a0cefa6236d192a0191708b725b018e14e2"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_cdv.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_cdv.cfg",
+   "sha256": "566310c19e6f38ca3f4dafc086b4b27224757a1391f941a40a78e722656dc274"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_cs.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_cs.cfg",
+   "sha256": "edba46899c8968888afa96200fa1a7a15c32e06d6c09739b4d620b223db073bc"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_ds.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_ds.cfg",
+   "sha256": "a41a2d2902ba96547a4915c498a8c7f07337053489d012dd40648aa19fa112fb"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_fu.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_fu.cfg",
+   "sha256": "848cf5676a57d233bf5490cee7e4da947504947b530855c4483cb6a07bf7392c"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_g.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_g.cfg",
+   "sha256": "8dccc13b6af1daf096b7eed1a64df5f94e0f2c9fe81b594826c489c2d1c97196"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_gc.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_gc.cfg",
+   "sha256": "b40d714d9088aba0f4a07ece2543311dca56d8b2612d39c0fced8711dd840745"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_ip.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_ip.cfg",
+   "sha256": "7607d12e7a17ebb540945f3211245d8e684a574ff01674b75aae9615f9c24d60"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_ltd.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_ltd.cfg",
+   "sha256": "48cd6f6a4514e64bc85c49381538f86a42a6ae236d10ecab1aecbc3b8a4ac9a5"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_mag.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_mag.cfg",
+   "sha256": "64b25e81824a9fc1fd9bcc1aa214ce9f1a564216df5081330306ff7c48992743"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_mc.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_mc.cfg",
+   "sha256": "8fc483f7ee01476bdfbd5b598988fe566d9c7c85f80d6a8f88991a07acb45a5f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_mf.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_mf.cfg",
+   "sha256": "b222616f09e9f0d6ebb5de7fb2a7ed0741b5c18790a63059d1edca56f086031d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_n.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_n.cfg",
+   "sha256": "b2651e915d16bebe965e5dc08ddfc4d5c4cb54061652cf62f0ea8e9120b0fc0f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_nc.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_nc.cfg",
+   "sha256": "43756af0b0e89ff4cc1f633df4aa7fe9d145daf6717c82436fb08ec7ad9a5c18"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_sop.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_sop.cfg",
+   "sha256": "8a0a01143219a0f58597cc9fade88b56b1258a990385567b9bf68828fafbfa39"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_sp.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_sp.cfg",
+   "sha256": "e69bec58976340d734d1215977e7e330d01e8a077882dda0518ac4dafb9d50e4"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_str.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_str.cfg",
+   "sha256": "a1c9fcb7f332be616a81ea14dc022e1e8c57d66187098e67300d0fb4b323bb84"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_m_tfa.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_m_tfa.cfg",
+   "sha256": "fa0624bad31d33b5973cd13c3083c9670b1b3156dfcbfb0ec522e472efd27396"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_mh_xq.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_mh_xq.cfg",
+   "text": true,
+   "sha256_lf": "97151b3c1cf70979f3e0eabfde9c16b27713ca450707da5b3320f81431a5d15d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_ml_e.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_ml_e.cfg",
+   "text": true,
+   "sha256_lf": "91339971b323048420f2ff2ead2200b664024a6e9d958e592a51bf98b9e37750"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_pc_e.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_pc_e.cfg",
+   "sha256": "338888df00ee00eec3d7f012a84281170a5702f6b61a9693ac804e50bb2cf950"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_r_b.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_r_b.cfg",
+   "sha256": "5aad338b8386b2dded1a2c293571aa7ad8acd89dceab36afb23e9b37efa4065b"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_r_e.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_r_e.cfg",
+   "sha256": "e92c175e282d162b1554062fde7830fda198eeb044eedea88a5a589d291f4929"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_r_p.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_r_p.cfg",
+   "sha256": "fda77729cb9c3df32aaaff9a07ecf589ab701200cd8a41c8684c830288efa3f6"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_r_q.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_r_q.cfg",
+   "sha256": "99955b73ef6ed25fa7fbb4617ec6ae4f28fd784f96761853053f3b2f36ee64b6"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_r_u.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_r_u.cfg",
+   "sha256": "e76417480e58b00f0877394f5f9c3cccdb654796e212cd8d41e0381e555779ad"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_r_up.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_r_up.cfg",
+   "sha256": "d51cb0f7b508c7acc79cfbf3dee42c10a95674199952b2bedd00b753cd846cdf"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_r_xq.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_r_xq.cfg",
+   "sha256": "82406a094eb2919e0a31e1a0d8aa980e1f0fa90bd0d90d1752fc4a886ca0427a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_rs_b.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_rs_b.cfg",
+   "sha256": "d78ad08642d5b9f6415d7ab909514e35a1b56453bb87bea5753f18340a2c758a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_rs_e.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_rs_e.cfg",
+   "sha256": "a7832404464525b26ed8a69f6e8c99abe1f8e7226bba086680c53a15c919546f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_rs_p.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_rs_p.cfg",
+   "sha256": "a4d3a29f0b01e302a040b9a4d204494b4b7de9dc2cf19035186ccf7a77bed5aa"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_rs_q.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_rs_q.cfg",
+   "sha256": "78c2eb8f8aa95267ba02f2635d042d405c8079f812031d4f7cb89b6ceca80d3d"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_rs_u.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_rs_u.cfg",
+   "sha256": "6f9c909db271adaf326fc3abfa1ca8e2d43963afe00ca6902fe8100b595157a5"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_rs_up.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_rs_up.cfg",
+   "sha256": "7d4f8e535623a47423d3f77c12973424a806cadd40470519e134411f6ff2aec7"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_s_b.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_s_b.cfg",
+   "sha256": "b326c134f9ca5e2576070be741c7964d4ee7698e4e921b206f86afb872fa29b8"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_s_e.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_s_e.cfg",
+   "sha256": "1991874d2a86d09dc446ec2ac4d67d71de90d9905e58bedfd903c21e805905d6"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_s_p.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_s_p.cfg",
+   "sha256": "1a8a67bf1c00e1bc4fda49e6c5fcea5d0b3d8fead910b64527d3dd7368eeb1c0"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_s_q.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_s_q.cfg",
+   "sha256": "49d9d98e666f22bc7dc3d5c90f624528bf918888818eba2dd626521af10de287"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_s_u.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_s_u.cfg",
+   "sha256": "8b706ea95507454105675efb80169b9b693154b9ea42a18fb6bee15a4d22bba0"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_s_up.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_s_up.cfg",
+   "sha256": "348010dbcd7e2bd98be00fbcf09545971adadb993e8570a3910657486b44a09e"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_s_xq.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_s_xq.cfg",
+   "sha256": "6434c84d671fb975f109b8d1dd01aafdd18e13b2996b8f491218a9c2b6c0bb46"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_ab.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_ab.cfg",
+   "sha256": "7a6ac7a7d86b9bb537b2e6297ace0a246b9cf3bad78b90a8b1ff7055cb46de5b"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_aw.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_aw.cfg",
+   "sha256": "284cf6e7f5d02eea9565ba2cecf6f1cf540804f21f3b3ce145d673dbf2d66ec7"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_beg.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_beg.cfg",
+   "text": true,
+   "sha256_lf": "2df799c4e28a99f98a16b6d27d5ea95a47009d3e3b9b95e415855a88715d2b8c"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_bm.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_bm.cfg",
+   "sha256": "d396ea753954429872fac83eb7f279d2ba4b1dfc79ec9beca7301befa2fae2a0"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_cb.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_cb.cfg",
+   "sha256": "7153cfdf9bb9dc0c75f223875330b64d6d2026c1d8e13922915cb2d11ca269fe"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_eg.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_eg.cfg",
+   "text": true,
+   "sha256_lf": "997dbdd79071459ebb148336a88f3a3e84b0ca52b2a21153225d3ff77e122b52"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_eh.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_eh.cfg",
+   "sha256": "1311e7a4e9c90cfc3abc4276be1b6ba524fc1a51860b551c4c57af20ba516acf"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_fw.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_fw.cfg",
+   "text": true,
+   "sha256_lf": "5af3f6dc8263b3cac0b45f5a63276bd2eb21b6676c2745f97cfb345d04135776"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_gc.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_gc.cfg",
+   "sha256": "96ed208a287acbb38682b610ee1f2c1f9a845fd82a6eff2b68232c90656fd719"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_gh.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_gh.cfg",
+   "sha256": "f2526af438ae8ffec4c1fbeee792de7e03fd8736006fa10f15c1bb85dc0fc947"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_mz.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_mz.cfg",
+   "sha256": "0fbf3867f38d6552db0769abe4501e9ed6aae1b921f6bf4105d63b7dbb8ec279"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_rc.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_rc.cfg",
+   "text": true,
+   "sha256_lf": "8b960a559c692eddb683fc8f0c4635781ae27985617aa1f9bac11b057a6d58e5"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_sbw.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_sbw.cfg",
+   "text": true,
+   "sha256_lf": "c0af25ad09a1f00e8d1acf846420729c2a0f35e6338898115901a1a55a5515f5"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_sk.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_sk.cfg",
+   "sha256": "691df76478cd8bdb32696f6a672fbc6308faa36d42ddbd76ceddc19cd8957235"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_sw.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_sw.cfg",
+   "text": true,
+   "sha256_lf": "75630d3e1fd6a98af3e1e13a9ad29b31344e3dbabb8e08b52f14d77e684f3cbe"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_vw.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_vw.cfg",
+   "text": true,
+   "sha256_lf": "27b32aec9af3f3de59c92d136efa82e21a083f071b3b33c79bd712fbd49d5d75"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_wd.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_wd.cfg",
+   "text": true,
+   "sha256_lf": "6c52f5867a33b11199fb1dcdd6737a6e897d74ba9497083b066611ec480a615f"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_ws.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_ws.cfg",
+   "sha256": "c3eee8f367db1c98628ddd19e99fa68c09cf3eed35b2f356eb215d47c85f9bdd"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sf_wt.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sf_wt.cfg",
+   "sha256": "02b4165c4d6e1d354434a8c328a4afd563d487f0f5ba78b3da7a5f9c4d582ce8"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sky_su.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sky_su.cfg",
+   "sha256": "8bc0bc4db24a4c308862e46c0d2199e0b3893504d57fc1055911fe59cdc8d5b0"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_bh.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_bh.cfg",
+   "sha256": "0630b5aac2e022aefdd562b7d765cfcef5be47539e83d7f352dc5d6b13d533bd"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_bn.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_bn.cfg",
+   "sha256": "bec5b4b760f2d987c2e56286076d16b2ac61638fde55cb11b85ecf4e99349702"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_f.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_f.cfg",
+   "sha256": "c3002ac495a7678809b465ea2d2ad23a3d0b40803c570457bd152d3627b221da"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_fg.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_fg.cfg",
+   "sha256": "fe70008fd0c302723827857f503e8e70dbfef9c8c7aaeed3d5b2d31a7cb63b23"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_g.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_g.cfg",
+   "sha256": "ca90023f7470301880d71be914fbd7a4348818db35089c1dfcb8eb1a939ed2cd"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_hs.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_hs.cfg",
+   "text": true,
+   "sha256_lf": "071e3ece902f5b01cade60ac1b9b2816e1523ab84a3f0d53ee960a696dd2b608"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_m.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_m.cfg",
+   "sha256": "6f04f471448ceca1ec0b7b6578f87905d0bdaa1ea8a6dd442ee1f44d175da7d5"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_r.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_r.cfg",
+   "sha256": "e9c111a842c7a172aaacf975f40bf738c9b7784a7c242c7510ea5208dc20e5ee"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_smm.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_smm.cfg",
+   "sha256": "fbed34d41e492e0c40e673a93689708d3b37e9486de4fb829d46ff8fc8e04fdc"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_ss.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_ss.cfg",
+   "sha256": "48b210aad4ec29678f481c1a5038ff2d53adc4eca8a543a272f3edc62f262902"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_sp_sun.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_sp_sun.cfg",
+   "sha256": "5474b3dcc58614bc235ab1ae6a2c826d2e7f68aae17766bb292250eab52567e2"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_x_ca.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_x_ca.cfg",
+   "sha256": "dee712bfdf4df0ae521bf5a5158b29d4626658802c3255ba3973e44c76cd74eb"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_x_grh.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_x_grh.cfg",
+   "sha256": "28e31f1028d4b67982ffc94bb1e040e09cb7e7f4e12e8105ffbf69b16a79e547"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_x_lsr.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_x_lsr.cfg",
+   "sha256": "b1f943af39d41443dd5245a14df3700f76c6f33f9f6d9d0c1115e236f062f95a"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_x_rdn.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_x_rdn.cfg",
+   "sha256": "7577fae383fe4b624f0f2392f69cf89d8ae100c4e0ca3a46e37ee6223992fcf0"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_x_shr.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_x_shr.cfg",
+   "sha256": "7ab004eb9ad46d885915a8d9ab2a0b9d98fe9fdc3c659999929a72a48c453384"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_x_shs.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_x_shs.cfg",
+   "sha256": "c6745d0c12cb8f8cd7d0a6f55b3fc96f545f0a2821d97132ebdaa8e79ae4e884"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_x_stm.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_x_stm.cfg",
+   "sha256": "db6a636cb4392618106460547b92d7b8651c15c66ca8276696990fe38a9c75ea"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_x_wdn.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_x_wdn.cfg",
+   "sha256": "42b5eb843e86e3913b1273475dec5f4322fd56fced16a3408cc3ecee8b9a3a15"
+  },
+  {
+   "dist": "baseq2/q2pro-x/visual_presets/v_p_ygm_e.cfg",
+   "from": "repo",
+   "path": "baseq2/q2pro-x/visual_presets/v_p_ygm_e.cfg",
+   "text": true,
+   "sha256_lf": "870073c190b5eab08ef2e6a6567be69c8fe0c36612d8d2bbc3e0fa5959e7e781"
+  },
+  {
+   "dist": "baseq2/q2prox_health_ambient.pak",
+   "from": "repo",
+   "path": "baseq2/q2prox_health_ambient.pak",
+   "sha256": "dc1f662c0bd2216ee209d4c483b9a0b42bf8d4241d7cddc1212798c43c05fe2a"
+  },
+  {
+   "dist": "baseq2/sound/q2pro-x/hitsounds/hit-1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2pro-x/hitsounds/hit-1.wav",
+   "sha256": "cff6a57435afa3acaab718daa689db3271ed46ac97289dfd668e942c005c7e1b"
+  },
+  {
+   "dist": "baseq2/sound/q2pro-x/hitsounds/hit-2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2pro-x/hitsounds/hit-2.wav",
+   "sha256": "cac4b7eaa4630cca3843879345689ee7413c68a20102bcc7a1c94453fb69e07e"
+  },
+  {
+   "dist": "baseq2/sound/q2pro-x/hitsounds/hit-3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2pro-x/hitsounds/hit-3.wav",
+   "sha256": "fcedc2ebeda39c112f338a95db83c5e087df0206a9f20a42cb9ca28ab909d180"
+  },
+  {
+   "dist": "baseq2/sound/q2pro-x/hitsounds/hit-4.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2pro-x/hitsounds/hit-4.wav",
+   "sha256": "8474a097d58ae2455d0217f54626e5e6abe8d1cff8a6f90053cc48aa52692d2e"
+  },
+  {
+   "dist": "baseq2/sound/q2pro-x/hitsounds/hit.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2pro-x/hitsounds/hit.wav",
+   "sha256": "0d0fa2a567d9687e376cbede26b080815f5ff2345884ffc8cce951184854628f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_capture_whoosh1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_capture_whoosh1.wav",
+   "sha256": "ab21b014290b9427baea67fe09e7781d829ed69fa72e45cc518e8f023de3aeed"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_capture_whoosh2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_capture_whoosh2.wav",
+   "sha256": "b262a6f459d12a0de08e3fa62060a5f88cc4348be92bebb49ca4c96fb2f79e00"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_celestial_shear.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_celestial_shear.wav",
+   "sha256": "f5fa6406772bcf6f27bfe9b8f81c738e23aa1e8f6b6f7f4384537faac278cb40"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_presence_high.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_presence_high.wav",
+   "sha256": "1b1b24f470fd7886765011048a507bf717b68729184f1519c34aa3f8e4b4427a"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_presence_low.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_presence_low.wav",
+   "sha256": "fe38a63dbc8943290de1b3a09d8ee54dc9925886d1faeb8be4b8ed53a40941a1"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_surface_break1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_surface_break1.wav",
+   "sha256": "6f8373687ae42dbb34a899f0624b9d8dc722d8f2653c68dcfbd2b53691bf3449"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_surface_break2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_surface_break2.wav",
+   "sha256": "bc5e1d638a0b793c7817efd0d3adf22f09951c2634e07fe13ff578d1a8cd6d83"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_surface_break3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_surface_break3.wav",
+   "sha256": "817427555a24e767e4912985184ecea7d4a75d0f3d3a2981465de7449f05e28f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/blackhole_surface_rumble.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/blackhole_surface_rumble.wav",
+   "sha256": "5e48e5f5d8271d8dac6e0bf883377d7d1fb30e33ca8d471e820828048e0d2a1f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/dust_wind_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/dust_wind_loop.wav",
+   "sha256": "5daaf38eefd9cfb45685b03852f0375a8e3871e245dea93d9f3aba50c6cf569e"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/fly_buzz1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/fly_buzz1.wav",
+   "sha256": "3af29f52df1446096e06f30989c22c81a300e71301c1f5eefe24587d6ce2ee9b"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/fly_buzz2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/fly_buzz2.wav",
+   "sha256": "f058c750fabfecc291ef58dc1ac6f6016be44122fa39e2d720caef888d53337d"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/fly_buzz3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/fly_buzz3.wav",
+   "sha256": "e2d0755a56e824ef7afcb51aafc4137986fbddacc1d398b6a90aa41f4c1dbf6f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/fly_buzz4.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/fly_buzz4.wav",
+   "sha256": "4de9022b935b7d0d1f0bc8433fb115c9e36c3eccbe7699ea10904436f9b8bc54"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/lightning_crackle1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/lightning_crackle1.wav",
+   "sha256": "177bc4baa17e56c76ef7b77ed22dcb95c58144a9298c5a3f8a5f5eef5c7bb55b"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/lightning_crackle2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/lightning_crackle2.wav",
+   "sha256": "94d52ab356946154bc520e497397d4346734a32e13f2a581549efb7a91c019d7"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/lightning_sizzle_water1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/lightning_sizzle_water1.wav",
+   "sha256": "d952e4175b43f93bd714ffc91845ae2db8c730f270aa7689ba063f5ffeecf28b"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_burnup1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_burnup1.wav",
+   "sha256": "63370dea984dd03d6a7ac24d3d9669720a84ba1e108e84428947c49fca1ee261"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_debris1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_debris1.wav",
+   "sha256": "1e30d55bd734f50a3fa9cefc0613fad6c520b27834b3001b7ea99aa635391aef"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_debris2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_debris2.wav",
+   "sha256": "6fa668c69fc51efef5bedff74ae253e63f85189711361bf4dbc6ecae92654a14"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_distant_boom1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_distant_boom1.wav",
+   "sha256": "b1af39fefa79bf04bd22000a0fa46897416c93531e094a915e30fc60f650556c"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_distant_boom2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_distant_boom2.wav",
+   "sha256": "7525fc83b015d7cddcb06a8fe139eee5d238371fa84ddd8792a6a19c2588684f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_entry_hiss1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_entry_hiss1.wav",
+   "sha256": "b450c3b8983c419f0891724f4989fdcddee2e70486a97337873794b691a0e794"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_entry_hiss2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_entry_hiss2.wav",
+   "sha256": "2b6cd7c6a2642f07123a72e695b10450e86766deac0b7979db0c60b83606c87f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_flyby_whoosh.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_flyby_whoosh.wav",
+   "sha256": "ba08a7d403a46bdb49ddada8181e0775378d372741b115dcf0d71b916f2986c1"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_impact_ground1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_impact_ground1.wav",
+   "sha256": "976a580eb95497fc8714bdbb485a2ce6c6dc917b356c8d34c98ecb71c4143be1"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_impact_ground2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_impact_ground2.wav",
+   "sha256": "9b2de22a97adcc1e18693f49ea4552db5ec80009b5367b9e893e32354efe6e2f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_impact_lava1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_impact_lava1.wav",
+   "sha256": "844c36b8e02674870a30fe66e9b8a7026c31e8201306b540b35dc319412245e9"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_impact_snow1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_impact_snow1.wav",
+   "sha256": "9df13510c46e140cd34370414f9bf4dcf45c849a326dc95d0b281d01ed1a5009"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/meteor_impact_water1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/meteor_impact_water1.wav",
+   "sha256": "43d4a1dc4ee853a631cae6e3e79ba09c62884801aed384882f16e6bef1059f8e"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/puddle_drip1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/puddle_drip1.wav",
+   "sha256": "ca08c4fd0ec3f28610eeb07fc038a6c6559a20aab93933434364ae1fbabebdb7"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/puddle_drip2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/puddle_drip2.wav",
+   "sha256": "7de1c7959e87227319f3d69486633ee294e7844ece19fb146c27a231b9877049"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/puddle_step1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/puddle_step1.wav",
+   "sha256": "c1b62f2eda06dd076337cad27626bb85dcd6151898cdd75195d3042f77193cf3"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/puddle_step2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/puddle_step2.wav",
+   "sha256": "1c649c649210425b27df82ce449765be54d9fbad50891bd52fa7ce4b23217d2c"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/puddle_step3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/puddle_step3.wav",
+   "sha256": "36ba7ffa5c44946bd97fe6ac2b5f439d2f70ccf14cf1ec7b41c7a0e6c9339e87"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_drop1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_drop1.wav",
+   "sha256": "27820b1c80377acd89e8c0b422d77247167f3d792c2608ff687e85a52b980a5f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_drop2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_drop2.wav",
+   "sha256": "c9310b6fab410b958f91d393b36e5d5f796fab1fcc474c6078f337509bce1193"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_drop3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_drop3.wav",
+   "sha256": "2cabfede55c3cd32b2ca2df41e18902e25839040d806cbe6fdaa00122fb41e98"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_heavy_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_heavy_loop.wav",
+   "sha256": "146ffe56326f59bbd3cb62dd7c3ace97bc59fcb592435ef9d7aa7317cc48c026"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_light_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_light_loop.wav",
+   "sha256": "92bf8ab93d9dd71f4b20a0f3e2eea119fe20d9ca8041e929d91757f6943031e6"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_loop.wav",
+   "sha256": "4ca7d52c8cd364207a98b3d88f60b201d323b594782ca4e6760f23b18382ce59"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_splash1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_splash1.wav",
+   "sha256": "2bd2e19d8f6cbf7c502bb85cc239398cd244fe4004b9417490ab718fb154abc0"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_splash2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_splash2.wav",
+   "sha256": "948df8fd5e6a876844d5cac87586c84d403ad2601cdd32846c2d3feff01ba146"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/rain_splash3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/rain_splash3.wav",
+   "sha256": "42a15d26d48744617a1208731382f6ddb576d7ce2e542809c87a521049d338fb"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snake_hiss_short1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snake_hiss_short1.wav",
+   "sha256": "538ca5076233cce585f8a53ac0f783d130fbcbff5c8f67ffaeddbc42447b9a34"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snake_hiss_short2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snake_hiss_short2.wav",
+   "sha256": "5948038c8cf58543e0ef2f272464de2557829bdcfa954bf357363139757ac061"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snake_hiss_short3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snake_hiss_short3.wav",
+   "sha256": "ef655ca33b85ddffb2dba304b63479321e0539dcc125109748257bec1fa2c66f"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snake_hiss_short4.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snake_hiss_short4.wav",
+   "sha256": "e93fc93cb6553f126622d9f195e4ea8d94c2dd117f071eafcb433d4b32963e32"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snake_hiss_short5.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snake_hiss_short5.wav",
+   "sha256": "5bea51f8c3ae3a4a05a2862f132c62a94abb073b88720b4eae382caa28d3f9e9"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snake_hiss_short6.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snake_hiss_short6.wav",
+   "sha256": "c35adbf6d245068fb88b41bbd256b17b2f77437d47503aa329e45f1e24932986"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snake_hiss_short7.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snake_hiss_short7.wav",
+   "sha256": "800c5ae3007335661291c30811df17075ea3105b194791455a47772847323ecd"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snake_hiss_short8.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snake_hiss_short8.wav",
+   "sha256": "9f6cd880c521524a79d426d579530546da833e2c8666ea1ce8ccb97ff172c731"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snow_soft1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snow_soft1.wav",
+   "sha256": "e58f593775024b852a490b2d36353380586dbf4e5475939125f9562c2f59eb16"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snow_soft2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snow_soft2.wav",
+   "sha256": "99a6363b85e02e6677968d25684ab7b9c583930b016666a1241b570315c64026"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snow_step1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snow_step1.wav",
+   "sha256": "cc9238adba00f132d90c71e8d861452593b0a4e95b8405a1d766dec236d170f1"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snow_step2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snow_step2.wav",
+   "sha256": "28fc2b77d5e910dc0456bf3aa9ced053c250e29a8c0c5781959c17613551f64a"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snow_step3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snow_step3.wav",
+   "sha256": "d15e46cf013bfc252aac159b81e8a29a29376828caff7c00d5b5e58e7571508e"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snow_step_deep1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snow_step_deep1.wav",
+   "sha256": "86ec2ee11f55bdbb5cb1babe5ba17383a6fc23c916c7405206f588d633cb2623"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snow_step_deep2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snow_step_deep2.wav",
+   "sha256": "cd1acf03a11c65466e3e6a2128c3f2eb0deae43a3b14bae5131df091c3f80487"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/snow_wind_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/snow_wind_loop.wav",
+   "sha256": "2cf3b8b187990ec176b25277d12f829aacf35e51e998c788ff33fb3d9730c80d"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/steam_hiss1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/steam_hiss1.wav",
+   "sha256": "ce3c5c166787d3a7373fa3e73bb7f094579cceba3aa2a4c17fd97ea916f50edc"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/steam_hiss2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/steam_hiss2.wav",
+   "sha256": "64ad41003dabe4058093b88ef7915015feb2f3fec83b632c288e437de848b74a"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/steam_hiss3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/steam_hiss3.wav",
+   "sha256": "2f7448593dea0bd7d218a19ef3ad6a7d67e27e936da0925c0409c273789e65df"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/steam_surface_hiss1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/steam_surface_hiss1.wav",
+   "sha256": "0bd13017177be5c8e02bc6c310d7b0f34305b94097dee1460a1df01d83089ccb"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/steam_surface_hiss2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/steam_surface_hiss2.wav",
+   "sha256": "e494f68f19c4206abbc743b91fff353f57b7dbdb05ccb72ac916fd4cd223e166"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/steam_surface_hiss3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/steam_surface_hiss3.wav",
+   "sha256": "f2fdfe742eed861677fdc35bed3f5d49f89e629512585e9c101f619bc6c0bed0"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/storm_wind_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/storm_wind_loop.wav",
+   "sha256": "2fbf40d25c67394ce909dc0ed6e3904d9d28dbb188955a206f5ed54ee7f9b890"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/thunder1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/thunder1.wav",
+   "sha256": "59bac9b653904f7777d87e548529229dcfd266c01fb4a9a9ff487905644a477b"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/thunder2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/thunder2.wav",
+   "sha256": "99a868791f40e94fbe71c057c5fae7bc00b435a048753a7f0a15eb80c7e2abd9"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/thunder_distant1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/thunder_distant1.wav",
+   "sha256": "e73b22726181c82e6da0df82f1ca4188feae8633444d7540b16869af6a54d539"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/thunder_distant2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/thunder_distant2.wav",
+   "sha256": "4539dd1a9f92f0cb213622f09bcb07cef9ce0fa2dd4fd5645c77e0f5cad98849"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/underwater_surface_rain_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/underwater_surface_rain_loop.wav",
+   "sha256": "ca68edd5e754379198132ace6b5bd98ef58c896529ec261aa068ff9ec2e8b9fe"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/water_lap1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/water_lap1.wav",
+   "sha256": "1bdcf2e780f5971e491912c754d5fbdf2399b422e95d5fddfba909887ee48c67"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/water_lap2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/water_lap2.wav",
+   "sha256": "6ae9cfb26285fe3fd09d9ce51afee81b9bbd61e5a99c17f055a08cd5cd1bb47d"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/water_murmur_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/water_murmur_loop.wav",
+   "sha256": "be3ea8fb0e36d58c9de860cdeb6acd460405c1e302ea4caf3bb0695e27e7523d"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/water_ripple1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/water_ripple1.wav",
+   "sha256": "ba1c1744a7917b0e5799dad64cbffdc2872e7ff2c9fae4d88072186ddc6c0186"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/water_ripple2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/water_ripple2.wav",
+   "sha256": "ab16211779e2236a6ace33c7a853f7d2570b8ef78e7d97c81f102415096bc693"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/water_ripple3.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/water_ripple3.wav",
+   "sha256": "f8edb101f8b032497d4a30df49df1b85680f5c7fcb6738345085e12db3c6ae00"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/wet_step1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/wet_step1.wav",
+   "sha256": "bc94aa1fc7c34ec8005278e797d314393926a8a1f7032763451881e3f2627c37"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/wet_step2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/wet_step2.wav",
+   "sha256": "9b30ad56c3a91ee0082edb54974efb59ea46c3094951e3809eb6d464cdc07f73"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/wind_gust1.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/wind_gust1.wav",
+   "sha256": "0e86f044e14331c6fa6b962d94e5471b7bc3c0ceb371d3455a6f0b0f0e0964ba"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/wind_gust2.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/wind_gust2.wav",
+   "sha256": "0cfa3eef16e111a3bcc32dbe6dd405aa138f26ff9576e8f4936c97332182d4bf"
+  },
+  {
+   "dist": "baseq2/sound/q2prox/avfx/wind_loop.wav",
+   "from": "repo",
+   "path": "baseq2/sound/q2prox/avfx/wind_loop.wav",
+   "sha256": "e0043fa38aa6ce50a71e3bec12d9297ae9129472b75a36161ec5874d447ec9be"
+  },
+  {
+   "dist": "baseq2/sound/weapons/marker.wav",
+   "from": "repo",
+   "path": "baseq2/sound/weapons/marker.wav",
+   "sha256": "0d0fa2a567d9687e376cbede26b080815f5ff2345884ffc8cce951184854628f"
+  },
+  {
+   "dist": "d3dcompiler_47.dll",
+   "from": "repo",
+   "path": "third_party/runtime/d3dcompiler_47.dll",
+   "sha256": "a05f99734f7c4822fefc12b367af21fd0976ed6608752fb1e1e80b6ece7ecbbb"
+  },
+  {
+   "dist": "libEGL.dll",
+   "from": "repo",
+   "path": "third_party/runtime/libEGL.dll",
+   "sha256": "920c23567b61a5875bdc002b885eb9d774f2a994a2385398312e6d8a72fdb2f9"
+  },
+  {
+   "dist": "libGLESv2.dll",
+   "from": "repo",
+   "path": "third_party/runtime/libGLESv2.dll",
+   "sha256": "6831a3706f39690de7cd33d7b8a4edb478d7eced125518a19e4aaf9bbee8bc3d"
+  },
+  {
+   "dist": "livekit_ffi.dll",
+   "from": "repo",
+   "path": "third_party/runtime/livekit_ffi.dll",
+   "sha256": "5f0236f30fcb4fcfbc68115f01fe2f9f77e7feb62b6e03b4e040c049df6b33b6"
+  },
+  {
+   "dist": "soft_oal.dll",
+   "from": "repo",
+   "path": "third_party/runtime/soft_oal.dll",
+   "sha256": "908fb649fcd1f4e70cb611c6b3c5e2eefb7e4915f640310ff92a1d0f606142ce"
+  },
+  {
+   "dist": "swresample-6.dll",
+   "from": "repo",
+   "path": "third_party/ffmpeg/bin/swresample-6.dll",
+   "sha256": "6c5dd36848986c9abe4f3ed215329dccafa4481d9e485655b900076b3e40bdc0"
+  },
+  {
+   "dist": "swscale-9.dll",
+   "from": "repo",
+   "path": "third_party/ffmpeg/bin/swscale-9.dll",
+   "sha256": "bd1db88d009d89f212723b99c20faf53f0055e7ecb14b9580b3cb28f47453968"
+  },
+  {
+   "dist": "vulkan-1.dll",
+   "from": "repo",
+   "path": "third_party/runtime/vulkan-1.dll",
+   "sha256": "1c9705c7b9cebe3033be776aa29760aaeaaa11047beece4388565cc34fdaf22a"
+  }
+ ]
+}
