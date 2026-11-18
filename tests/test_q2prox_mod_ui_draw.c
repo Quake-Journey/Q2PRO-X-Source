@@ -158,6 +158,31 @@ int main(void)
     assert(fill_count==5 && panel_left==70 && panel_right==204 && panel_top==20 && panel_bottom==44);
     ModUI_DrawText(100,20,0,"Team    Frags",8,8,1);
     assert(fill_count==5 && glyph_count>0); /* all text after the single panel */
+    cvar_t broadcast={.integer=ss_broadcast};sv_running=&broadcast;mvd=true;
+    ModUI_Surface(1);fill_count=glyph_count=0;assert(ModUI_BeginPanel());
+    ModUI_DrawText(110,400,0,"[demo] Chasing Purri-X[200]",8,8,1);
+    ModUI_EndPanel(640,480);
+    assert(fill_count==0);
+    ModUI_DrawText(110,400,0,"[demo] Chasing Purri-X[200]",8,8,1);
+    assert(glyph_count>0);
+    /* Changing either option leaves the other context and ordinary score rows alone. */
+    for(int mode=0; mode<3; mode++) {
+        mvd=mode==1;
+        cls.demo.playback=mode==2 ? 1 : 0;
+        for(int mask=0; mask<4; mask++) {
+            profiles[2].chase_panel_demo->integer=mask&1;
+            profiles[2].chase_panel_game->integer=(mask>>1)&1;
+            fill_count=0;ModUI_Surface(1);assert(ModUI_BeginPanel());
+            ModUI_DrawText(110,400,0,"[demo] Chasing Purri-X[200]",8,8,1);
+            ModUI_EndPanel(640,480);
+            assert(fill_count==((mode ? mask&1 : (mask>>1)&1) ? 5 : 0));
+            fill_count=0;ModUI_Surface(1);assert(ModUI_BeginPanel());
+            ModUI_DrawText(110,400,0,"Last scores",8,8,1);
+            ModUI_EndPanel(640,480);
+            assert(fill_count==5);
+        }
+    }
+    cls.demo.playback=0;mvd=false;sv_running=NULL;
     ModUI_Surface(2);assert(!ModUI_BeginPanel());
     profiles[2].master->integer=0;ModUI_Surface(1);assert(!ModUI_BeginPanel());profiles[2].master->integer=1;
     Q_strlcpy(cl.layout,"xv 32 yv 8 picn inventory yv 32 xv 80 string2 \"Vote menu\" yv 64 xv 56 string2 \"\rPowerups: 0\"",sizeof(cl.layout));

@@ -1,7 +1,7 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6 HF5 by ly",
- "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF5 distribution.",
+ "product": "Q2PRO-X 1.6 HF6 by ly",
+ "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF6 distribution.",
  "files": [
   {
    "dist": "Q2PRO-X.exe",
@@ -924,7 +924,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x-mp.menu2",
    "text": true,
-   "sha256_lf": "ad92cd5abd0f7aff06a85900f3e7f993243206685023fb27ed7decef6294bc8d"
+   "sha256_lf": "acb610d706ee9d725dbde3b6975955288d7cf52d5e9a8bbd34cebe54cee9a653"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro-x.menu",
@@ -945,7 +945,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x.menu2",
    "text": true,
-   "sha256_lf": "03d84ffdc02a8789ce0e1075d5fd77892f5fd9137831d01d77d52da5e3b3372f"
+   "sha256_lf": "31dc4ab57c88cb3e7e1c0417ddb768a1430be71499e16892bea3ee168262e886"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro.modhelp",
@@ -2139,10 +2139,106 @@
    "sha256": "6831a3706f39690de7cd33d7b8a4edb478d7eced125518a19e4aaf9bbee8bc3d"
   },
   {
+   "dist": "licenses/hdr-codecs/aom/LICENSE",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/aom/LICENSE",
+   "sha256": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2"
+  },
+  {
+   "dist": "licenses/hdr-codecs/aom/PATENTS",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/aom/PATENTS",
+   "sha256": "661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61"
+  },
+  {
+   "dist": "licenses/hdr-codecs/brotli/LICENSE",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/brotli/LICENSE",
+   "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94"
+  },
+  {
+   "dist": "licenses/hdr-codecs/highway/LICENSE",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/highway/LICENSE",
+   "sha256": "e340270d4f64384569a91d546acb5b094d69ce47f0c015db77abb74dc6f815af"
+  },
+  {
+   "dist": "licenses/hdr-codecs/lcms2/LICENSE",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/lcms2/LICENSE",
+   "sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31"
+  },
+  {
+   "dist": "licenses/hdr-codecs/lcms2/LICENSE-fast_float",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/lcms2/LICENSE-fast_float",
+   "sha256": "c53a65c2fd561c87eaabf1072ef5dcab8653042bc15308465f52413585eb6271"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libavif/LICENSE",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libavif/LICENSE",
+   "sha256": "165abf92cc04b39e80d29cadea7a6a7e8fddf59407d4ad2616507a7ebe8216f9"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libjpeg-turbo/LICENSE.md",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libjpeg-turbo/LICENSE.md",
+   "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libjpeg-turbo/README.ijg",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libjpeg-turbo/README.ijg",
+   "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libjpeg-turbo/README.md",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libjpeg-turbo/README.md",
+   "sha256": "bd71f6ebae1c151e4b5fe7072dc2cedcf33671fa40d91ad5f9058ecdc0b01721"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libjpeg-turbo/simd/jsimdext.inc",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libjpeg-turbo/simd/jsimdext.inc",
+   "sha256": "68c5d236785edf75344cebe8b9bec36568bd35c96eb72cc67ffecd66c17dbd74"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libjxl/LICENSE",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libjxl/LICENSE",
+   "sha256": "8405932022a556380c2d8c272eff154a923feb197233f348ce5f7334fb0a5ede"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libultrahdr/LICENSE",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libultrahdr/LICENSE",
+   "sha256": "c9247b5cb07866938643cc238292434e6f2af8642e1fce10771c0e4cc7909316"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libultrahdr/LICENSE-APACHE",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libultrahdr/LICENSE-APACHE",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+   "dist": "licenses/hdr-codecs/libultrahdr/LICENSE-MIT",
+   "from": "repo",
+   "path": "licenses/hdr-codecs/libultrahdr/LICENSE-MIT",
+   "sha256": "029624bf1488ed7b8c92727d267c95f588c9c12fa6932c207884c2641a7e9d37"
+  },
+  {
    "dist": "livekit_ffi.dll",
    "from": "repo",
    "path": "third_party/runtime/livekit_ffi.dll",
    "sha256": "5f0236f30fcb4fcfbc68115f01fe2f9f77e7feb62b6e03b4e040c049df6b33b6"
+  },
+  {
+   "dist": "q2prox-hdr-codecs.dll",
+   "from": "repo",
+   "path": "third_party/runtime/q2prox-hdr-codecs.dll",
+   "sha256": "7e55de2651bc5e3a63992eb9370f0cf33951f0b54a9dbcec696ff428aa4d293e"
   },
   {
    "dist": "soft_oal.dll",

@@ -45,7 +45,7 @@ into a Quake II folder, then start `Q2PRO-X.exe`.
 | `tests/` | client unit tests, run by `tools/check_*.py` |
 | `tools/` | build entry, dependency fetcher, dist assembler, checks, asset generators |
 | `third_party/livekit/` | LiveKit SDK patch and the build wrapper of its static libraries |
-| `DEPENDENCIES.json` | pinned external inputs and the two release assets |
+| `DEPENDENCIES.json` | pinned external inputs and the private release assets |
 | `EXPORT_MANIFEST.json` | every file of this tree with size, SHA-256 and provenance |
 
 ## Checks
@@ -58,3 +58,11 @@ entry always runs the build-profile gates and the required-feature guard.
 
 GPL-2.0, see [LICENSE](LICENSE). Third-party components and their licences:
 [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
+
+## HDR screenshot codecs
+
+The Windows distribution fetches the pinned HF6 codec dependency and places q2prox-hdr-codecs.dll beside the executable. To rebuild the DLL separately, use Python, CMake, Ninja and MinGW-w64:
+
+    python tools/build_hdr_codecs.py --cache .hdr-codecs-cache --out build-win64/q2prox-hdr-codecs.dll --mingw C:/msys64/mingw64
+
+The distribution uses the verified dependency asset. Third-party notices ship with it.

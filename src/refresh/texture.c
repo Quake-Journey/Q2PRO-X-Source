@@ -1038,7 +1038,8 @@ int IMG_ReadPixelsHDR(float **pixels, int *width, int *height)
         return Q_ERR(EOVERFLOW);
 
     size_t fcount = (size_t)r_config.width * r_config.height * 4;
-    float *fbuf = R_Malloc(fcount * sizeof(float));
+    /* A screenshot can outlive the renderer while the encoder runs. */
+    float *fbuf = Z_Malloc(fcount * sizeof(float));
 
     GL_ClearErrors();
     qglReadPixels(0, 0, r_config.width, r_config.height,

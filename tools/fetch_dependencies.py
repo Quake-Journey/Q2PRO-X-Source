@@ -95,7 +95,7 @@ def download(url, dest, headers=None):
 
 
 def release_asset_url(item, token):
-    repo, tag = SPEC['release']['repository'], SPEC['release']['tag']
+    repo, tag = SPEC['release']['repository'], item.get('tag', SPEC['release']['tag'])
     api = f'https://api.github.com/repos/{repo}/releases/tags/{urllib.parse.quote(tag, safe="")}'
     req = urllib.request.Request(api, headers={'User-Agent': UA, 'Authorization': 'Bearer ' + token,
                                                'Accept': 'application/vnd.github+json'})

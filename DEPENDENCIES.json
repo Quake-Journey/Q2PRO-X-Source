@@ -74,6 +74,36 @@
    "verify": {
     "third_party/runtime/livekit_ffi.dll": "5f0236f30fcb4fcfbc68115f01fe2f9f77e7feb62b6e03b4e040c049df6b33b6"
    }
+  },
+  {
+   "id": "hdr-codecs",
+   "kind": "private-release-asset",
+   "tag": "resources-1.6-hf6",
+   "asset": "q2prox-1.6-hf6-hdr-codecs-win64.zip",
+   "sha256": "f9d5a2e67afd67cd9b89fa53658ab2fff50de9a1f5f84ffdf9485931ee815c96",
+   "bytes": 7086190,
+   "description": "Pinned Windows x64 HDR screenshot codecs for HF6, with third-party notices.",
+   "extract": {
+    "to": "."
+   },
+   "verify": {
+    "third_party/runtime/q2prox-hdr-codecs.dll": "7e55de2651bc5e3a63992eb9370f0cf33951f0b54a9dbcec696ff428aa4d293e",
+    "licenses/hdr-codecs/aom/LICENSE": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2",
+    "licenses/hdr-codecs/aom/PATENTS": "661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61",
+    "licenses/hdr-codecs/brotli/LICENSE": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+    "licenses/hdr-codecs/highway/LICENSE": "e340270d4f64384569a91d546acb5b094d69ce47f0c015db77abb74dc6f815af",
+    "licenses/hdr-codecs/lcms2/LICENSE": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31",
+    "licenses/hdr-codecs/lcms2/LICENSE-fast_float": "c53a65c2fd561c87eaabf1072ef5dcab8653042bc15308465f52413585eb6271",
+    "licenses/hdr-codecs/libavif/LICENSE": "165abf92cc04b39e80d29cadea7a6a7e8fddf59407d4ad2616507a7ebe8216f9",
+    "licenses/hdr-codecs/libjpeg-turbo/LICENSE.md": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579",
+    "licenses/hdr-codecs/libjpeg-turbo/README.ijg": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6",
+    "licenses/hdr-codecs/libjpeg-turbo/README.md": "bd71f6ebae1c151e4b5fe7072dc2cedcf33671fa40d91ad5f9058ecdc0b01721",
+    "licenses/hdr-codecs/libjpeg-turbo/simd/jsimdext.inc": "68c5d236785edf75344cebe8b9bec36568bd35c96eb72cc67ffecd66c17dbd74",
+    "licenses/hdr-codecs/libjxl/LICENSE": "8405932022a556380c2d8c272eff154a923feb197233f348ce5f7334fb0a5ede",
+    "licenses/hdr-codecs/libultrahdr/LICENSE": "c9247b5cb07866938643cc238292434e6f2af8642e1fce10771c0e4cc7909316",
+    "licenses/hdr-codecs/libultrahdr/LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenses/hdr-codecs/libultrahdr/LICENSE-MIT": "029624bf1488ed7b8c92727d267c95f588c9c12fa6932c207884c2641a7e9d37"
+   }
   }
  ]
 }

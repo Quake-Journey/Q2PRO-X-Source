@@ -635,6 +635,8 @@ extern cvar_t   *cl_viewbob;
 void CL_ViewBob_Reset(void);
 void CL_ViewBob_Info_f(void);
 extern cvar_t   *cl_nolerp;
+extern cvar_t   *cl_player_lerp_max_delay;
+extern cvar_t   *cl_player_lerp_debug;
 
 #if USE_DEBUG
 #define SHOWNET(level, ...) \
@@ -763,6 +765,7 @@ void CL_Contact_EmitStockBlood(const vec3_t pos, const vec3_t dir, bool gib);
 void CL_Contact_NoteStockBloodGate(bool ok);
 void CL_SendRcon(const netadr_t *adr, const char *pass, const char *cmd);
 const char *CL_Server_g(const char *partial, int argnum, int state);
+bool CL_IsDemoPlaybackPaused(void);
 void CL_CheckForPause(void);
 void CL_UpdateFrameTimes(void);
 bool CL_CheckForIgnore(const char *s);

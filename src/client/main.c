@@ -130,6 +130,8 @@ cvar_t  *cl_flares;
 #if USE_FPS
 cvar_t  *cl_updaterate;
 #endif
+cvar_t  *cl_player_lerp_max_delay;
+cvar_t  *cl_player_lerp_debug;
 
 cvar_t  *cl_protocol;
 
@@ -7474,6 +7476,22 @@ static void cl_sync_changed(cvar_t *self)
 // allow downloads to be permanently disabled as a
 // protection measure from malicious (or just stupid) servers
 // that force downloads by stuffing commands
+static void cl_player_lerp_max_delay_changed(cvar_t *self)
+{
+    if (!isfinite(self->value))
+        Cvar_SetByVar(self, "250", FROM_CODE);
+    else
+        Cvar_ClampValue(self, 100, 1000);
+}
+
+static void cl_player_lerp_debug_changed(cvar_t *self)
+{
+    if (!isfinite(self->value))
+        Cvar_SetByVar(self, "0", FROM_CODE);
+    else
+        Cvar_ClampInteger(self, -1, MAX_CLIENTS);
+}
+
 static void cl_allow_download_changed(cvar_t *self)
 {
     if (self->integer == -1) {
@@ -7952,6 +7970,13 @@ static void CL_InitLocal(void)
      * diagnostic can never persist itself into his config. */
     cl_viewsway = Cvar_Get("cl_viewsway", "-1", CVAR_SESSION_ONLY);
     cl_nolerp = Cvar_Get("cl_nolerp", "0", 0);
+    cl_player_lerp_max_delay = Cvar_Get("cl_player_lerp_max_delay", "250",
+                                       CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_player_lerp_max_delay->changed = cl_player_lerp_max_delay_changed;
+    cl_player_lerp_max_delay_changed(cl_player_lerp_max_delay);
+    cl_player_lerp_debug = Cvar_Get("cl_player_lerp_debug", "0", CVAR_SESSION_ONLY);
+    cl_player_lerp_debug->changed = cl_player_lerp_debug_changed;
+    cl_player_lerp_debug_changed(cl_player_lerp_debug);
 
     // hack for timedemo
     com_timedemo->changed = cl_sync_changed;
@@ -8313,46 +8338,22 @@ static void CL_ApplyDemoAudioPause(bool paused)
     }
 }
 
+bool CL_IsDemoPlaybackPaused(void)
+{
+    if (cls.state != ca_active)
+        return false;
+
+    /* Space can suspend only the MVD channel. Menu/console autopause
+     * pauses the local server instead. Both can be active together. */
+    if (MVD_IsDemoPaused())
+        return true;
+    return sv_paused && sv_paused->integer &&
+           (cls.demo.playback || MVD_IsDemoPlaying());
+}
+
 static void CL_UpdateDemoAudioPause(void)
 {
-    bool effective_paused = false;
-
-    /* Active client: OR all DEMO pause reasons only.  Non-active:
-     * force effective to false so a stale demo-pause cannot keep the
-     * raw stream frozen.
-     *
-     * Q2PRO-X 2026-05-21 hotfix: scope the `sv_paused != 0` audio-pause
-     * trigger to DEMO playback only.  In ordinary SP loopback, opening
-     * the console / menu sets `cl_paused 1` → `check_paused()` sets
-     * `sv_paused 1`, which then incorrectly paused ALL non-ambient
-     * channels via AL_PauseAllChannels — including AVFX thunder
-     * one-shots.  PO smoke confirmed thunder_distant1/2.wav «audible
-     * while console open, cut off when console closes»: the AL state
-     * is PAUSED while the unpause-resume in AL_PauseAllChannels(false)
-     * never fires for new one-shots started DURING the pause window
-     * (those started fresh, not in AL_PAUSED state, so resume is a
-     * no-op), then on console close the sounds that were AL_PAUSED
-     * before pause resume — but the new sounds started during the
-     * pause window are still in some inconsistent state.  Simpler
-     * scope-the-trigger fix: only pause audio for DEMO causes; SP
-     * autopause keeps all sounds running.  This is closer to the
-     * 2026-04-26 commit's original intent («demo audio pause
-     * tracker») — the SP autopause coupling was accidental. */
-    if (cls.state == ca_active) {
-        const bool demo_active = cls.demo.playback;
-#if USE_MVD_CLIENT
-        const bool mvd_demo_active = MVD_IsDemoPlaying();
-#else
-        const bool mvd_demo_active = false;
-#endif
-        if (demo_active || mvd_demo_active)
-            effective_paused = (sv_paused && sv_paused->integer != 0);
-#if USE_MVD_CLIENT
-        if (MVD_IsDemoPaused())
-            effective_paused = true;
-#endif
-    }
-    CL_ApplyDemoAudioPause(effective_paused);
+    CL_ApplyDemoAudioPause(CL_IsDemoPlaybackPaused());
 }
 
 void CL_CheckForPause(void)

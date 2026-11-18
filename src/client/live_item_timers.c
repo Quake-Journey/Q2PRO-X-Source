@@ -392,7 +392,7 @@ static bool lit_match_paused(void)
 static unsigned lit_now(void)
 {
     unsigned realtime = cls.realtime;
-    bool paused = lit_match_paused();
+    bool paused = CL_IsDemoPlaybackPaused() || lit_match_paused();
     if (!lit.clock_initialized) {
         lit.clock_ms = realtime;
         lit.clock_initialized = true;

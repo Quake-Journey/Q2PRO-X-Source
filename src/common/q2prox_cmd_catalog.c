@@ -541,6 +541,21 @@ static const q2px_cmdcat_entry_t cmdcat[] = {
   "сохраняя HDR-яркость, которую обычные форматы обрезают.",
   "screenshotjxr [name]", "screenshotjxr shot", "screenshot", "", "" },
 
+{ "screenshothdr", "screenshothdr", G_DEM, R_FILE, PREFILL,
+  "Save an HDR screenshot",
+  "Сохранить HDR-снимок",
+  "Saves the finished HDR frame in the selected format. With no argument, uses gl_hdr_screenshot_format. Use all to save the same frame in all six variants for comparison.",
+  "Сохраняет готовый HDR-кадр в выбранном формате. Без аргумента берёт формат из gl_hdr_screenshot_format. С аргументом all сохраняет один кадр во всех шести вариантах для сравнения.",
+  "screenshothdr [jxr|jxl-lossless|jxl|avif10|avif12|uhdr|all] [name]",
+  "screenshothdr all hdr-test", "screenshotjxr, screenshotjxl, gl_hdr_screenshot_format", "", "" },
+
+{ "screenshotjxl", "screenshotjxl", G_DEM, R_FILE, PREFILL,
+  "Save an HDR JPEG XL screenshot",
+  "Сохранить HDR-снимок в JPEG XL",
+  "Saves a compact, high-quality HDR JPEG XL screenshot. For lossless JPEG XL use screenshothdr jxl-lossless.",
+  "Сохраняет компактный HDR-снимок в JPEG XL с высоким качеством. Для записи без потерь используй screenshothdr jxl-lossless.",
+  "screenshotjxl [name]", "screenshotjxl shot", "screenshothdr, screenshotjxr", "", "" },
+
 /* ======================= Connection and servers ========================= */
 
 { "connect", "connect", G_CON, R_NET, PREFILL,

@@ -556,6 +556,15 @@
    ],
    "needs_build": false,
    "purpose": "maintained check (passes from this repository)"
+  },
+  {
+   "script": "check_remote_player_gaps.py",
+   "args": [
+    "--out",
+    "{out}"
+   ],
+   "needs_build": false,
+   "purpose": "Remote interpolation gap regression"
   }
  ]
 }

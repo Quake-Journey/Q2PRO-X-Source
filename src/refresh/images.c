@@ -49,6 +49,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #ifdef _WIN32
 #include <sys/stat.h>   /* chmod — HDR-6C jxr failure cleanup */
+#include <time.h>
 #endif
 
 #define R_COLORMAP_PCX    "pics/colormap.pcx"
@@ -1263,7 +1264,7 @@ static int find_screenshot_slot(const char *directory, const char *prefix,
 }
 
 static int create_screenshot_ex(char *buffer, size_t size, FILE **f,
-                             const char *name, const char *ext, const char *suffix)
+                             const char *name, const char *ext, const char *suffix, bool exclusive)
 {
     char temp[MAX_OSPATH], directory[MAX_OSPATH];
     int i, ret, width, count;
@@ -1275,13 +1276,14 @@ static int create_screenshot_ex(char *buffer, size_t size, FILE **f,
 
         FS_CleanupPath(temp);
 
-        if (Q_snprintf(buffer, size, "%s/screenshots/%s%s", fs_gamedir, temp, ext) >= size)
+        if (Q_snprintf(buffer, size, "%s/screenshots/%s%s%s", fs_gamedir,
+                       temp, exclusive ? suffix : "", ext) >= size)
             return Q_ERR(ENAMETOOLONG);
 
         if ((ret = FS_CreatePath(buffer)) < 0)
             return ret;
 
-        if (!(*f = fopen(buffer, "wb")))
+        if (!(*f = exclusive ? Q_fopen(buffer, "wxb") : fopen(buffer, "wb")))
             return Q_ERRNO;
 
         return Q_ERR_SUCCESS;
@@ -1370,11 +1372,14 @@ typedef struct {
 
 static int create_screenshot(char *buffer, size_t size, FILE **f, const char *name, const char *ext)
 {
-    return create_screenshot_ex(buffer, size, f, name, ext, "");
+    return create_screenshot_ex(buffer, size, f, name, ext, "", false);
 }
 
 static pending_screenshot_t img_pending;
 static bool img_pending_coordinates;
+#ifdef _WIN32
+static void capture_pending_hdr(void);
+#endif
 
 static void screencoor_no_map(void)
 {
@@ -1405,6 +1410,9 @@ static void make_screenshot(const char *name, const char *ext,
 
 void IMG_ScreenShotPending(void)
 {
+#ifdef _WIN32
+    capture_pending_hdr();
+#endif
     if (!img_pending.active)
         return;
     img_pending.active = false;
@@ -1431,7 +1439,7 @@ static void make_screenshot_now(const char *name, const char *ext,
     if (IMG_TrueHDRActive())
         Com_Printf("True HDR output is active; use screenshotjxr for HDR capture.\n");
 
-    ret = create_screenshot_ex(buffer, sizeof(buffer), &fp, name, ext, suffix);
+    ret = create_screenshot_ex(buffer, sizeof(buffer), &fp, name, ext, suffix, false);
     if (ret < 0) {
         Com_EPrintf("Couldn't create screenshot: %s\n", Q_ErrorString(ret));
         return;
@@ -1620,6 +1628,10 @@ static void IMG_ScreenShotPNG_f(void)
  * NOTE: the pixel buffer is consumed (rows flipped in place). */
 extern int win_write_jxr(const char *filename, float *rgba, int width, int height);
 extern void win_get_dxgi_hdr_info(vid_hdr_output_info_t *out);
+#include "../windows/hdr_codecs/encode.h"
+extern q2px_hdr_encode_t win_hdr_screenshot_encoder(void);
+
+static cvar_t *gl_hdr_screenshot_format;
 
 /* HDR-6C(b), Codex binding (report_chatgpt_2026-06-10_hdr6c_jxr_sdrwhite_
  * review_response.md) plus WGL presentation parity 2026-06-14:
@@ -1629,43 +1641,45 @@ extern void win_get_dxgi_hdr_info(vid_hdr_output_info_t *out);
  * app-applies the SDR-white scale in the terminal scRGB encode because live
  * WGL presentation did not receive the same external boost; JXR must not
  * double-apply it.  screenshotjxr_raw always keeps the exact app output. */
-static void take_jxr_screenshot(const char *name, bool match_presentation)
+static int read_hdr_screenshot(float **pixels, int *width, int *height, bool match_presentation)
 {
-    char    buffer[MAX_OSPATH];
-    FILE    *fp;
-    float   *pixels;
-    int     width, height, ret;
-
     if (!IMG_TrueHDRActive()) {
-        Com_Printf("True HDR output is not active, nothing HDR to capture "
-                   "(see gl_hdr_info). Use screenshot / screenshotjpg / "
-                   "screenshotpng / screenshottga.\n");
-        return;
+        Com_Printf("%s", CL_RussianDisplayEnabled()
+            ? "Настоящий HDR-вывод не активен. Проверьте gl_hdr_info или используйте screenshot для SDR.\n"
+            : "True HDR output is not active. See gl_hdr_info or use screenshot for SDR.\n");
+        return Q_ERR_FAILURE;
     }
 
-    /* read first — a failed readback then leaves no file at all */
-    ret = IMG_ReadPixelsHDR(&pixels, &width, &height);
+    int ret = IMG_ReadPixelsHDR(pixels, width, height);
     if (ret < 0) {
         Com_EPrintf("Couldn't capture HDR pixels: %s\n", Q_ErrorString(ret));
-        return;
+        return ret;
     }
 
     if (match_presentation) {
         const float s = IMG_TrueHDRJXRPresentationScale();
         if (s > 0.001f && (s < 0.999f || s > 1.001f)) {
-            size_t count = (size_t)width * height;
+            size_t count = (size_t)*width * *height;
             for (size_t i = 0; i < count; i++) {
-                pixels[i * 4 + 0] *= s;
-                pixels[i * 4 + 1] *= s;
-                pixels[i * 4 + 2] *= s;   /* alpha stays 1.0 */
+                (*pixels)[i * 4 + 0] *= s;
+                (*pixels)[i * 4 + 1] *= s;
+                (*pixels)[i * 4 + 2] *= s;   /* alpha stays 1.0 */
             }
-            Com_Printf("JXR: presentation-matched capture (external scale x%.2f).\n", s);
-        } else {
-            Com_Printf("JXR: no extra external presentation scale needed.\n");
         }
     }
+    return Q_ERR_SUCCESS;
+}
 
-    ret = create_screenshot(buffer, sizeof(buffer), &fp, name, ".jxr");
+static void take_jxr_screenshot(const char *name, bool match_presentation)
+{
+    char buffer[MAX_OSPATH];
+    FILE *fp;
+    float *pixels;
+    int width, height;
+    if (read_hdr_screenshot(&pixels, &width, &height, match_presentation) < 0)
+        return;
+
+    int ret = create_screenshot(buffer, sizeof(buffer), &fp, name, ".jxr");
     if (ret < 0) {
         Com_EPrintf("Couldn't create screenshot: %s\n", Q_ErrorString(ret));
         Z_Free(pixels);
@@ -1690,6 +1704,205 @@ static void take_jxr_screenshot(const char *name, bool match_presentation)
     } else {
         Com_Printf("Wrote %s\n", buffer);
     }
+}
+
+static const struct {
+    const char *arg, *ext, *suffix;
+} hdr_formats[Q2PX_HDR_FORMAT_COUNT] = {
+    [Q2PX_HDR_JXR]          = { "jxr",          ".jxr",  "-jxr" },
+    [Q2PX_HDR_JXL_LOSSLESS] = { "jxl-lossless", ".jxl",  "-jxl-lossless" },
+    [Q2PX_HDR_JXL]          = { "jxl",          ".jxl",  "-jxl" },
+    [Q2PX_HDR_AVIF10]       = { "avif10",       ".avif", "-avif10" },
+    [Q2PX_HDR_AVIF12]       = { "avif12",       ".avif", "-avif12" },
+    [Q2PX_HDR_ULTRA_HDR]    = { "uhdr",         ".jpg",  "-uhdr" },
+};
+
+typedef struct {
+    char filename[MAX_OSPATH];
+    char error[192];
+    FILE *file;
+    size_t bytes;
+    unsigned elapsed;
+    bool ok;
+} hdr_output_t;
+
+typedef struct {
+    q2px_hdr_encode_t encode;
+    float *pixels;
+    int width, height;
+    hdr_output_t outputs[Q2PX_HDR_FORMAT_COUNT];
+} hdr_screenshot_t;
+
+static struct {
+    char name[MAX_QPATH];
+    unsigned mask;
+    bool busy;
+} hdr_capture;
+
+static int hdr_write_bytes(void *context, const void *data, size_t size)
+{
+    hdr_output_t *output = context;
+    size_t written = fwrite(data, 1, size, output->file);
+    output->bytes += written;
+    return written == size;
+}
+
+static void encode_hdr_screenshot(void *arg)
+{
+    hdr_screenshot_t *shot = arg;
+    for (int format = Q2PX_HDR_JXL_LOSSLESS; format < Q2PX_HDR_FORMAT_COUNT; format++) {
+        hdr_output_t *output = &shot->outputs[format];
+        if (!output->file)
+            continue;
+        unsigned start = Sys_Milliseconds();
+        output->ok = shot->encode(format, shot->pixels, shot->width, shot->height,
+                                  hdr_write_bytes, output, output->error, sizeof(output->error));
+        if (fclose(output->file) && output->ok) {
+            output->ok = false;
+            Q_strlcpy(output->error, strerror(errno), sizeof(output->error));
+        }
+        output->file = NULL;
+        output->elapsed = Sys_Milliseconds() - start;
+    }
+}
+
+static void complete_hdr_screenshot(void *arg)
+{
+    hdr_screenshot_t *shot = arg;
+    hdr_output_t *jxr = &shot->outputs[Q2PX_HDR_JXR];
+    if (jxr->file) {
+        fclose(jxr->file);
+        unsigned start = Sys_Milliseconds();
+        /* WIC keeps its established main-thread path. It flips the input
+         * in place, so write it after the codecs have finished reading it. */
+        int ret = win_write_jxr(jxr->filename, shot->pixels, shot->width, shot->height);
+        jxr->ok = ret >= 0;
+        jxr->elapsed = Sys_Milliseconds() - start;
+        if (jxr->ok) {
+            struct stat st;
+            if (!stat(jxr->filename, &st) && st.st_size > 0)
+                jxr->bytes = (size_t)st.st_size;
+        } else {
+            Q_strlcpy(jxr->error, Q_ErrorString(ret), sizeof(jxr->error));
+        }
+    }
+    for (int i = 0; i < Q2PX_HDR_FORMAT_COUNT; i++) {
+        hdr_output_t *output = &shot->outputs[i];
+        if (!output->filename[0])
+            continue;
+        if (output->ok) {
+            Com_Printf("Wrote %s (%u KiB, %u ms)\n", output->filename,
+                       (unsigned)(output->bytes / 1024), output->elapsed);
+        } else {
+            Com_EPrintf("Couldn't write %s: %s\n", output->filename, output->error);
+            (void)chmod(output->filename, 0666);
+            remove(output->filename);
+        }
+    }
+    Z_Free(shot->pixels);
+    Z_Free(shot);
+    hdr_capture.busy = false;
+}
+
+static void capture_pending_hdr(void)
+{
+    const unsigned mask = hdr_capture.mask;
+    if (!mask)
+        return;
+    hdr_capture.mask = 0;
+    const bool other = (mask & ~(1u << Q2PX_HDR_JXR)) != 0;
+    q2px_hdr_encode_t encode = other ? win_hdr_screenshot_encoder() : NULL;
+    if (other && !encode) {
+        Com_EPrintf("%s", CL_RussianDisplayEnabled()
+            ? "Не удалось загрузить q2prox-hdr-codecs.dll рядом с клиентом. Для JXR используйте screenshotjxr.\n"
+            : "Could not load q2prox-hdr-codecs.dll beside the client. Use screenshotjxr for JXR.\n");
+        return;
+    }
+    hdr_screenshot_t temp = { .encode = encode };
+    if (read_hdr_screenshot(&temp.pixels, &temp.width, &temp.height, true) < 0)
+        return;
+    char name[MAX_QPATH];
+    if (hdr_capture.name[0]) {
+        Q_strlcpy(name, hdr_capture.name, sizeof(name));
+    } else {
+        Q_snprintf(name, sizeof(name), "hdr-%u-%u", (unsigned)time(NULL), Sys_Milliseconds());
+    }
+    bool queued = false, reserved = false;
+    for (int i = 0; i < Q2PX_HDR_FORMAT_COUNT; i++) {
+        if (!(mask & (1u << i)))
+            continue;
+        hdr_output_t *output = &temp.outputs[i];
+        char path[MAX_OSPATH];
+        int ret = create_screenshot_ex(path, sizeof(path), &output->file, name, hdr_formats[i].ext,
+                                       hdr_formats[i].suffix, true);
+        if (ret < 0) {
+            Com_EPrintf("HDR %s: %s\n", hdr_formats[i].arg, Q_ErrorString(ret));
+            continue;
+        }
+        Q_strlcpy(output->filename, path, sizeof(output->filename));
+        reserved = true;
+        queued |= i != Q2PX_HDR_JXR;
+    }
+    if (!reserved) {
+        Z_Free(temp.pixels);
+        return;
+    }
+    hdr_screenshot_t *shot = Z_CopyStruct(&temp);
+    if (queued) {
+        hdr_capture.busy = true;
+        asyncwork_t work = { .work_cb = encode_hdr_screenshot, .done_cb = complete_hdr_screenshot, .cb_arg = shot };
+        Com_QueueAsyncWork(&work);
+    } else {
+        complete_hdr_screenshot(shot);
+    }
+}
+
+static void queue_hdr_screenshot(unsigned mask, const char *name)
+{
+    if (Cmd_CurrentOrigin() == CMD_ORIGIN_REMOTE)
+        return;
+    if (hdr_capture.busy || hdr_capture.mask) {
+        Com_Printf("%s", CL_RussianDisplayEnabled()
+            ? "Дождитесь сохранения предыдущего HDR-снимка.\n"
+            : "Wait for the previous HDR screenshot to finish.\n");
+        return;
+    }
+    if (strlen(name) >= sizeof(hdr_capture.name)) {
+        Com_EPrintf("HDR screenshot name is too long.\n");
+        return;
+    }
+    Q_strlcpy(hdr_capture.name, name, sizeof(hdr_capture.name));
+    hdr_capture.mask = mask;
+}
+
+static void IMG_ScreenShotHDR_f(void)
+{
+    unsigned mask = 1u << Cvar_ClampInteger(gl_hdr_screenshot_format, 0, Q2PX_HDR_FORMAT_COUNT - 1);
+    const char *arg = Cmd_Argv(1);
+    if (*arg) {
+        if (!Q_stricmp(arg, "all")) {
+            mask = (1u << Q2PX_HDR_FORMAT_COUNT) - 1;
+        } else {
+            mask = 0;
+            for (int i = 0; i < Q2PX_HDR_FORMAT_COUNT; i++)
+                if (!Q_stricmp(arg, hdr_formats[i].arg))
+                    mask = 1u << i;
+        }
+    }
+    if (!mask || Cmd_Argc() > 3) {
+        Com_Printf("Usage: screenshothdr [jxr|jxl-lossless|jxl|avif10|avif12|uhdr|all] [name]\n");
+        return;
+    }
+    queue_hdr_screenshot(mask, Cmd_Argv(2));
+}
+
+static void IMG_ScreenShotJXL_f(void)
+{
+    if (Cmd_Argc() > 2) {
+        Com_Printf("Usage: screenshotjxl [name]\n");
+        return;
+    }
+    queue_hdr_screenshot(1u << Q2PX_HDR_JXL, Cmd_Argv(1));
 }
 
 static void IMG_ScreenShotJXR_f(void)
@@ -2591,6 +2804,8 @@ static const cmdreg_t img_cmd[] = {
     { "screenshotpng", IMG_ScreenShotPNG_f },
 #endif
 #if defined(_WIN32) && (USE_TGA || USE_JPG || USE_PNG)
+    { "screenshothdr", IMG_ScreenShotHDR_f },
+    { "screenshotjxl", IMG_ScreenShotJXL_f },
     { "screenshotjxr", IMG_ScreenShotJXR_f },
     { "screenshotjxr_raw", IMG_ScreenShotJXRRaw_f },
 #endif
@@ -2626,6 +2841,9 @@ void IMG_Init(void)
     r_screenshot_compression = Cvar_Get("gl_screenshot_compression", "6", 0);
 #endif
     r_screenshot_template = Cvar_Get("gl_screenshot_template", "quakeXXX", 0);
+#ifdef _WIN32
+    gl_hdr_screenshot_format = Cvar_Get("gl_hdr_screenshot_format", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+#endif
 #endif // USE_PNG || USE_JPG || USE_TGA
 
     r_glowmaps = Cvar_Get("r_glowmaps", "1", CVAR_FILES);

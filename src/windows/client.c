@@ -20,6 +20,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "common/cmd.h"
 #include "system_keys.h"
 #include "cursor_clip.h"
+#include "hdr_codecs/encode.h"
 /* mouse_input.h calls Windows through these; only mouse_lifecycle_fixture
  * swaps them, so its wiring checks never reach the user's real settings. */
 static BOOL (WINAPI *win_mouse_os_SystemParametersInfo)(UINT, UINT, PVOID, UINT) = SystemParametersInfo;
@@ -4443,6 +4444,32 @@ bool win_hdr_request_captured_target(const vid_hdr_output_info_t *captured,
 }
 
 #endif /* Q2PROX_HAVE_DXGI16 */
+
+q2px_hdr_encode_t win_hdr_screenshot_encoder(void)
+{
+    static q2px_hdr_encode_t encode;
+    if (encode)
+        return encode;
+
+    WCHAR path[MAX_OSPATH];
+    DWORD length = GetModuleFileNameW(NULL, path, q_countof(path));
+    if (!length || length >= q_countof(path))
+        return NULL;
+    WCHAR *name = wcsrchr(path, L'\\');
+    if (!name || (size_t)(name - path) + 1 + q_countof(Q2PX_HDR_ENCODER_DLL) > q_countof(path))
+        return NULL;
+    memcpy(name + 1, Q2PX_HDR_ENCODER_DLL, sizeof(Q2PX_HDR_ENCODER_DLL));
+    HMODULE module = LoadLibraryExW(path, NULL, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
+                                                LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!module)
+        return NULL;
+    encode = (q2px_hdr_encode_t)(void *)GetProcAddress(module, Q2PX_HDR_ENCODER_SYMBOL);
+    if (!encode)
+        FreeLibrary(module);
+    /* Keep the loaded module until process exit, including across vid_restart
+     * while the common worker may still be encoding a frame. */
+    return encode;
+}
 
 /* Q2PRO-X 1.4 HDR-6C — JPEG XR true-HDR screenshot writer (Codex binding,
  * MD/reports/2026-06/report_chatgpt_2026-06-10_hdr6b_landed_review_response.md):

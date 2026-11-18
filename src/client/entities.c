@@ -239,6 +239,35 @@ static rpl_history_t remote_chase;
 static unsigned remote_chase_epoch;
 static int remote_chase_pov = -1;
 
+/* Explicit session-only capture. Bounded even on a busy server; no default
+ * output, file writes or capture of chat/userinfo. Toggle off/on to rearm. */
+static void remote_player_trace(int number, bool chase, const rpl_history_t *h,
+                                const rpl_result_t *r)
+{
+    static int selector, count;
+    static unsigned epoch, last[MAX_CLIENTS + 1];
+    int requested = cl_player_lerp_debug->integer;
+    if (cl_player_lerp_debug->modified || selector != requested || epoch != CL_ServerTiming_Epoch()) {
+        cl_player_lerp_debug->modified = false;
+        selector = requested; epoch = CL_ServerTiming_Epoch(); count = 0;
+        memset(last, 0, sizeof(last));
+    }
+    if (!requested || (requested != -1 && requested != number) || count >= 2048)
+        return;
+    int slot = chase ? MAX_CLIENTS : number - 1;
+    if (slot < 0 || slot > MAX_CLIENTS || cls.realtime - last[slot] < 20)
+        return;
+    last[slot] = cls.realtime;
+    const rpl_sample_t *s = &h->poses[h->poses_count - 1];
+    const rpl_sample_t *p = h->poses_count > 1 ? s - 1 : s;
+    Com_Printf("RPL: rt=%u st=%d ent=%d chase=%d period=%.1f render=%.1f limit=%.0f prev=(%.3f %.3f %.3f) raw=(%.3f %.3f %.3f) shown=(%.3f %.3f %.3f)\n",
+        cls.realtime, s->time, number, chase, h->period, h->render_time,
+        cl_player_lerp_max_delay->value, p->origin[0], p->origin[1], p->origin[2],
+        s->origin[0], s->origin[1], s->origin[2], r->origin[0], r->origin[1], r->origin[2]);
+    if (++count == 2048)
+        Com_Printf("RPL: capture limit reached; set cl_player_lerp_debug 0 to rearm.\n");
+}
+
 static bool remote_chase_enabled(void)
 {
     return CL_ServerTiming_Div() > 1 && !Q2PROX_DemoVisualActive()
@@ -850,8 +879,10 @@ static void CL_AddPacketEntities(void)
                     if (h->poses_count) {
                         RPL_Render(h, cl.time, cls.realtime,
                                    ng_shift * cent->ng_blend * h->nominal,
+                                   cl_player_lerp_max_delay->value,
                                    sv_paused->integer != 0, &remote_pose);
                         VectorCopy(remote_pose.origin, ent.origin);
+                        remote_player_trace(s1->number, false, h, &remote_pose);
                         remote_pose_valid = true;
                     }
                 }
@@ -2401,8 +2432,10 @@ void CL_CalcViewValues(void)
     if (remote_chase_enabled() && remote_chase.poses_count) {
         rpl_result_t chase_pose;
         RPL_Render(&remote_chase, cl.time, cls.realtime, 0,
+                   cl_player_lerp_max_delay->value,
                    sv_paused->integer != 0, &chase_pose);
         VectorCopy(chase_pose.origin, cl.refdef.vieworg);
+        remote_player_trace(cl.frame.clientNum + 1, true, &remote_chase, &chase_pose);
         VectorCopy(chase_pose.angles, cl.refdef.viewangles);
     }
 

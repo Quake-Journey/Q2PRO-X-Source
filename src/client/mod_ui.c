@@ -28,6 +28,7 @@ typedef struct {
 } modui_style_t;
 typedef struct {
     cvar_t *master, *hud_scale, *menu_scale, *menu_x, *menu_y;
+    cvar_t *chase_panel_game, *chase_panel_demo;
     modui_style_t style[2];
 } modui_profile_t;
 static const char *ids[]={"opentdm","opentdm-x","openffa"};
@@ -66,6 +67,7 @@ static bool measuring_panel, panel_valid;
 static int panel_left,panel_top,panel_right,panel_bottom;
 static vrect_t panel_rects[512];
 static int panel_count;
+static bool standalone_chase_text;
 static bool panel_overflow;
 static char server_id[MAX_QPATH];
 void ModUI_Reset(void) { decoded=false; dragging=false; parent_count=0;restore_selection=back_pending=false;reveal_selection=false; scroll=0; last_use=0; surface=0; parsed_profile=-2; player_row=-1; display_language=-1; measuring_panel=false; memset(&hover_hint,0,sizeof(hover_hint)); ModUI_Cancel(&navigation); }
@@ -81,6 +83,8 @@ void ModUI_Init(void)
     for(int i=0;i<3;i++) {
         profiles[i].master=setting(prefixes[i],"override","0");
         profiles[i].hud_scale=setting(prefixes[i],"hud_scale","1");
+        profiles[i].chase_panel_game=setting(prefixes[i],"hud_chase_panel_game","1");
+        profiles[i].chase_panel_demo=setting(prefixes[i],"hud_chase_panel_demo","0");
         profiles[i].menu_scale=setting(prefixes[i],"menu_scale","1");
         profiles[i].menu_x=setting(prefixes[i],"menu_x","-1");
         profiles[i].menu_y=setting(prefixes[i],"menu_y","-1");
@@ -553,7 +557,7 @@ bool ModUI_BeginPanel(void)
 {
     measuring_panel=surface==1 && profile()>=0;
     panel_valid=false;
-    panel_count=0;panel_overflow=false;
+    panel_count=0;panel_overflow=false;standalone_chase_text=false;
     return measuring_panel;
 }
 void ModUI_PanelRect(int x,int y,int w,int h)
@@ -572,6 +576,11 @@ void ModUI_EndPanel(int w,int h)
     measuring_panel=false;
     int p=profile();
     if(!panel_count || panel_overflow || p<0) return;
+    if (panel_count == 1 && standalone_chase_text) {
+        const cvar_t *show = playback() ? profiles[p].chase_panel_demo : profiles[p].chase_panel_game;
+        if (!show->integer)
+            return;
+    }
     /* Layouts may append a hostname/watermark at a screen edge. Keep the
      * largest vertical group (the table), not a screen-sized union spanning
      * unrelated annotations. Horizontal columns stay in the same group. */
@@ -748,6 +757,12 @@ int ModUI_DrawText(int x,int y,int flags,const char *text,int cw,int ch,qhandle_
         while(first<last && glyphs[first].byte==' ') first++;
         while(last>first && glyphs[last-1].byte==' ') last--;
         if(last>first) {
+            /* MVD_LayoutFollow emits one string, "[channel] Chasing name".
+             * A live relay can send the same layout. Ignore nickname contents
+             * and keep the background of ordinary one-line score layouts. */
+            const char *channel_end = text[0] == '[' ? strstr(text, "] Chasing ") : NULL;
+            standalone_chase_text = (channel_end && channel_end[sizeof("] Chasing ") - 1]) ||
+                                    (!Q_strncasecmp(text, "Chasing ", 8) && text[8]);
             ModUI_PanelRect(x+first*cw,y,(last-first)*cw,ch);
         }
         return x+len*cw;

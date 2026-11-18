@@ -61,7 +61,7 @@ def main() -> int:
         errors.append("images.c: create_screenshot_ex body not found")
     else:
         wrapper = function_body(images, "static int create_screenshot(", "static pending_screenshot_t")
-        if 'return create_screenshot_ex(buffer, size, f, name, ext, "")' not in wrapper:
+        if 'return create_screenshot_ex(buffer, size, f, name, ext, "", false)' not in wrapper:
             errors.append("images.c: ordinary screenshots bypass exclusive shared helper")
         if "Sys_ListFiles_r" not in images:
             errors.append("images.c: automatic naming does not enumerate the directory once")

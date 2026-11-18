@@ -313,9 +313,19 @@ begin q2prox_server_rate
     toggle --live --status "Above 10 Hz, raise the working send cap to the command cadence (fixed movement: 100/s). Saved cl_maxpackets and physics stay unchanged. Off keeps the manual cap; a low cap can cause stepping for observers. Global." --status-ru "Выше 10 Гц поднимать рабочий лимит до темпа команд (фиксированный шаг: 100/с). cl_maxpackets и физика не меняются. Выкл.: ручной лимит; низкое значение может давать ступени у наблюдателей. Глобально." --name-ru "Адаптировать отправку команд" --items-ru "Нет|Да" "Adapt command sending" cl_serverfps_send_adapt
     pairs --live --status "With adaptation enabled. Prefer Server maximum. Only divisors of the server rate work: 40/50 on 60 Hz give 20/10; 60 on 50 Hz gives 10." --status-ru "При включённой адаптации. Лучше «Максимум сервера». Возможны только делители частоты сервера: 40/50 на 60 Гц дадут 20/10; 60 на 50 Гц дадут 10." --name-ru "Желаемая частота" --items-ru "Максимум сервера|10 Гц|20 Гц|30 Гц|40 Гц|50 Гц|60 Гц" "Preferred rate" cl_updaterate "Server maximum" 0 "10 Hz" 10 "20 Hz" 20 "30 Hz" 30 "40 Hz" 40 "50 Hz" 50 "60 Hz" 60
     blank
+    action --name-ru "Сглаживание игроков..." --status "Limit the adaptive delay used to smooth remote players above 10 Hz." --status-ru "Предел адаптивной задержки для сглаживания чужих игроков при частоте выше 10 Гц." "Player smoothing..." pushmenu q2prox_player_smoothing
     blank --name-ru "При подключении консоль пишет адрес сервера и частоту соединения." "Every connection prints the server address and connection rate."
     section --name-ru "Состояние" "State"
     action --align --status "Print the server's rate, the rate you receive and your request in the console, and open it." --status-ru "Показать в консоли частоту сервера, получаемую частоту и запрос, и открыть консоль." --name-ru "Показать состояние соединения" "Show connection state" "forcemenuoff; protocol_info; toggleconsole"
+end
+
+begin q2prox_player_smoothing
+    title "Player Smoothing"
+    title-ru "Сглаживание игроков"
+    blank --name-ru "Для чужих игроков в подключении выше 10 Гц." "For remote players in connections above 10 Hz."
+    range --live --name-ru "Предел задержки, мс" --status "100..1000 ms, default 250. An adaptive upper limit per player, not a fixed delay. Larger values cover longer gaps but show older target positions; the server's hit detection is unchanged. Gaps beyond the limit may still cause holds." --status-ru "100..1000 мс, по умолчанию 250. Верхний предел подбираемого запаса для каждого игрока, не фиксированная задержка. Большие значения покрывают длинные паузы, но показывают более старые позиции целей; расчёт попаданий на сервере не меняется. При паузах длиннее предела возможны остановки." "Delay limit, ms" cl_player_lerp_max_delay 100 1000 25
+    blank --name-ru "Своё движение, серверы 10 Гц и демки не меняются." "Your movement, 10 Hz servers and demos are unchanged."
+    action --name-ru "По умолчанию" --status "Restore the 250 ms maximum. Saved for all mods." --status-ru "Вернуть предел 250 мс. Сохраняется для всех модов." "Defaults" "set cl_player_lerp_max_delay 250"
 end
 
 begin q2prox_mapgen
@@ -4757,6 +4767,15 @@ begin q2prox_hdr
     pairs --live --status "HDR diagnostic overlay." --status-ru "Диагностический оверлей HDR." --name-ru "Отладка HDR" --items-ru "Выкл|Псевдоцвет|Гистограмма|Засветка" "HDR debug view" gl_hdr_debug "Off" 0 "False-color" 1 "Histogram" 2 "Clip mask" 3
     blank
     action --align --status "Print HDR capability / scene-format probe to the console." --status-ru "Печатает в консоль HDR-возможности и пробу форматов сцены." --name-ru "Инфо об HDR..." "HDR info..." gl_hdr_info
+    action --align --status "Choose the HDR screenshot format or save the same frame in every format." --status-ru "Выбрать формат HDR-снимка или сохранить один кадр во всех форматах." --name-ru "HDR-снимки..." "HDR screenshots..." pushmenu q2prox_hdr_screenshots
+end
+
+begin q2prox_hdr_screenshots
+    title "HDR Screenshots"
+    title-ru "HDR-снимки"
+    pairs --live --status "Format used when calling screenshothdr without arguments." --status-ru "Формат для команды screenshothdr без аргументов." --name-ru "Формат снимка" --items-ru "JXR|JXL без потерь|JXL высокого качества|AVIF PQ 10 бит|AVIF PQ 12 бит|Ultra HDR JPEG" "Screenshot format" gl_hdr_screenshot_format "JXR" 0 "Lossless JXL" 1 "High-quality JXL" 2 "AVIF PQ 10-bit" 3 "AVIF PQ 12-bit" 4 "Ultra HDR JPEG" 5
+    action --align --status "Save the current HDR frame in the chosen format. The open menu appears in the picture." --status-ru "Сохранить текущий HDR-кадр в выбранном формате. Открытое меню попадёт в кадр." --name-ru "Сохранить HDR-снимок" "Save HDR screenshot" screenshothdr
+    action --align --status "Save the same HDR frame in all six variants. Bind screenshothdr all to capture without the menu." --status-ru "Сохранить один HDR-кадр во всех шести вариантах. Для съёмки без меню назначь клавишу на screenshothdr all." --name-ru "Сохранить во всех форматах" "Save in all formats" screenshothdr all
 end
 
 begin q2prox_oled
@@ -10574,6 +10593,8 @@ begin q2prox_modui_opentdm_hud
     action --status "Choose a Windows font, with language coverage and previews." --status-ru "Выбор шрифта Windows, образцы и поддерживаемые языки." --name-ru "Шрифт Windows..." "Windows font..." pushmenu q2prox_modui_opentdm_hud_font_windows_pick
     action --status "Choose a TTF or OTF from the Fonts directory." --status-ru "Выбрать TTF или OTF из каталога Fonts." --name-ru "Файл TTF / OTF..." "TTF / OTF file..." pushmenu q2prox_modui_opentdm_hud_font_file_pick
     toggle --live --show-if "~cl_modui_opentdm_hud_font_mode 2" --name-ru "Жирное начертание Windows" --items-ru "Нет|Да" "Windows bold face" cl_modui_opentdm_hud_font_bold
+    toggle --live --status "Show a background and border behind the chase label in game. The name stays visible when off. The scoreboard keeps its own background. Default 1." --status-ru "Показывает фон и рамку под именем наблюдаемого игрока в игре. При выключении остаётся имя. Фон таблицы счёта сохраняется. По умолчанию включено." --name-ru "Фон имени игрока в игре" --items-ru "Нет|Да" "Player name background in game" cl_modui_opentdm_hud_chase_panel_game
+    toggle --live --status "Show a background and border behind the chase label in demos. The name stays visible when off. The scoreboard keeps its own background. Default 0." --status-ru "Показывает фон и рамку под именем наблюдаемого игрока в демках. При выключении остаётся имя. Фон таблицы счёта сохраняется. По умолчанию выключено." --name-ru "Фон имени игрока в демках" --items-ru "Нет|Да" "Player name background in demos" cl_modui_opentdm_hud_chase_panel_demo
     toggle --live --status "Use the current interface color preset. Own choices are retained." --status-ru "Текущий цветовой пресет интерфейса. Свои значения сохраняются." --name-ru "Цвета из темы интерфейса" --items-ru "Нет|Да" "Use interface theme" cl_modui_opentdm_hud_colors_inherit
     pairs --palette --live --status "Custom color; used with theme inheritance off. Global and immediate." --status-ru "Свой цвет при выключенном наследовании темы. Глобально, применяется сразу." --name-ru "Основной текст" "Main text" cl_modui_opentdm_hud_color_text
     pairs --palette --live --status "Custom color; used with theme inheritance off. Global and immediate." --status-ru "Свой цвет при выключенном наследовании темы. Глобально, применяется сразу." --name-ru "Акценты и заголовки" "Accents and headings" cl_modui_opentdm_hud_color_accent
@@ -10622,6 +10643,8 @@ begin q2prox_modui_opentdm_x_hud
     action --status "Choose a Windows font, with language coverage and previews." --status-ru "Выбор шрифта Windows, образцы и поддерживаемые языки." --name-ru "Шрифт Windows..." "Windows font..." pushmenu q2prox_modui_opentdm_x_hud_font_windows_pick
     action --status "Choose a TTF or OTF from the Fonts directory." --status-ru "Выбрать TTF или OTF из каталога Fonts." --name-ru "Файл TTF / OTF..." "TTF / OTF file..." pushmenu q2prox_modui_opentdm_x_hud_font_file_pick
     toggle --live --show-if "~cl_modui_opentdm_x_hud_font_mode 2" --name-ru "Жирное начертание Windows" --items-ru "Нет|Да" "Windows bold face" cl_modui_opentdm_x_hud_font_bold
+    toggle --live --status "Show a background and border behind the chase label in game. The name stays visible when off. The scoreboard keeps its own background. Default 1." --status-ru "Показывает фон и рамку под именем наблюдаемого игрока в игре. При выключении остаётся имя. Фон таблицы счёта сохраняется. По умолчанию включено." --name-ru "Фон имени игрока в игре" --items-ru "Нет|Да" "Player name background in game" cl_modui_opentdm_x_hud_chase_panel_game
+    toggle --live --status "Show a background and border behind the chase label in demos. The name stays visible when off. The scoreboard keeps its own background. Default 0." --status-ru "Показывает фон и рамку под именем наблюдаемого игрока в демках. При выключении остаётся имя. Фон таблицы счёта сохраняется. По умолчанию выключено." --name-ru "Фон имени игрока в демках" --items-ru "Нет|Да" "Player name background in demos" cl_modui_opentdm_x_hud_chase_panel_demo
     toggle --live --status "Use the current interface color preset. Own choices are retained." --status-ru "Текущий цветовой пресет интерфейса. Свои значения сохраняются." --name-ru "Цвета из темы интерфейса" --items-ru "Нет|Да" "Use interface theme" cl_modui_opentdm_x_hud_colors_inherit
     pairs --palette --live --status "Custom color; used with theme inheritance off. Global and immediate." --status-ru "Свой цвет при выключенном наследовании темы. Глобально, применяется сразу." --name-ru "Основной текст" "Main text" cl_modui_opentdm_x_hud_color_text
     pairs --palette --live --status "Custom color; used with theme inheritance off. Global and immediate." --status-ru "Свой цвет при выключенном наследовании темы. Глобально, применяется сразу." --name-ru "Акценты и заголовки" "Accents and headings" cl_modui_opentdm_x_hud_color_accent
@@ -10670,6 +10693,8 @@ begin q2prox_modui_openffa_hud
     action --status "Choose a Windows font, with language coverage and previews." --status-ru "Выбор шрифта Windows, образцы и поддерживаемые языки." --name-ru "Шрифт Windows..." "Windows font..." pushmenu q2prox_modui_openffa_hud_font_windows_pick
     action --status "Choose a TTF or OTF from the Fonts directory." --status-ru "Выбрать TTF или OTF из каталога Fonts." --name-ru "Файл TTF / OTF..." "TTF / OTF file..." pushmenu q2prox_modui_openffa_hud_font_file_pick
     toggle --live --show-if "~cl_modui_openffa_hud_font_mode 2" --name-ru "Жирное начертание Windows" --items-ru "Нет|Да" "Windows bold face" cl_modui_openffa_hud_font_bold
+    toggle --live --status "Show a background and border behind the chase label in game. The name stays visible when off. The scoreboard keeps its own background. Default 1." --status-ru "Показывает фон и рамку под именем наблюдаемого игрока в игре. При выключении остаётся имя. Фон таблицы счёта сохраняется. По умолчанию включено." --name-ru "Фон имени игрока в игре" --items-ru "Нет|Да" "Player name background in game" cl_modui_openffa_hud_chase_panel_game
+    toggle --live --status "Show a background and border behind the chase label in demos. The name stays visible when off. The scoreboard keeps its own background. Default 0." --status-ru "Показывает фон и рамку под именем наблюдаемого игрока в демках. При выключении остаётся имя. Фон таблицы счёта сохраняется. По умолчанию выключено." --name-ru "Фон имени игрока в демках" --items-ru "Нет|Да" "Player name background in demos" cl_modui_openffa_hud_chase_panel_demo
     toggle --live --status "Use the current interface color preset. Own choices are retained." --status-ru "Текущий цветовой пресет интерфейса. Свои значения сохраняются." --name-ru "Цвета из темы интерфейса" --items-ru "Нет|Да" "Use interface theme" cl_modui_openffa_hud_colors_inherit
     pairs --palette --live --status "Custom color; used with theme inheritance off. Global and immediate." --status-ru "Свой цвет при выключенном наследовании темы. Глобально, применяется сразу." --name-ru "Основной текст" "Main text" cl_modui_openffa_hud_color_text
     pairs --palette --live --status "Custom color; used with theme inheritance off. Global and immediate." --status-ru "Свой цвет при выключенном наследовании темы. Глобально, применяется сразу." --name-ru "Акценты и заголовки" "Accents and headings" cl_modui_openffa_hud_color_accent

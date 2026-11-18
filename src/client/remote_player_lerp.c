@@ -29,6 +29,24 @@ void RPL_Reset(rpl_history_t *h, const rpl_sample_t *s, float nominal_ms)
     append(h->positions, &h->positions_count, s);
 }
 
+static void interval(rpl_history_t *h, int dt)
+{
+    h->intervals[h->interval_next] = dt;
+    h->interval_next = (h->interval_next + 1) & 15;
+    if (h->intervals_count < 16) h->intervals_count++;
+    int sorted[16];
+    memcpy(sorted, h->intervals, h->intervals_count * sizeof(*sorted));
+    for (int i = 1; i < h->intervals_count; i++) {
+        int v = sorted[i], j = i;
+        while (j && sorted[j - 1] > v) {
+            sorted[j] = sorted[j - 1]; j--;
+        }
+        sorted[j] = v;
+    }
+    int rank = (h->intervals_count - 1) * 9 / 10;
+    h->period = clip((float)sorted[rank], h->nominal, RPL_MAX_DELAY);
+}
+
 void RPL_Push(rpl_history_t *h, const rpl_sample_t *s)
 {
     if (!h->poses_count || s->time <= h->poses[h->poses_count - 1].time)
@@ -39,29 +57,37 @@ void RPL_Push(rpl_history_t *h, const rpl_sample_t *s)
         return;  /* duplicates are not new motion endpoints */
 
     int dt = s->time - last->time;
-    /* A long standstill must NOT turn into a slow slide towards the next
-     * position. Put a stationary anchor just before the new movement, within
-     * the measured command interval. It lies ahead of the buffered view. */
-    if (dt > fmaxf(100.0f, h->period * 2.0f)) {
+    bool long_gap = dt > fmaxf(100.0f, h->period * 2.0f);
+    /* A single pause is not a new send rate. Repeated similar long intervals,
+     * however, must be learned: the old 100 ms rejection permanently labelled
+     * every low-rate moving source as stop/start. Confirmation is per entity,
+     * uses accepted server time, and never advances authoritative state. */
+    if (long_gap && dt <= RPL_MAX_DELAY) {
+        if (h->slow_count && fabsf((float)dt - h->slow_interval)
+            <= fmaxf(2 * h->nominal, h->slow_interval * 0.35f)) {
+            h->slow_count++;
+        } else {
+            h->slow_count = 1;
+        }
+        h->slow_interval = dt;
+        if (h->slow_count >= 3) {
+            h->intervals_count = h->interval_next = 0;
+            interval(h, dt);
+            long_gap = false;
+            h->slow_count = 0;
+        }
+    } else {
+        h->slow_count = 0;
+    }
+    /* Unconfirmed pauses retain an anchor near the new observation. Do not
+     * spread one new step over seconds spent standing still or disconnected. */
+    h->discontinuity = long_gap || dt > RPL_MAX_DELAY;
+    if (h->discontinuity) {
         rpl_sample_t hold = *last;
         hold.time = s->time - (int)ceilf(h->period);
         append(h->positions, &h->positions_count, &hold);
-    } else if (dt <= 100) {
-        h->intervals[h->interval_next++ & 15] = dt;
-        if (h->intervals_count < 16) h->intervals_count++;
-        int sorted[16];
-        memcpy(sorted, h->intervals, h->intervals_count * sizeof(*sorted));
-        for (int i = 1; i < h->intervals_count; i++) {
-            int v = sorted[i], j = i;
-            while (j && sorted[j - 1] > v) {
-                sorted[j] = sorted[j - 1]; j--;
-            }
-            sorted[j] = v;
-        }
-        /* Cover ordinary packet batching/jitter without mistaking a pause
-         * for an indefinitely growing interpolation buffer. */
-        int rank = (h->intervals_count - 1) * 9 / 10;
-        h->period = clip((float)sorted[rank], h->nominal, 100.0f - h->nominal);
+    } else {
+        interval(h, dt);
     }
     append(h->positions, &h->positions_count, s);
 }
@@ -81,15 +107,18 @@ static void bracket(const rpl_sample_t *a, int n, float t,
 }
 
 void RPL_Render(rpl_history_t *h, int client_time, unsigned realtime,
-                float extra_delay_ms, bool paused, rpl_result_t *out)
+                float extra_delay_ms, float max_delay_ms, bool paused, rpl_result_t *out)
 {
     const rpl_sample_t *a, *b;
     float f;
-    /* cl.time already has one snapshot of interpolation. Add the missing
-     * command interval, bounded to 100 ms total (the classic 10 Hz window).
-     * Network God's optional presentation delay shares this same history. */
+    /* cl.time already has one snapshot of interpolation. Learn each source's
+     * cadence, subject to the user's finite total delay budget. A healthy
+     * player's delay is not raised by another player's slower connection.
+     * Network God's optional delay shares, rather than exceeds, this budget. */
+    max_delay_ms = isfinite(max_delay_ms) ? clip(max_delay_ms, 100, RPL_MAX_DELAY)
+                                        : RPL_DEFAULT_DELAY;
     float delay = clip(fmaxf(h->nominal * 2, h->period + h->nominal)
-                       + extra_delay_ms, h->nominal, 100);
+                       + extra_delay_ms, h->nominal, max_delay_ms);
     float target = client_time - (delay - h->nominal);
     unsigned elapsed = realtime - h->render_realtime;
     if (!h->rendered || (elapsed > 250 && !paused)) {
@@ -103,11 +132,41 @@ void RPL_Render(rpl_history_t *h, int client_time, unsigned realtime,
         h->render_time += elapsed * speed;
     }
     h->render_realtime = realtime;
+    const rpl_sample_t *latest = &h->positions[h->positions_count - 1];
+    bool recovery_start = !paused && h->shown_valid && h->starved
+        && latest->time != h->shown_sample_time
+        && (h->discontinuity || h->period > max_delay_ms);
+    if (recovery_start) {
+        memcpy(h->recovery_from, h->shown, sizeof(h->shown));
+        h->recovery_duration = fminf(100, max_delay_ms * .5f);
+        h->recovery_time = 0;
+        if (h->discontinuity)
+            h->render_time = latest->time;
+    } else if (!paused) {
+        h->recovery_time = fminf(h->recovery_duration, h->recovery_time + elapsed);
+    }
+    float recovery_reserve = h->recovery_time < h->recovery_duration
+        ? h->recovery_duration : 0;
+    /* A missing packet burst or reducing the limit must not leave the clock
+     * catching up for seconds. Reserve part of the same delay budget for a
+     * short correction after starvation. Never extrapolate unknown movement. */
+    if (!paused)
+        h->render_time = fmaxf(h->render_time,
+            client_time - (max_delay_ms - recovery_reserve - h->nominal));
     h->render_time = clip(h->render_time, (float)h->poses[0].time,
                          (float)h->poses[h->poses_count - 1].time);
 
     bracket(h->positions, h->positions_count, h->render_time, &a, &b, &f);
     for (int i = 0; i < 3; i++) out->origin[i] = a->origin[i] + f * (b->origin[i] - a->origin[i]);
+    if (recovery_reserve > 0) {
+        float blend = clip(h->recovery_time / h->recovery_duration, 0, 1);
+        for (int i = 0; i < 3; i++)
+            out->origin[i] = h->recovery_from[i] + blend * (out->origin[i] - h->recovery_from[i]);
+    }
+    memcpy(h->shown, out->origin, sizeof(h->shown));
+    h->shown_valid = true;
+    h->shown_sample_time = latest->time;
+    h->starved = h->render_time >= latest->time;
     bracket(h->poses, h->poses_count, h->render_time, &a, &b, &f);
     for (int i = 0; i < 3; i++) {
         float d = fmodf(b->angles[i] - a->angles[i], 360);

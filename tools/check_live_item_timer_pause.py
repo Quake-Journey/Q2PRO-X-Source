@@ -9,7 +9,7 @@ import os
 ROOT = Path(__file__).resolve().parents[1]
 
 def function(source, name):
-    m = re.search(r'static (?:bool|unsigned) '+name+r'\([^)]*\)\s*\{', source)
+    m = re.search(r'(?:static )?(?:bool|unsigned) '+name+r'\([^)]*\)\s*\{', source)
     assert m, name
     depth = 1
     pos = m.end()
@@ -24,6 +24,7 @@ def main():
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     source = (ROOT/'src/client/live_item_timers.c').read_text(encoding='utf-8')
+    playback = function((ROOT/'src/client/main.c').read_text(encoding='utf-8'), 'CL_IsDemoPlaybackPaused')
     clock = function(source, 'lit_now')
     predicate = function(source, 'lit_match_paused')
     assert source.count('cls.realtime') == 1, 'All timer timestamps must use one clock'
@@ -43,6 +44,10 @@ def main():
 static struct { unsigned realtime; int state; struct { bool playback; } demo; } cls;
 static struct { char gamedir[64]; struct { int general; } csr;
     struct { struct { short stats[32]; } ps; } frame; } cl;
+static bool mvd_file, mvd_waiting;
+static struct { int integer; } pause_value, *sv_paused = &pause_value;
+static inline bool MVD_IsDemoPlaying(void) { return mvd_file; }
+static inline bool MVD_IsDemoPaused(void) { return mvd_file && mvd_waiting; }
 static struct { bool clock_initialized, clock_paused; unsigned clock_ms, clock_realtime; } lit;
 '''
     tests = r'''
@@ -53,6 +58,7 @@ static unsigned at(unsigned wall, bool paused) {
 }
 static void setup(const char *mod, int general) {
     memset(&lit,0,sizeof(lit)); memset(&cl,0,sizeof(cl)); memset(&cls,0,sizeof(cls));
+    mvd_file=mvd_waiting=false; sv_paused->integer=0;
     strcpy(cl.gamedir,mod); cl.csr.general=general; cls.state=ca_active;
     cl.frame.ps.stats[26]=general+6;
 }
@@ -84,6 +90,20 @@ int main(void) {
         memset(&lit,0,sizeof(lit));      /* map/disconnect clock reset */
         assert(at(200000,false)==200000);
     }
+    setup("opentdm-x",1568); mvd_file=true;
+    unsigned armor_due=at(1000,false)+20000;
+    mvd_waiting=true;
+    assert(at(4000,false)==4000 && at(44000,false)==4000);
+    assert(armor_due-lit_now()==17000);
+    sv_paused->integer=1; mvd_waiting=false;
+    assert(at(47000,false)==4000);  /* menu pause overlaps transport pause */
+    sv_paused->integer=0;
+    assert(at(48000,false)==4000 && at(50000,false)==6000);
+    setup("opentdm",1568); cls.demo.playback=true; at(1000,false);
+    sv_paused->integer=1;
+    assert(at(1500,false)==1500 && at(30000,false)==1500);
+    sv_paused->integer=0;
+    assert(at(32000,false)==1500 && at(33000,false)==2500);
     setup("baseq2",1568); at(1000,true); assert(at(5000,true)==5000);
     setup("openffa",1568); at(1000,true); assert(at(5000,true)==5000);
     setup("opentdm-x",1568); cl.frame.ps.stats[26]=0;
@@ -103,7 +123,7 @@ int main(void) {
 }
 '''
     c = args.out/'pause_clock.c'; exe=args.out/('pause_clock.exe' if os.name=='nt' else 'pause_clock')
-    c.write_text(prelude+predicate+'\n'+clock+'\n'+tests)
+    c.write_text(prelude+playback+'\n'+predicate+'\n'+clock+'\n'+tests)
     cc = 'gcc' if os.name=='nt' else 'cc'
     subprocess.run([cc,'-std=gnu11','-Wall','-Wextra','-Werror',str(c),'-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)
