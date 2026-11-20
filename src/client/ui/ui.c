@@ -67,7 +67,10 @@ void UI_PushMenu(menuFrameWork_t *menu)
         return;
     }
 
+    UI_MenuSearchReset();
     UI_PersonalBeforePush();
+    UI_FavoritesCancel();
+    const bool closing_page = uis.activeMenu != NULL;
 
     // if this menu is already present, drop back to that level
     // to avoid stacking menus by hotkeys
@@ -107,8 +110,8 @@ void UI_PushMenu(menuFrameWork_t *menu)
         // Q2PRO-X: warp coordinates are window-pixel space; add the active
         // presentation rect offset so the cursor lands at the right spot
         // when pillarbox aspect-fit is on.
-        int wx = (int)(menu->mins[0] / uis.scale) + scr_present.x;
-        int wy = (int)(menu->mins[1] / uis.scale) + scr_present.y;
+        int wx = (int)((menu->mins[0] + UI_MenuBookViewport().x) / uis.scale) + scr_present.x;
+        int wy = (int)((menu->mins[1] + UI_MenuBookViewport().y) / uis.scale) + scr_present.y;
         IN_WarpMouse(wx, wy);
 
         uis.mouseCoords[0] = menu->mins[0];
@@ -122,6 +125,7 @@ void UI_PushMenu(menuFrameWork_t *menu)
     }
 
     uis.activeMenu = menu;
+    if (closing_page) UI_MenuBookChanged(false);
 
     if (menu->name && !strcmp(menu->name, "main"))
         ui_main_menu_open_count++;
@@ -131,6 +135,7 @@ void UI_PushMenu(menuFrameWork_t *menu)
     if (menu->expose) {
         menu->expose(menu);
     }
+    UI_VisualPage(menu);
 }
 
 /* Q2PRO-X 2026-04-28 modern menu responsive autoscale.
@@ -186,14 +191,15 @@ static bool UI_MenuModern_PickAutoScale(int cw, int ch,
      * hiding behind the menu hint on tall menus like g_config. */
     static const float candidates[] = { 4.0f, 3.0f, 2.0f, 1.5f, 1.0f, 0.75f };
     const int logo_reserve = Menu_LogoPreviewReserve(m);
+    const int bookmarks = UI_MenuBookRailBudget();
     const float base_scale = R_ClampScale(ui_scale);
     for (size_t i = 0; i < q_countof(candidates); i++) {
         float cand = candidates[i];
         if (!logo_reserve && cand < 1.f) continue;
         if (1.0f / cand < base_scale - 0.001f)
             continue;
-        int logical_w = (int)(cw / cand);
-        int logical_h = (int)(ch / cand);
+        vrect_t available = UI_MenuBookArea(Q_rint(cw/cand), Q_rint(ch/cand), 1.f/cand);
+        int logical_w = available.width, logical_h = available.height;
         /* Compact lists are centred. A long translated hint can exceed
          * the percentage allowance and cover the last rows. Measure it
          * at this candidate width using the footer's own wrap authority. */
@@ -206,7 +212,8 @@ static bool UI_MenuModern_PickAutoScale(int cw, int ch,
             if (bottom + 16 > logical_h - footer)
                 continue;
         }
-        if (content_w <= (int)(logical_w * 0.82f) &&
+        if ((!bookmarks || logical_w >= content_w + 2 * bookmarks || cand <= 1.f) &&
+            content_w <= (int)(logical_w * 0.82f) &&
             content_h <= (int)(logical_h * 0.78f)) {
             *out_scale = 1.0f / cand;
             return true;
@@ -220,6 +227,7 @@ static void UI_Resize(void)
 {
     int i;
     const float old_scale = uis.scale;
+    const vrect_t old_canvas = UI_MenuBookViewport();
 
     uis.scale = R_ClampScale(ui_scale);
 
@@ -229,8 +237,9 @@ static void UI_Resize(void)
     int cw = scr_present.width  > 0 ? scr_present.width  : r_config.width;
     int ch = scr_present.height > 0 ? scr_present.height : r_config.height;
 
-    uis.width  = Q_rint(cw * uis.scale);
-    uis.height = Q_rint(ch * uis.scale);
+    UI_MenuBookCanvas(Q_rint(cw * uis.scale), Q_rint(ch * uis.scale));
+    uis.width = UI_MenuBookViewport().width;
+    uis.height = UI_MenuBookViewport().height;
 
     /* Pass 1 — initial layout with auto / manual scale. */
     for (i = 0; i < uis.menuDepth; i++) {
@@ -252,19 +261,30 @@ static void UI_Resize(void)
                                         &new_scale) &&
             fabsf(new_scale - uis.scale) > 0.001f) {
             uis.scale  = new_scale;
-            uis.width  = Q_rint(cw * uis.scale);
-            uis.height = Q_rint(ch * uis.scale);
+            UI_MenuBookCanvas(Q_rint(cw * uis.scale), Q_rint(ch * uis.scale));
+            uis.width = UI_MenuBookViewport().width;
+            uis.height = UI_MenuBookViewport().height;
             for (i = 0; i < uis.menuDepth; i++) {
                 Menu_Init(uis.layers[i]);
             }
         }
     }
 
+    if (uis.menuDepth) {
+        int header = UI_MenuSearchHeader(uis.layers[uis.menuDepth - 1]);
+        if (header) {
+            UI_MenuBookReserveHeader(header);
+            uis.height = UI_MenuBookViewport().height;
+            for (i = 0; i < uis.menuDepth; i++) Menu_Init(uis.layers[i]);
+        }
+    }
+
     // Navigation can change the fit without a mouse-move event. Preserve the
     // cursor's position in content pixels before hit-testing the resized menu.
-    if (old_scale > 0.0f && old_scale != uis.scale) {
-        for (i = 0; i < 2; i++)
-            uis.mouseCoords[i] = Q_rint(uis.mouseCoords[i] * uis.scale / old_scale);
+    if (old_scale > 0.0f) {
+        vrect_t area = UI_MenuBookViewport();
+        uis.mouseCoords[0] = Q_rint((uis.mouseCoords[0]+old_canvas.x)*uis.scale/old_scale) - area.x;
+        uis.mouseCoords[1] = Q_rint((uis.mouseCoords[1]+old_canvas.y)*uis.scale/old_scale) - area.y;
     }
 }
 
@@ -279,6 +299,8 @@ void UI_ForceMenuOff(void)
     menuFrameWork_t *menu;
     int i;
 
+    UI_FavoritesCancel();
+    UI_VisualPage(NULL);
     for (i = 0; i < uis.menuDepth; i++) {
         menu = uis.layers[i];
         if (menu->pop) {
@@ -287,6 +309,8 @@ void UI_ForceMenuOff(void)
     }
 
     Key_SetDest(Key_GetDest() & ~KEY_MENU);
+    UI_MenuBookReset();
+    UI_MenuSearchReset();
     uis.menuDepth = 0;
     uis.activeMenu = NULL;
     uis.mouseTracker = NULL;
@@ -306,6 +330,8 @@ void UI_PopMenu(void)
 
     Q_assert(uis.menuDepth > 0);
 
+    UI_FavoritesCancel();
+    UI_MenuSearchReset();
     menu = uis.layers[--uis.menuDepth];
     if (menu->pop) {
         menu->pop(menu);
@@ -323,6 +349,8 @@ void UI_PopMenu(void)
     Menu_RefreshLiveValues(uis.activeMenu);
 
     UI_PersonalAfterPop();
+    UI_MenuBookChanged(true);
+    UI_VisualPage(uis.activeMenu);
 
     UI_Resize();
     UI_DoHitTest();
@@ -354,7 +382,7 @@ bool UI_IsTransparent(void)
         return true;
     }
 
-    if (!uis.activeMenu) {
+    if (!uis.activeMenu || UI_VisualWorldMode()) {
         return true;
     }
 
@@ -832,9 +860,12 @@ void UI_MouseEvent(int x, int y)
     int cx, cy;
     uis.mouseInside = SCR_WindowToContent(x, y, &cx, &cy);
 
-    uis.mouseCoords[0] = Q_rint(cx * uis.scale);
-    uis.mouseCoords[1] = Q_rint(cy * uis.scale);
+    uis.mouseCoords[0] = Q_rint(cx * uis.scale) - UI_MenuBookViewport().x;
+    uis.mouseCoords[1] = Q_rint(cy * uis.scale) - UI_MenuBookViewport().y;
 
+    if (UI_VisualWorldMode()) { UI_VisualMouse(); return; }
+    if (UI_FavoritesMouse()) return;
+    UI_MenuSearchMouse();
     UI_DoHitTest();
 }
 
@@ -898,18 +929,33 @@ void UI_Draw(unsigned realtime)
     }
 
     static unsigned appearance_revision;
-    if (appearance_revision != MenuColors_LayoutRevision()) {
+    static int old_bookmarks;
+    static bool had_search;
+    static int old_footer;
+    bool has_search = UI_MenuSearchEnabled(uis.activeMenu);
+    const int bookmarks = UI_MenuBookLayoutKey();
+    if (appearance_revision != MenuColors_LayoutRevision() || old_bookmarks != bookmarks ||
+        had_search != has_search || old_footer != UI_FavoritesFooter()) {
+        old_footer = UI_FavoritesFooter();
         appearance_revision = MenuColors_LayoutRevision();
+        old_bookmarks = bookmarks;
+        if (had_search && !has_search) UI_MenuSearchReset();
+        had_search = has_search;
         UI_Resize();
     }
     R_ClearColor();
     R_SetScale(uis.scale);
 
+    if (UI_VisualWorldMode()) {
+        UI_VisualDraw();
+        goto draw_cursor;
+    }
     menuFrameWork_t *drawn_menu = uis.activeMenu;
     char *saved_status = drawn_menu->status;
     const char *personal_help = UI_PersonalHoverHelp(drawn_menu);
     if (personal_help) drawn_menu->status = (char *)personal_help;
 
+    UI_MenuBookBeginFrame();
     if (1) {
         // draw top menu
         if (uis.activeMenu->draw) {
@@ -929,16 +975,19 @@ void UI_Draw(unsigned realtime)
     }
 
     UI_PersonalDrawAdd(uis.activeMenu);
+    UI_MenuBookDraw();
+    UI_FavoritesDraw();
     if (personal_help) drawn_menu->status = saved_status;
 
+draw_cursor:
     // draw custom cursor in fullscreen or desktop fullscreen mode
     // (skipped while OLED idle dim is suppressing cursors — otherwise the
     // bright custom cursor would stay on screen as a static dot during a
     // dim pulse and defeat the burn-in protection)
     if ((r_config.flags & (QVF_FULLSCREEN | QVF_DESKTOPFS)) &&
         !SCR_OledCursorSuppressed()) {
-        R_DrawPic(uis.mouseCoords[0] - uis.cursorWidth / 2,
-                  uis.mouseCoords[1] - uis.cursorHeight / 2, uis.cursorHandle);
+        R_DrawPic(uis.mouseCoords[0] + UI_MenuBookViewport().x - uis.cursorWidth / 2,
+                  uis.mouseCoords[1] + UI_MenuBookViewport().y - uis.cursorHeight / 2, uis.cursorHandle);
     }
 
     if (ui_debug->integer) {
@@ -990,10 +1039,12 @@ void UI_KeyEvent(int key, bool down)
     if (!uis.activeMenu) {
         return;
     }
+    if (UI_VisualWorldMode() && UI_VisualKey(key, down)) return;
 
     if (!down) {
         if (key == K_MOUSE1) {
             uis.mouseTracker = NULL;
+            UI_FavoritesKey(key, false);
         }
         return;
     }
@@ -1006,11 +1057,20 @@ void UI_KeyEvent(int key, bool down)
     if (key >= K_MOUSEFIRST && key <= K_MOUSELAST && !uis.mouseInside) {
         return;
     }
+    if (UI_FavoritesKey(key, true)) return;
 
     /* Q2PRO-X 1.5 — the music buttons beside the wordmark are not menu items;
      * they own a round hit area of their own, outside the panel entirely, so
      * they are offered the click before the menu sees it.  They only claim it
      * when the cursor is actually on one of them. */
+    if (key >= K_MOUSEFIRST && key <= K_MOUSELAST && UI_MenuBookDrawerAtCursor() && UI_MenuBookKey(key)) {
+        UI_MenuSearchReset();
+        return;
+    }
+    if (UI_MenuSearchKey(key)) return;
+    if (uis.activeMenu && UI_MenuBookKey(key))
+        return;
+    if (UI_VisualKey(key, true)) return;
     if (key == K_MOUSE1 &&
         Q2PX_MusicButtons_Click(uis.mouseCoords[0], uis.mouseCoords[1])) {
         UI_StartSound(QMS_IN);
@@ -1034,6 +1094,9 @@ UI_CharEvent
 */
 void UI_CharEvent(int key)
 {
+    if (UI_VisualWorldMode() || UI_FavoritesOwnInput()) return;
+    if (key >= 32 && key < 127 && UI_MenuSearchText((char[]){key,0})) return;
+    if (UI_MenuBookTabFocus()) return;
     menuCommon_t *item;
     menuSound_t sound;
 
@@ -1056,6 +1119,9 @@ UI_TextEvent
 */
 void UI_TextEvent(const char *utf8)
 {
+    if (UI_VisualWorldMode() || UI_FavoritesOwnInput()) return;
+    if (UI_MenuSearchText(utf8)) return;
+    if (UI_MenuBookTabFocus()) return;
     menuCommon_t *item;
     menuSound_t sound;
 
@@ -1136,6 +1202,10 @@ static void UI_SetCursor_f(void)
 // changing the selected menu, cursor, cvars or renderer state.
 static void UI_LayoutInfo_f(void)
 {
+    UI_MenuBookInfo();
+    UI_MenuSearchInfo();
+    UI_FavoritesInfo();
+    UI_VisualInfo();
     if (Cmd_Argc() == 2 && !strcmp(Cmd_Argv(1), "palette")) {
         if (!S_QualificationFixtures() || Cmd_FromConfig() ||
             (Cmd_From() != FROM_CONSOLE && Cmd_From() != FROM_CMDLINE))
@@ -1202,14 +1272,22 @@ static void UI_LayoutInfo_f(void)
 // taking focus from the player. Requires the command-line-only qualification gate.
 static void UI_TestClick_f(void)
 {
-    if (!S_QualificationFixtures() || Cmd_From() == FROM_STUFFTEXT || Cmd_Argc() != 3)
+    int button = K_MOUSE1;
+    if (!S_QualificationFixtures() || Cmd_From() == FROM_STUFFTEXT)
         return;
+    if (Cmd_Argc() != 3 && Cmd_Argc() != 4)
+        return;
+    const char *phase = Cmd_Argc() == 4 ? Cmd_Argv(3) : "";
+    if (!strcmp(phase,"right")) button = K_MOUSE2;
+    else if (*phase && strcmp(phase,"down") && strcmp(phase,"move") && strcmp(phase,"up")) return;
     UI_MouseEvent(Q_atoi(Cmd_Argv(1)), Q_atoi(Cmd_Argv(2)));
-    UI_KeyEvent(K_MOUSE1, true);
-    UI_KeyEvent(K_MOUSE1, false);
+    if (strcmp(phase,"move") && strcmp(phase,"up")) UI_KeyEvent(button, true);
+    if (strcmp(phase,"move") && strcmp(phase,"down")) UI_KeyEvent(button, false);
 }
 
 static const cmdreg_t c_ui[] = {
+    { "menu_pick_screen", UI_VisualPick_f },
+    { "menu_compare_crosshair", UI_VisualCompare_f },
     { "_ui_layout_info", UI_LayoutInfo_f },
     { "forcemenuoff", UI_ForceMenuOff },
     { "pushmenu", UI_PushMenu_f, UI_PushMenu_c },
@@ -1255,6 +1333,10 @@ void UI_Init(void)
     if (S_QualificationFixtures())
         Cmd_AddCommand("_ui_test_click", UI_TestClick_f);
 
+    UI_MenuBookInit();
+    UI_MenuSearchInit();
+    UI_FavoritesInit();
+    UI_VisualInit();
     ui_debug = Cvar_Get("ui_debug", "0", 0);
     ui_open = Cvar_Get("ui_open", "1",
         CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
@@ -1355,6 +1437,7 @@ void UI_Shutdown(void)
 
     Cmd_Deregister(c_ui);
     Cmd_RemoveCommand("_ui_test_click");
+    Cmd_RemoveCommand("_ui_test_favorites_store");
 
     memset(&uis, 0, sizeof(uis));
 

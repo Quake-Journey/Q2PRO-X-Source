@@ -167,6 +167,7 @@ void        UI_StatusEvent(const serverStatus_t *status);
 void        UI_ErrorEvent(const netadr_t *from);
 void        UI_MouseEvent(int x, int y);
 bool        UI_IsTransparent(void);
+int         UI_VisualWorldMode(void); // 1: on-screen settings, 2: reticle comparison
 const char *UI_GetActiveMenuName(void);
 /* Process-lifetime evidence for startup flows: counts successful pushes of
  * the actual top-level main menu, and deliberately survives UI restarts. */
@@ -218,6 +219,7 @@ void        Q2PX_MusicButtons_MuteProbe_f(void);
 #define     UI_ErrorEvent(from)     (void)0
 #define     UI_MouseEvent(x, y)     (void)0
 #define     UI_IsTransparent()      true
+#define     UI_VisualWorldMode()    0
 #define     UI_GetActiveMenuName()  NULL
 #define     UI_GetMainMenuOpenCount() 0u
 #define     UI_GetMenuStack(n, c, m) 0

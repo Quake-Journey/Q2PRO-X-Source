@@ -4593,6 +4593,15 @@ static void SCR_DrawHitMarker(void)
                      scr.hit_marker_pic);
 }
 
+void SCR_GetMenuCrosshair(crosshair_sample_t *sample)
+{
+    *sample = (crosshair_sample_t){
+        .pic = scr.crosshair_pic, .width = scr.crosshair_width, .height = scr.crosshair_height,
+        .x = ch_x->integer, .y = ch_y->integer, .color = scr.crosshair_color.u32,
+        .style = scr_crosshair->integer, .hud_scale = scr.hud_scale > 0 ? scr.hud_scale : 1
+    };
+}
+
 static void SCR_DrawCrosshair(void)
 {
     int         x, y;
@@ -4816,7 +4825,7 @@ static void SCR_Draw2D(void)
     if (scr_draw2d->integer <= 0)
         return;     // turn off for screenshots
 
-    if (cls.key_dest & KEY_MENU)
+    if ((cls.key_dest & KEY_MENU) && !UI_VisualWorldMode())
         return;
 
     R_SetScale(scr.hud_scale);
@@ -4825,7 +4834,8 @@ static void SCR_Draw2D(void)
     scr.hud_width = Q_rint(scr.hud_width * scr.hud_scale);
 
     // crosshair has its own color and alpha
-    SCR_DrawCrosshair();
+    if (UI_VisualWorldMode() != 2)
+        SCR_DrawCrosshair();
 
     // the rest of 2D elements share common alpha
     R_ClearColor();
@@ -4875,7 +4885,7 @@ static void SCR_Draw2D(void)
 
     SCR_DrawTurtle();
 
-    SCR_DrawPause();
+    if (!UI_VisualWorldMode()) SCR_DrawPause();
 
     /* Q2PRO-X: blinking live indicator while cl_net_clientport_autoprobe
      * mode 2 is scanning. Draws only when scan is active AND the

@@ -223,6 +223,10 @@ ui_src = [
   'src/client/ui/modcfg_presets.c',
   'src/client/ui/demos.c',
   'src/client/ui/menu.c',
+  'src/client/ui/menu_book.c',
+  'src/client/ui/menu_favorites.c',
+  'src/client/ui/menu_visual.c',
+  'src/client/ui/menu_search.c',
   'src/client/ui/mods.c',
   'src/client/ui/otx_menu.c',
   'src/client/ui/otx_update_dialog.c',
@@ -931,7 +935,7 @@ brand_build_date = run_command(
   '-c', 'import datetime; print(datetime.date.today().isoformat())',
   check: true,
 ).stdout().strip()
-config.set_quoted('BRAND_VERSION',   '1.6 HF6 by ly, ' + brand_build_date)
+config.set_quoted('BRAND_VERSION',   '1.6 HF7 by ly, ' + brand_build_date)
 config.set_quoted('BRAND_COMPANY',   'QuakeJourney')
 config.set_quoted('BRAND_COPYRIGHT', 'Copyright © ' + brand_build_date.substring(0, 4) + ' QuakeJourney')
 config.set_quoted('CPUSTRING',    cpu)

@@ -35,7 +35,7 @@ typedef struct {
 
 typedef struct otx_page_s {
     menuFrameWork_t m;
-    bool used;
+    bool used, indexing;
     pg_kind_t kind;
     const oj_node_t *doc;       // PG_DOC page node
     int entry, param, preset, page;
@@ -112,6 +112,7 @@ static otx_page_t *page_new(pg_kind_t kind)
             otx_page_t *p = &otx_pool[k];
             page_clear(p);
             p->kind = kind;
+            p->m.book_page = kind != PG_CONFIRM && kind != PG_NAME;
             p->doc = NULL;
             p->entry = p->param = p->preset = -1;
             p->page = 0;
@@ -378,6 +379,13 @@ static void add_param(otx_page_t *p, int i, const oj_node_t *item)
     const char *cur = OTX_ParamValue(i);
     label_of(par, false, en, sizeof(en));
     label_of(par, true, rus, sizeof(rus));
+
+    // The search catalog only needs the row identity, labels and parameter.
+    if (p->indexing) {
+        row = add_action(p, en, rus, NULL, NULL, NULL, 0);
+        if (row) row->param = i;
+        return;
+    }
 
     if (par->type == OTXT_BOOL) {
         char **n = strv_new(2), **r = strv_new(2), **v = strv_new(2);
@@ -780,6 +788,52 @@ static menuSound_t act_preset_user(menuCommon_t *it)
     Q_strlcpy(p->preset_id, otx.presets[it->id].id, sizeof(p->preset_id));
     push_page(p);
     return QMS_IN;
+}
+
+// Native catalog pages share a framework name. Match the actual catalog
+// destination so a console-opened page need not rely on the cursor position.
+static void page_draw(menuFrameWork_t *m);
+
+static bool otx_book_row(menuCommon_t *item)
+{
+    return item->parent && item->parent->draw == page_draw;
+}
+
+const char *UI_OTXBookTarget(menuCommon_t *item)
+{
+    if (!otx_book_row(item))
+        return NULL;
+    otx_row_t *row = row_of(page_of(item), item);
+    return row && (item->activate == act_link || item->activate == act_roster ||
+                   item->activate == act_preset_user || row->dyn == DYN_TABLE) ? "otx_page" : NULL;
+}
+
+bool UI_OTXBookMatches(menuCommon_t *item, const menuFrameWork_t *next)
+{
+    if (!next || next->draw != page_draw) return false;
+    const otx_page_t *child = (const otx_page_t *)next;
+    otx_row_t *row = row_of(page_of(item), item);
+    if (row->dyn == DYN_TABLE)
+        return (child->kind == PG_MAPS || child->kind == PG_MAPSTYLES) &&
+               child->param == row->param && child->entry == page_of(item)->entry;
+    if (item->activate == act_preset_user)
+        return child->kind == PG_PRESET && child->preset == item->id;
+    if (!strcmp(row->label_en, "host:updates"))
+        return child->kind == PG_UPDATES;
+    return child->kind == PG_DOC && child->doc &&
+           !strcmp(row->label_en, OJ_GetStr(child->doc, "id", "")) &&
+           (item->activate != act_roster || child->entry == row->list_index);
+}
+
+bool UI_OTXBookOpenTable(menuCommon_t *item)
+{
+    if (!otx_book_row(item))
+        return false;
+    otx_row_t *row = row_of(page_of(item), item);
+    if (!row || row->dyn != DYN_TABLE)
+        return false;
+    UI_StartSound(act_table(item));
+    return true;
 }
 
 static menuSound_t act_preset_new(menuCommon_t *it)
@@ -1743,6 +1797,7 @@ static void page_setup(otx_page_t *p, const char *name)
     m->push = page_push;
     m->pop = page_pop;
     m->free = page_free;
+    m->book_page = true;
     m->draw = page_draw;
     m->image = uis.backgroundHandle;
     m->color = uis.color.background;
@@ -1810,6 +1865,104 @@ static void UI_OTXPage_f(void)
         return;
     }
     push_page(p);
+}
+
+static void otx_search_open(ui_search_location_t loc, const char *name)
+{
+    if (loc.revision != otx.generation) return;
+    const oj_node_t *doc = loc.page >= 0 ? OJ_At(OJ_Get(otx.menu, "pages"), loc.page) : NULL;
+    UI_PushMenu(&otx_root.m);
+    if (uis.activeMenu != &otx_root.m) return;
+    bool updates = loc.page < 0;
+    if (!updates && !doc) return;
+    otx_page_t *p = &otx_root;
+    if (updates || doc != p->doc) {
+        p = page_new(updates ? PG_UPDATES : PG_DOC);
+        if (!p) return;
+        p->doc = doc;
+        p->page = loc.part;
+        p->entry = loc.subject;
+        push_page(p);
+    } else if (loc.part != p->page) {
+        p->page = loc.part;
+        build_page(p);
+        Menu_Init(&p->m);
+    }
+    if (loc.row < 0 || uis.activeMenu != &p->m) return;
+    // The live page adds its own heading and may regenerate visible rows.
+    // Resolve the catalog parameter again after the page has been built.
+    for (int i = 0; i < p->nrows; i++) {
+        const otx_row_t *row = &p->rows[(loc.row + i) % p->nrows];
+        menuCommon_t *it = row->it;
+        if (loc.param_key ? row->param + 1 != loc.param_key : strcmp(it->name, name)) continue;
+        if (!UI_IsItemSelectable(it)) return;
+        Menu_SetFocus(it);
+        if (UI_OTXBookTarget(it)) Menu_SelectItem(&p->m);
+        return;
+    }
+}
+
+static void otx_search_rows(otx_page_t *temp, const char *section, ui_search_location_t loc)
+{
+    for (int i = 0; i < temp->nrows; i++) {
+        const otx_row_t *row = &temp->rows[i];
+        if (!UI_IsItemSelectable(row->it) || !cond_eval(row->enabled, loc.subject)) continue;
+        loc.row = i;
+        loc.param_key = row->param + 1;
+        const char *key = row->param >= 0 ? otx.params[row->param].id : NULL;
+        UI_SearchCatalogRow(section, row->it->name, row->it->name_ru, key, loc, otx_search_open);
+    }
+    page_clear(temp);
+}
+
+void UI_OTXSearchCatalog(void)
+{
+    bool ru = CL_MenuRussianDisplayEnabled();
+    ui_search_location_t loc = {.page = -1, .row = -1, .subject = -1, .revision = otx.generation};
+    UI_SearchCatalogRow("OpenTDM-X", "OpenTDM-X updates", "Обновления OpenTDM-X", NULL, loc, otx_search_open);
+    otx_page_t *temp = Z_Mallocz(sizeof(*temp));
+    temp->indexing = true;
+    temp->entry = -1;
+    build_updates(temp);
+    otx_search_rows(temp, ru ? "Обновления OpenTDM-X" : "OpenTDM-X updates", loc);
+    const oj_node_t *pages = OJ_Get(otx.menu, "pages");
+    for (int d = 0; otx.loaded && d < OJ_Len(pages); d++) {
+        const oj_node_t *doc = OJ_At(pages,d), *items = OJ_Get(doc,"items");
+        const oj_node_t *title = OJ_Get(doc,"title");
+        const char *id = OJ_GetStr(doc,"id","");
+        bool roster_editor = false;
+        for (int k = 0; k < OJ_Len(pages) && !roster_editor; k++) {
+            const oj_node_t *rows = OJ_Get(OJ_At(pages,k),"items");
+            for (int r = 0; r < OJ_Len(rows); r++) {
+                const oj_node_t *item = OJ_At(rows,r);
+                if (!strcmp(OJ_GetStr(item,"kind",""),"roster") &&
+                    !strcmp(OJ_GetStr(item,"editor",""),id)) { roster_editor = true; break; }
+            }
+        }
+        for (int e = roster_editor ? 0 : -1; e < (roster_editor ? otx.num_roster : 0); e++) {
+            char en[160], rus[160], section[200];
+            if (e >= 0) { roster_label(e,false,en,sizeof(en)); roster_label(e,true,rus,sizeof(rus)); }
+            else {
+                Q_strlcpy(en,OJ_Lang(title,false,id),sizeof(en));
+                Q_strlcpy(rus,OJ_Lang(title,true,en),sizeof(rus));
+            }
+            Q_snprintf(section,sizeof(section),"OpenTDM-X / %s",ru ? rus : en);
+            loc = (ui_search_location_t){.page=d,.subject=e,.row=-1,.revision=otx.generation};
+            UI_SearchCatalogRow("OpenTDM-X",en,rus,NULL,loc,otx_search_open);
+            temp->entry = e;
+            temp->doc = doc;
+            int count = 0;
+            for (int r=0;r<OJ_Len(items);r++) doc_item(temp,OJ_At(items,r),&count,0,0,false);
+            for (int first=0;first<count;first+=OTX_PAGE_ROWS) {
+                int cursor = 0;
+                for (int r=0;r<OJ_Len(items);r++)
+                    doc_item(temp,OJ_At(items,r),&cursor,first,first+OTX_PAGE_ROWS,true);
+                loc.part = first / OTX_PAGE_ROWS;
+                otx_search_rows(temp,section,loc);
+            }
+        }
+    }
+    Z_Free(temp);
 }
 
 void UI_OTXInit(void)

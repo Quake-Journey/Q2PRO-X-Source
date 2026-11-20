@@ -62,6 +62,7 @@ end'''
 MP_GAME = '''begin game
     background #0000ff20
     style --compact
+    action --q2prox --show-if "cl_menu_screen_picker 1" --status "Point at a model, the crosshair, view weapon or HUD and click to open its settings. Esc returns here." --status-ru "Наведи на модель, прицел, оружие в руках или HUD и щёлкни, чтобы открыть настройки. Esc возвращает в меню." --name-ru "Что на экране настроить?" "Pick a setting on screen" menu_pick_screen
 
     section --name-ru "Сетевая игра" "Multiplayer"
     action --q2prox --status "OpenTDM-X duel bots: local play, active-server settings and saved sessions." --status-ru "Дуэльные боты OpenTDM-X: локальная игра, настройки текущего сервера и сохранения." --name-ru "Боты OpenTDM-X..." "OpenTDM-X bots..." otx_menu

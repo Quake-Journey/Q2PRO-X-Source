@@ -7219,7 +7219,7 @@ static void draw_alias_skeleton(const model_t *alias_model, const md5_model_t *m
 // extra ugly. this needs to be done on the client, but to avoid complexity of
 // rendering gun model in its own refdef, and to preserve compatibility with
 // existing RF_WEAPONMODEL flag, we do it here.
-static void setup_weaponmodel(void)
+static float weapon_projection(float *horizontal,float *vertical)
 {
     extern cvar_t   *info_hand;
     extern cvar_t   *cl_adjustfov;
@@ -7242,9 +7242,17 @@ static void setup_weaponmodel(void)
 
     if ((info_hand->integer == 1 && cl_gun->integer == 1) || cl_gun->integer == 3) {
         reflect_x = -1.0f;
-        qglFrontFace(GL_CCW);
     }
+    *horizontal=fov_x;
+    *vertical=fov_y;
+    return reflect_x;
+}
 
+static void setup_weaponmodel(void)
+{
+    float fov_x,fov_y;
+    float reflect_x=weapon_projection(&fov_x,&fov_y);
+    if (reflect_x<0) qglFrontFace(GL_CCW);
     GL_Frustum(fov_x, fov_y, reflect_x);
 }
 
@@ -8689,20 +8697,41 @@ static void avfx_caster_upload_and_draw(
     qglDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, VBO_OFS(0));
 }
 
-bool R_AvfxFlashlightShadowDrawCaster(
-        entity_t *ent,
-        const model_t *model,
-        const float *flashlight_vp_mat,
-        avfx_flashlight_shadow_caster_resources_t *res,
-        int *out_meshes)
-{
-    (void)flashlight_vp_mat;   /* uploaded once per pass by caller. */
+typedef struct {
+    vec3_t eye, direction, mins, maxs;
+    float distance;
+} menu_pick_ray_t;
 
-    if (out_meshes) *out_meshes = 0;
-    if (!ent || !model) return false;
-    if (!res || !res->program || !res->vbo || !res->ebo) return false;
-    if (model->type != MOD_ALIAS) return false;
-    if (model->nummeshes <= 0 && !model->skeleton) return false;
+// The picker and flashlight read the same animated world-space triangle mesh.
+static void pick_mesh(menu_pick_ray_t *ray,int nv,const uint16_t *indices,int count)
+{
+    for (int i=0;i<nv;i++)
+        AddPointToBounds(avfx_caster_world_positions[i],ray->mins,ray->maxs);
+    for (int i=0;i+2<count;i+=3) {
+        const float *a=avfx_caster_world_positions[indices[i]];
+        const float *b=avfx_caster_world_positions[indices[i+1]];
+        const float *c=avfx_caster_world_positions[indices[i+2]];
+        vec3_t ab,ac,perp,offset,cross;
+        VectorSubtract(b,a,ab);
+        VectorSubtract(c,a,ac);
+        CrossProduct(ray->direction,ac,perp);
+        float det=DotProduct(ab,perp);
+        if (fabsf(det)<0.00001f) continue;
+        VectorSubtract(ray->eye,a,offset);
+        float u=DotProduct(offset,perp)/det;
+        if (u<0 || u>1) continue;
+        CrossProduct(offset,ab,cross);
+        float v=DotProduct(ray->direction,cross)/det;
+        if (v<0 || u+v>1) continue;
+        float distance=DotProduct(ac,cross)/det;
+        if (distance>0 && distance<ray->distance) ray->distance=distance;
+    }
+}
+
+static int visit_world_meshes(entity_t *ent,const model_t *model,
+                              avfx_flashlight_shadow_caster_resources_t *res,menu_pick_ray_t *ray)
+{
+    if (model->type != MOD_ALIAS || model->numframes<=0 || !model->frames) return 0;
 
     /* Mirror GL_DrawAliasModel's per-entity setup (subset that's safe
      * for the caster: frame indices, lerp, origin, scale/translate). */
@@ -8760,7 +8789,8 @@ bool R_AvfxFlashlightShadowDrawCaster(
             if (nv <= 0) continue;
             const uint16_t *indices = mesh->cpu_indices ? mesh->cpu_indices : mesh->indices;
             if (!indices) continue;
-            avfx_caster_upload_and_draw(res, nv, indices, mesh->num_indices);
+            if (ray) pick_mesh(ray,nv,indices,mesh->num_indices);
+            else avfx_caster_upload_and_draw(res, nv, indices, mesh->num_indices);
             meshes++;
         }
     } else
@@ -8772,14 +8802,78 @@ bool R_AvfxFlashlightShadowDrawCaster(
             if (nv <= 0) continue;
             const uint16_t *indices = mesh->cpu_indices ? mesh->cpu_indices : mesh->indices;
             if (!indices) continue;
-            avfx_caster_upload_and_draw(res, nv, indices, mesh->numindices);
+            if (ray) pick_mesh(ray,nv,indices,mesh->numindices);
+            else avfx_caster_upload_and_draw(res, nv, indices, mesh->numindices);
             meshes++;
         }
     }
 
-    if (out_meshes) *out_meshes = meshes;
     glr.ent = saved_ent;
+    return meshes;
+}
+
+bool R_AvfxFlashlightShadowDrawCaster(entity_t *ent,const model_t *model,const float *flashlight_vp_mat,
+        avfx_flashlight_shadow_caster_resources_t *res,int *out_meshes)
+{
+    (void)flashlight_vp_mat;
+    int meshes=0;
+    if (ent && model && res && res->program && res->vbo && res->ebo)
+        meshes=visit_world_meshes(ent,model,res,NULL);
+    if (out_meshes) *out_meshes=meshes;
     return meshes > 0;
+}
+
+static bool pick_alias_surface(entity_t *ent,const vec3_t eye,const vec3_t direction,
+                               float *distance,vec3_t mins,vec3_t maxs)
+{
+    if (ent->model<=0 || (ent->model & BIT(31)) ||
+        ((ent->flags & RF_TRANSLUCENT) && ent->alpha<=0)) return false;
+    const model_t *model=MOD_ForHandle(ent->model);
+    if (!model || model->type!=MOD_ALIAS || !model->numframes) return false;
+    // A generous sphere includes interpolated poses, item squash and monster variants.
+    float radius=max(model->frames[ent->frame%model->numframes].radius,
+                     model->frames[ent->oldframe%model->numframes].radius);
+    radius=2*radius*(ent->scale?fabsf(ent->scale):1)+Distance(ent->origin,ent->oldorigin)*ent->backlerp+8;
+    vec3_t delta,normal;
+    VectorSubtract(ent->origin,eye,delta);
+    float depth=DotProduct(delta,direction);
+    if (depth+radius<0 || depth-radius>*distance) return false;
+    VectorMA(delta,-depth,direction,normal);
+    if (DotProduct(normal,normal)>radius*radius) return false;
+    menu_pick_ray_t ray={.distance=*distance};
+    VectorCopy(eye,ray.eye);
+    VectorCopy(direction,ray.direction);
+    ClearBounds(ray.mins,ray.maxs);
+    visit_world_meshes(ent,model,NULL,&ray);
+    if (ray.distance>=*distance) return false;
+    *distance=ray.distance;
+    VectorCopy(ray.mins,mins);
+    VectorCopy(ray.maxs,maxs);
+    return true;
+}
+
+bool R_PickMenuModel(entity_t *ent,const vec3_t eye,const vec3_t direction,
+                     float *distance,vec3_t mins,vec3_t maxs)
+{
+    return ent->menu_model_number && !(ent->flags & (RF_VIEWERMODEL|RF_WEAPONMODEL|RF_BEAM|RF_FLARE)) &&
+           pick_alias_surface(ent,eye,direction,distance,mins,maxs);
+}
+
+bool R_MenuViewWeaponHit(const refdef_t *fd,float x,float y,vec3_t axis[3])
+{
+    float fov_x,fov_y;
+    float reflect=weapon_projection(&fov_x,&fov_y);
+    vec3_t dir,mins,maxs;
+    VectorMA(axis[0],reflect*x*tanf(fov_x*(float)M_PI/360),axis[1],dir);
+    VectorMA(dir,y*tanf(fov_y*(float)M_PI/360),axis[2],dir);
+    VectorNormalize(dir);
+    for (int i=0;i<fd->num_entities;i++) {
+        entity_t *e=&fd->entities[i];
+        float distance=8192;
+        if ((e->flags & RF_WEAPONMODEL) && e->model_group==MODEL_GROUP_VIEWWEAPON &&
+            pick_alias_surface(e,fd->vieworg,dir,&distance,mins,maxs)) return true;
+    }
+    return false;
 }
 
 /* r_model_group_fixture: the REAL setup_color / draw-scale / part-colour code

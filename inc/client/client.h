@@ -326,6 +326,14 @@ typedef struct {
 } scr_present_t;
 extern scr_present_t scr_present;
 
+typedef struct {
+    qhandle_t pic;
+    int width, height, x, y, style;
+    uint32_t color;
+    float hud_scale;
+} crosshair_sample_t;
+void SCR_GetMenuCrosshair(crosshair_sample_t *sample);
+
 // Map a raw window-pixel coordinate to a content-local pixel coordinate.
 // Coordinates outside the content rect are clamped to the nearest edge.
 // Returns true if the original coordinate was inside the content rect.

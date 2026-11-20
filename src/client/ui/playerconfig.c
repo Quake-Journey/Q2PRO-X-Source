@@ -392,6 +392,7 @@ void M_Menu_PlayerConfig(void)
     m_player.menu.push = Push;
     m_player.menu.pop = Pop;
     m_player.menu.size = Size;
+    m_player.menu.book_page = true;
     m_player.menu.draw = Draw;
     m_player.menu.free = Free;
     m_player.menu.image = uis.backgroundHandle;

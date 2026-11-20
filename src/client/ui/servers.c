@@ -1226,6 +1226,8 @@ void M_Menu_Servers(void)
     m_servers.menu.name     = "servers";
     m_servers.menu.title    = "Server Browser";
 
+    m_servers.menu.book_page = true;
+
     m_servers.menu.draw         = Draw;
     m_servers.menu.expose       = Expose;
     m_servers.menu.push         = Push;

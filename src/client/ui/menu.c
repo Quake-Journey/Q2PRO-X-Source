@@ -108,7 +108,7 @@ static bool Menu_IsCustomPresetPage(const menuFrameWork_t *menu,
 static bool Menu_IsModCfgPresetPage(const menuFrameWork_t *menu);
 static bool MenuModern_IsMainMenu(const menuFrameWork_t *menu);
 
-static float UI_MenuAlpha(void)
+float UI_MenuAlpha(void)
 {
     if (!cl_menu_alpha)
         cl_menu_alpha = Cvar_Get("cl_menu_alpha", "1.0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
@@ -751,7 +751,7 @@ static bool UI_ItemEmitsAnyBadge(int item_flags, const cvar_t *bound_cvar,
  * item by inspecting its type tag.  Fields, sliders and spin-controls
  * carry a `cvar_t *cvar` field.  Returns NULL for action / submenu /
  * separator / label / bitmap / list / static rows. */
-static const cvar_t *UI_ItemBoundCvar(const menuCommon_t *it)
+const cvar_t *UI_ItemBoundCvar(const menuCommon_t *it)
 {
     if (!it) return NULL;
     switch (it->type) {
@@ -3693,7 +3693,7 @@ bool Menu_Q2ProxGameDllActive(void)
     return cv && cv->integer != 0;
 }
 
-static bool Menu_UpdateQ2ProxGameVisibility(menuFrameWork_t *menu)
+bool Menu_UpdateVisibility(menuFrameWork_t *menu)
 {
     bool changed = false;
     const bool active = Menu_Q2ProxGameDllActive();
@@ -3758,7 +3758,7 @@ void Menu_Init(menuFrameWork_t *menu)
     menu->y1 = 0;
     menu->y2 = uis.height;
 
-    Menu_UpdateQ2ProxGameVisibility(menu);
+    Menu_UpdateVisibility(menu);
 
     if (!menu->size) {
         menu->size = Menu_Size;
@@ -5262,13 +5262,15 @@ static void Menu_SyncAppearanceValues(menuFrameWork_t *menu)
 void Menu_Draw(menuFrameWork_t *menu)
 {
     Menu_SyncAppearanceValues(menu);
-    if (Menu_UpdateQ2ProxGameVisibility(menu))
+    if (Menu_UpdateVisibility(menu))
         Menu_Init(menu);
 
     if (UI_MenuModernVisualEnabled())
         Menu_DrawModern(menu);
-    else
+    else {
+        UI_MenuBookCapturePage(menu);
         Menu_DrawLegacy(menu);
+    }
     if (menu->nitems) {
         menuCommon_t *last=menu->items[menu->nitems-1];
         ModUI_DrawPreview(menu->name,uis.width,last->y,uis.fontHandle);
@@ -5543,6 +5545,7 @@ static bool MenuModern_PanelRect(const menuFrameWork_t *menu,
     int x0 = cx - half_w;
     int x1 = cx + half_w;
     int y0 = top - MENUMOD_PANEL_PAD_Y;
+    y0 = min(y0, UI_MenuSearchTop(menu, top) - 3);
     int y1 = bot + MENUMOD_PANEL_PAD_Y;
 
     /* Clamp horizontally — panel still allowed to span the full
@@ -5694,6 +5697,14 @@ static void MenuModern_MainLogoRect(menuFrameWork_t *menu,
     *out_y = anchor_y;
     *out_w = target_w;
     *out_h = target_h;
+}
+
+bool Menu_LogoObstacle(menuFrameWork_t *menu, vrect_t *rect)
+{
+    if (!MenuModern_IsMainMenu(menu)) return false;
+    MenuModern_MainLogoRect(menu, &rect->x, &rect->y, &rect->width, &rect->height);
+    Q2PX_MusicButtons_ExtendBounds(rect);
+    return true;
 }
 
 static float MenuModern_IntroSmoothStep(float x)
@@ -6254,6 +6265,7 @@ static void Menu_DrawModern(menuFrameWork_t *menu)
     MenuModern_DrawBackdrop(menu);
     MusicViz_Draw(uis.width, uis.height);
     MenuModern_DrawIntroLightShadow(menu, false);
+    UI_MenuBookCapturePage(menu);
     MenuModern_DrawPanel(menu);
     MenuModern_DrawIntroLightShadow(menu, true);
 
@@ -6541,6 +6553,7 @@ menuSound_t Menu_SelectItem(menuFrameWork_t *s)
     }
 
     /* What is on screen is what the button acts on. */
+    UI_TraceMenuLink(item);
     if (item->type == MTYPE_ACTION)
         Menu_CommitEditedFields(s, item);
 
@@ -6661,6 +6674,8 @@ static menuSound_t Menu_DefaultKey(menuFrameWork_t *m, int key)
     switch (key) {
     case K_ESCAPE:
     case K_MOUSE2:
+        if (uis.menuDepth == 1 && cls.state != ca_active && m->name && !strcmp(m->name, "main"))
+            return QMS_SILENT;
         UI_PopMenu();
         return QMS_OUT;
 

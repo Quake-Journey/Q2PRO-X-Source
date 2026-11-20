@@ -1321,7 +1321,9 @@ static void CL_AddPacketEntities(void)
         IJ_Attach(&ent, cent, s1, vcls);    /* Item animation: render-only pose candidate */
         // add to refresh list: the ONE physical base draw owns the wounds.
         ent.q2prox_contact_entnum = CL_Contact_WoundOwnerForBaseDraw(s1->number);
+        ent.menu_model_number = s1->number;
         V_AddEntity(&ent);
+        ent.menu_model_number = 0;
         if (effects & EF_ROCKET)
             RocketDiag_Log("SERVER_ROCKET_DRAW", "ent=%d pos=%.3f,%.3f,%.3f", s1->number, ROCKET_DIAG_XYZ(ent.origin));
         ent.q2prox_contact_entnum = 0;

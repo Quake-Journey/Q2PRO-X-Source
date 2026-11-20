@@ -21,11 +21,85 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 drawStatic_t draw;
 
+// Record only the quads inside the outgoing leaf. Text uses the exact atlas
+// and UVs already chosen by the menu (including custom Windows fonts).
+// No framebuffer readback, GL extension, or allocation in the frame loop.
+typedef struct {
+    float u0,v0,u1,v1, s0,t0,s1,t1;
+    uint32_t color;
+    int texture, flags;
+} leaf_quad_t;
+
+#define LEAF_QUADS 8192
+typedef struct {
+    leaf_quad_t quad[LEAF_QUADS];
+    int count;
+    bool overflow;
+    vrect_t rect;
+    float scale;
+} leaf_frame_t;
+
+static leaf_frame_t leaves[2];
+static int leaf_write;
+static bool leaf_capture;
+static clipRect_t leaf_clip;
+static float leaf_clip_scale;
+
+void R_BookReset(void)
+{
+    leaf_capture = false;
+    leaves[0].count = leaves[1].count = 0;
+}
+
+void R_BookCapture(const vrect_t *page)
+{
+    leaf_frame_t *f = &leaves[leaf_write];
+    f->count = 0;
+    f->overflow = false;
+    f->rect = *page;
+    f->scale = draw.scale;
+    leaf_capture = page->width > 0 && page->height > 0 && draw.scale > 0;
+}
+void R_BookEndCapture(void) { leaf_capture = false; }
+void R_BookFreeze(void)
+{
+    leaf_capture = false;
+    if (!leaves[leaf_write].count) return;
+    leaf_write ^= 1;
+    leaves[leaf_write].count = 0;
+}
+
+static void Leaf_Record(float x,float y,float w,float h,float s0,float t0,float s1,float t1,
+                        uint32_t color,int texture,int flags)
+{
+    leaf_frame_t *f = &leaves[leaf_write];
+    if (w <= 0 || h <= 0 || draw.scale <= 0) return;
+    if (f->count == LEAF_QUADS) { f->overflow = true; return; }
+    // Font code can change the logical scale, as can R_SetClipRect.
+    float scale = f->scale / draw.scale;
+    x *= scale; y *= scale; w *= scale; h *= scale;
+    float x0 = max(x,f->rect.x), x1 = min(x+w,f->rect.x+f->rect.width);
+    float y0 = max(y,f->rect.y), y1 = min(y+h,f->rect.y+f->rect.height);
+    if (draw.scissor && leaf_clip_scale > 0) {
+        float sc = f->scale / leaf_clip_scale;
+        x0 = max(x0,leaf_clip.left*sc); x1 = min(x1,leaf_clip.right*sc);
+        y0 = max(y0,leaf_clip.top*sc); y1 = min(y1,leaf_clip.bottom*sc);
+    }
+    if (x1 <= x0 || y1 <= y0) return;
+    f->quad[f->count++] = (leaf_quad_t){
+        (x0-f->rect.x)/f->rect.width, (y0-f->rect.y)/f->rect.height,
+        (x1-f->rect.x)/f->rect.width, (y1-f->rect.y)/f->rect.height,
+        s0+(s1-s0)*(x0-x)/w, t0+(t1-t0)*(y0-y)/h,
+        s0+(s1-s0)*(x1-x)/w, t0+(t1-t0)*(y1-y)/h, color, texture, flags};
+}
+
 static inline void GL_StretchPic_(
     float x, float y, float w, float h,
     float s1, float t1, float s2, float t2,
     uint32_t color, int texnum, int flags)
 {
+    if (leaf_capture)
+        Leaf_Record(x,y,w,h,s1,t1,s2,t2,color,texnum,flags);
     vec_t *dst_vert;
     glIndex_t *dst_indices;
 
@@ -67,6 +141,76 @@ static inline void GL_StretchPic_(
 
     tess.numverts += 4;
     tess.numindices += 6;
+}
+
+// Project a piecewise curved sheet. Each strip has two 3D edge points;
+// perspective changes the glyph height across a turn. The fold uses a
+// central crease and two rigid faces lit at different angles.
+#define LEAF_STRIPS 32
+typedef struct { float along, distance, light; } leaf_edge_t;
+
+static void Leaf_Paint(const leaf_quad_t *q, const leaf_edge_t *edge,
+                       const vrect_t *r, bool horizontal_axis, bool flip, float opacity)
+{
+    float a = horizontal_axis ? q->v0 : q->u0, b = horizontal_axis ? q->v1 : q->u1;
+    for (int i = (int)(a * LEAF_STRIPS); i < LEAF_STRIPS && i < b * LEAF_STRIPS; i++) {
+        float lo = max(a, i/(float)LEAF_STRIPS), hi = min(b,(i+1)/(float)LEAF_STRIPS);
+        if (hi <= lo) continue;
+        float sl=q->s0, sr=q->s1, tt=q->t0, tb=q->t1;
+        if (horizontal_axis) { tt += (q->t1-q->t0)*(lo-a)/(b-a); tb=q->t0+(q->t1-q->t0)*(hi-a)/(b-a); }
+        else { sl += (q->s1-q->s0)*(lo-a)/(b-a); sr=q->s0+(q->s1-q->s0)*(hi-a)/(b-a); }
+        color_t col = {.u32=q->color};
+        col.u8[3] = Q_rint(col.u8[3]*opacity);
+        GL_StretchPic_(0,0,1,1,sl,tt,sr,tb,col.u32,q->texture,q->flags);
+        float *v = tess.vertices + (tess.numverts-4)*5;
+        for (int j=0;j<4;j++,v+=5) {
+            bool high = horizontal_axis ? j>=2 : j==1 || j==2;
+            float f = (high ? hi : lo)*LEAF_STRIPS-i;
+            const leaf_edge_t *e=&edge[flip ? LEAF_STRIPS-i : i];
+            const leaf_edge_t *n=e+(flip ? -1 : 1);
+            float distance=e->distance+(n->distance-e->distance)*f;
+            float along=(e->along+(n->along-e->along)*f)*distance;
+            float across = horizontal_axis ? (j==1 || j==2 ? q->u1 : q->u0) : (j>=2 ? q->v1 : q->v0);
+            across=.5f+(across-.5f)*distance;
+            if (flip) along=1-along;
+            v[0]=r->x+r->width*(horizontal_axis ? across : along);
+            v[1]=r->y+r->height*(horizontal_axis ? along : across);
+            color_t shaded=col;
+            float light=e->light+(n->light-e->light)*f;
+            for (int c=0;c<3;c++) shaded.u8[c]=min(255,Q_rint(col.u8[c]*light));
+            WN32(v+4,shaded.u32);
+        }
+    }
+}
+
+void R_BookTurn(const vrect_t *page,float t,int side,bool back,bool fold,uint32_t paper)
+{
+    const leaf_frame_t *f=&leaves[leaf_write ^ 1];
+    if (!f->count || f->overflow) return;
+    bool horizontal_axis=side>=3, flip=(side==2 || side==4) != back;
+    leaf_edge_t edges[LEAF_STRIPS+1];
+    float bend=sinf(t*(float)M_PI), along=0, z=0;
+    for (int i=0;i<=LEAF_STRIPS;i++) {
+        float u=(i-.5f)/LEAF_STRIPS;
+        float angle=fold ? (u<.5f ? 1.f : -1.f)*t*1.565f :
+                          t*1.75f + bend*(u-.25f)*1.36f;
+        if (i) { along+=cosf(angle)/LEAF_STRIPS; z+=sinf(angle)/LEAF_STRIPS; }
+        edges[i]=(leaf_edge_t){along,1.f/(1.f-z*.29f),
+                    Q_clipf(.68f+.32f*cosf(angle)+.25f*sinf(2*angle),.44f,1.18f)};
+    }
+    float ratio=draw.scale/f->scale;
+    vrect_t r={Q_rint(f->rect.x*ratio*(1-t)+page->x*t),Q_rint(f->rect.y*ratio*(1-t)+page->y*t),
+               max(1,Q_rint(f->rect.width*ratio*(1-t)+page->width*t)),
+               max(1,Q_rint(f->rect.height*ratio*(1-t)+page->height*t))};
+    float opacity=min(1.f,(1-t)*5.f);
+    leaf_quad_t surface={0,0,1,1,0,0,1,1,paper,TEXNUM_WHITE,0};
+    vrect_t shadow=r;
+    shadow.x+=Q_rint(10*bend); shadow.y+=Q_rint(14*bend);
+    surface.color=MakeColor(0,0,0,Q_rint(105*bend));
+    Leaf_Paint(&surface,edges,&shadow,horizontal_axis,flip,opacity);
+    surface.color=paper;
+    Leaf_Paint(&surface,edges,&r,horizontal_axis,flip,opacity);
+    for (int i=0;i<f->count;i++) Leaf_Paint(&f->quad[i],edges,&r,horizontal_axis,flip,opacity);
 }
 
 #define GL_StretchPic(x,y,w,h,s1,t1,s2,t2,color,image) \
@@ -196,6 +340,8 @@ uint32_t R_GetColor(void)
 void R_SetClipRect(const clipRect_t *clip)
 {
     clipRect_t rc;
+    if (clip) { leaf_clip = *clip; leaf_clip_scale = draw.scale; }
+    else leaf_clip_scale = 0;
     float scale;
     int px, py, pr, pb;
 

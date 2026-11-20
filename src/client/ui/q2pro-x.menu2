@@ -78,6 +78,7 @@ end
 begin game
     background #0000ff20
     style --compact
+    action --q2prox --show-if "cl_menu_screen_picker 1" --status "Point at a model, the crosshair, view weapon or HUD and click to open its settings. Esc returns here." --status-ru "Наведи на модель, прицел, оружие в руках или HUD и щёлкни, чтобы открыть настройки. Esc возвращает в меню." --name-ru "Что на экране настроить?" "Pick a setting on screen" menu_pick_screen
     section --name-ru "Игра" "Game"
     action --q2prox --status "OpenTDM-X duel bots: local play, active-server settings and saved sessions." --status-ru "Дуэльные боты OpenTDM-X: локальная игра, настройки текущего сервера и сохранения." --name-ru "Боты OpenTDM-X..." "OpenTDM-X bots..." otx_menu
     action --status "Close the menu and return to the game." --status-ru "Закрывает меню и возвращает управление игре." --name-ru "Продолжить игру" "Resume game" forcemenuoff
@@ -2430,6 +2431,7 @@ begin g_interface_crosshair
     title "Crosshair / Aim Cursor"
     title-ru "Прицел"
     style --no-compact
+    action --q2prox --show-if "cl_menu_crosshair_compare 1" --status "Hold the mouse button and move left or right. Enter opens comparison; arrows move the divider, Esc returns." --status-ru "Удерживай левую кнопку и двигай мышь в стороны. С клавиатуры — Enter, стрелки и Esc для возврата." --name-ru "Сравнить до / после" "Compare before / after" menu_compare_crosshair
     values --live --status "crosshair: aim cursor style (none/cross/dot/angle)." --status-ru "crosshair: стиль прицела-курсора (нет/крест/точка/угол)." --name-ru "Стиль прицела" --items-ru "Нет|Крест|Точка|Угол" "Crosshair style" crosshair none cross dot angle
     range --live --precision 1 --status "ch_scale: crosshair scale, 0.25..10.0 step 0.1." --status-ru "ch_scale: размер прицела, 0.25..10.0, шаг 0.1." --name-ru "Размер прицела" "Crosshair scale" ch_scale 0.25 10.0 0.1
     toggle --status "ch_health: tint the crosshair by current health (overrides the RGB channels below)." --status-ru "ch_health: окрашивать прицел по текущему здоровью (перекрывает RGB-каналы ниже)." --live --name-ru "Цвет по здоровью" --items-ru "Нет|Да" "Color by health" ch_health
@@ -4216,6 +4218,7 @@ begin g_menu_settings
     title "Menu Settings"
     title-ru "Настройки меню"
     style --no-compact
+    action --q2prox --name-ru "Визуальные инструменты..." "Visual tools..." pushmenu g_menu_visual_tools
     section --name-ru "Поведение" "Behavior"
     toggle --q2prox --live --status "Show personal-menu management tools and fixed + buttons. Turning OFF immediately hides the tools and closes child editors. OFF after each game restart; saved menus remain." --status-ru "Показывать управление личными меню и неподвижные кнопки +. Выключение сразу скрывает инструменты и закрывает дочерние редакторы. После запуска выключено; сохранённые меню остаются." --name-ru "Редактировать моё меню" --items-ru "Нет|Да" "Edit My menus" ui_personal_menu_edit
     action --status "Open your saved personal menus. Creating and organizing them is available only while Edit My menus is enabled." --status-ru "Открыть сохранённые личные меню. Создание и изменение состава доступны только при включённом «Редактировать моё меню»." --name-ru "Моё меню..." "My menus..." pushmenu q2prox_personal
@@ -4230,6 +4233,10 @@ begin g_menu_settings
     range --live --precision 1 --status "Manual menu scale. Use the Auto action above to restore automatic fitting." --status-ru "Ручной масштаб меню. Пункт Авто выше возвращает автоматическую подгонку." --name-ru "Масштаб меню" "Menu scale" ui_scale 1.0 10.0 0.1
     range --q2prox --live --precision 2 --status "Menu background opacity from fully transparent to opaque." --status-ru "Непрозрачность фона меню: от полностью прозрачного до непрозрачного." --name-ru "Прозрачность меню" "Menu opacity" cl_menu_alpha 0 1 0.05
     pairs --q2prox --live --status "Apply menu opacity to the whole screen or only the menu panel. Main menu and submenus follow the same rule. Saved globally." --status-ru "Применять прозрачность ко всему экрану или только к панели меню. Главное меню и подменю работают одинаково. Сохраняется глобально." --name-ru "Область прозрачности" --items-ru "Весь экран|Только панель меню" "Menu opacity area" cl_menu_alpha_style "Whole screen" 0 "Menu panel only" 1
+    toggle --q2prox --live --status "Search all menu pages in English or Russian. Click the search field or press Ctrl+F when editing another field." --status-ru "Поиск по всем разделам меню на русском и английском. При редактировании настройки щёлкни по строке поиска или нажми Ctrl+F." --name-ru "Поиск по меню" --items-ru "Нет|Да" "Menu search" cl_menu_search
+    toggle --q2prox --live --status "Move a highlight around the search field in the current menu accent colour." --status-ru "Блик цвета текущей темы обегает рамку поля поиска по часовой стрелке." --name-ru "Волна по рамке поиска" --items-ru "Нет|Да" "Search border wave" cl_menu_search_frame_wave
+    toggle --q2prox --live --status "Drag a tab to free screen space to keep it. Click to open, drag to move, or right-click to remove." --status-ru "Перетащи вкладку на свободное место экрана. Щелчок открывает меню, перетаскивание перемещает вкладку, правый щелчок открывает удаление." --name-ru "Поддержка избранного" --items-ru "Нет|Да" "Enable favorites" cl_menu_favorites
+    action --q2prox --align --status "Choose a dock, animation and scrolling for menu bookmarks." --status-ru "Сторона закладок, закрепление ленты и перелистывание страниц." --name-ru "Меню с закладками..." "Bookmarked menus..." pushmenu g_menu_book
     action --q2prox --align --status "Global live menu palette." --status-ru "Глобальные цвета текста, секций, фона и выделения. Применяются сразу." --name-ru "Оформление меню..." "Menu appearance..." pushmenu g_menu_appearance
     section --name-ru "Хинты и метки" "Hints & Badges"
     toggle --q2prox --live --status "Show the compact bottom hint band for the selected menu item. Default ON." --status-ru "Показывает компактную нижнюю подсказку для выбранного пункта меню. По умолчанию ВКЛ." --name-ru "Отображать хинт меню" --items-ru "Нет|Да" "Show bottom menu hint" cl_q2prox_menu_bottom_hint
@@ -10231,6 +10238,26 @@ begin g_menu_button_colors
     blank " "
     blank " "
     blank --name-ru "Слева — включены, справа — выключены." "Left: enabled. Right: disabled."
+end
+
+begin g_menu_visual_tools
+    title "Visual tools"
+    title-ru "Визуальные инструменты"
+    style --compact
+    toggle --q2prox --live --status "Light up the destination from menu links, tabs and favorites. Mark the setting found by search." --status-ru "Подсвечивает переход из меню, ленты и избранного, а также строку, найденную поиском." --name-ru "Световой след перехода" --items-ru "Нет|Да" "Navigation light trace" cl_menu_navigation_trace
+    toggle --q2prox --live --status "Show edge, center and equal spacing guides while dragging favorites." --status-ru "Показывает совпадающие края, центры и равные промежутки при переносе избранного." --name-ru "Направляющие избранного" --items-ru "Нет|Да" "Favorite alignment guides" cl_menu_favorite_guides
+    toggle --q2prox --live --status "Click a model, the crosshair, view weapon or HUD to open its settings." --status-ru "Щелчок по модели на карте, прицелу, оружию в руках или HUD открывает соответствующие настройки." --name-ru "Выбор настройки на экране" --items-ru "Нет|Да" "On-screen settings picker" cl_menu_screen_picker
+    toggle --q2prox --live --status "Compare changes with the crosshair at entry to its settings page." --status-ru "Сравнивает текущий прицел с тем, который был при входе на страницу настроек." --name-ru "Сравнение прицела" --items-ru "Нет|Да" "Crosshair comparison" cl_menu_crosshair_compare
+end
+
+begin g_menu_book
+    title "Bookmarked menus"
+    title-ru "Меню с закладками"
+    style --compact
+    pairs --q2prox --live --status "Bookmarks follow the current menu hierarchy, including personal menus. Ctrl+arrow toward the tabs moves focus there. Use arrows and Enter. Ctrl+opposite arrow returns to the page." --status-ru "Закладки повторяют иерархию меню, включая личные разделы. Ctrl+стрелка к ленте переводит фокус на закладки. Стрелки выбирают, Enter открывает. Ctrl+обратная стрелка возвращает на страницу." --name-ru "Раскладка меню" --items-ru "Плоское|Закладки слева|Закладки справа|Закладки сверху|Закладки снизу" "Menu layout" cl_menu_book_layout "Flat" 0 "Bookmarks left" 1 "Bookmarks right" 2 "Bookmarks top" 3 "Bookmarks bottom" 4
+    toggle --q2prox --live --status "Keep the ribbon against the same screen edge on every page." --status-ru "Лента остаётся у края экрана при смене страниц. Закладки одного уровня сохраняют порядок." --name-ru "Фиксированная позиция" --items-ru "Нет|Да" "Fixed position" cl_menu_book_fixed
+    toggle --q2prox --live --status "Scroll the ribbon smoothly to bring the selected tab toward its centre." --status-ru "Плавно прокручивает ленту к выбранной закладке при переходе мышью или клавиатурой." --name-ru "Центрировать закладку" --items-ru "Нет|Да" "Centre selected tab" cl_menu_book_center
+    pairs --q2prox --live --status "Transition when entering and leaving a page in book layout." --status-ru "Эффект при входе на страницу и возврате назад в режиме закладок." --name-ru "Переходы между страницами" --items-ru "Без эффекта|Перелистывание|Сворачивание|Затухание|Растворение" "Page transitions" cl_menu_book_effect "None" 0 "Page turn" 1 "Fold" 2 "Fade" 3 "Dissolve" 4
 end
 
 begin g_menu_appearance

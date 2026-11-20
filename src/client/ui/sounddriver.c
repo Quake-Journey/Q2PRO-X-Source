@@ -379,6 +379,7 @@ void M_Menu_SoundDriver(void)
     m_sd.menu.name        = "q2prox_sound_driver";
     m_sd.menu.title       = "Sound driver and device";
     m_sd.menu.push        = SoundDriver_Push;
+    m_sd.menu.book_page = true;
     m_sd.menu.draw        = SoundDriver_Draw;
     m_sd.menu.free        = SoundDriver_Free;
     m_sd.menu.image       = uis.backgroundHandle;

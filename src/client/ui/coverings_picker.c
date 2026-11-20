@@ -209,6 +209,7 @@ static menuSound_t cp_category_activate(menuCommon_t *self)
     m_cov_list.push        = cp_list_push;
     m_cov_list.expose      = cp_list_expose;
     m_cov_list.free        = cp_list_free;
+    m_cov_list.book_page = true;
     m_cov_list.draw        = cp_list_draw;
     m_cov_list.image       = uis.backgroundHandle;
     m_cov_list.color.u32   = uis.color.background.u32;
@@ -218,6 +219,12 @@ static menuSound_t cp_category_activate(menuCommon_t *self)
     UI_PushMenu(&m_cov_list);
     return QMS_IN;
 }
+
+const char *UI_CoveringsBookTarget(const menuCommon_t *item)
+{
+    return item->activate == cp_category_activate ? "q2prox_avfx_coverings_pick_list" : NULL;
+}
+
 
 static bool cp_category_push(menuFrameWork_t *self)
 {
@@ -362,6 +369,7 @@ void M_Menu_CoveringsPicker(void)
                              (q2px_coverings_layer_id_t)i, true);
         m->push        = cp_category_push;
         m->expose      = cp_category_expose;
+        m->book_page = true;
         m->draw        = cp_category_draw;
         m->free        = cp_category_free;
         m->image       = uis.backgroundHandle;

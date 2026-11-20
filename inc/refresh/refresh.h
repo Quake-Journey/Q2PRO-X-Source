@@ -207,6 +207,7 @@ typedef struct entity_s {
      * entity is added, so the refresh can find that entity's animated wound
      * fragments without inferring identity from skinnum (TZ 4.3). */
     int                 q2prox_contact_entnum;
+    int                 menu_model_number; // packet entity's base draw for the on-screen settings picker
 
     /*
     ** most recent data
@@ -2017,6 +2018,9 @@ void    R_AvfxMapRuntimeActivate(void);
  * uses the conservative fallback and counts in diagnostics).  Either
  * out pointer may be NULL if the caller doesn't need that side. */
 bool    R_GetModelBounds(qhandle_t handle, vec3_t out_mins, vec3_t out_maxs);
+bool    R_PickMenuModel(entity_t *ent,const vec3_t eye,const vec3_t direction,
+                        float *distance,vec3_t mins,vec3_t maxs);
+bool    R_MenuViewWeaponHit(const refdef_t *fd,float x,float y,vec3_t axis[3]);
 
 /* Item animation (item_pose.c): counters of the last resolved frame and since
  * the last reset, for `cl_item_jelly_status`. */
@@ -2084,6 +2088,13 @@ void    R_SetAlpha(float clpha);
 void    R_SetColor(uint32_t color);
 uint32_t R_GetColor(void);
 void    R_SetClipRect(const clipRect_t *clip);
+// Short-lived 2D drawing snapshots used by the menu's page-turn animation.
+void    R_BookCapture(const vrect_t *page);
+void    R_BookEndCapture(void);
+void    R_BookFreeze(void);
+void    R_BookReset(void);
+void    R_BookTurn(const vrect_t *page, float t, int side, bool back, bool fold, uint32_t paper);
+
 float   R_ClampScale(cvar_t *var);
 void    R_SetScale(float scale);
 // Q2PRO-X: restrict 2D drawing to a sub-rectangle of the window (in physical

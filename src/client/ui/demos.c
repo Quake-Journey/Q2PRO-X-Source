@@ -669,6 +669,8 @@ void M_Menu_Demos(void)
 
     strcpy(m_demos.browse, "/demos");
 
+    m_demos.menu.book_page = true;
+
     m_demos.menu.draw       = Draw;
     m_demos.menu.expose     = Expose;
     m_demos.menu.pop        = Pop;

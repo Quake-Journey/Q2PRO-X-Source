@@ -6,19 +6,16 @@
 #include <windows.h>
 #endif
 
-static char *query;
-static char **alternates;
-static int count;
 
-void CBQ_Clear(void)
+
+void CBQ_Clear(cb_query_t *q)
 {
-    for (int i = 0; i < count; i++) Z_Free(alternates[i]);
-    Z_Free(alternates); Z_Free(query);
-    alternates = NULL; query = NULL; count = 0;
+    for (int i = 0; i < q->count; i++) Z_Free(q->alternates[i]);
+    Z_Free(q->alternates); Z_Free(q->query);
+    q->alternates = NULL; q->query = NULL; q->count = 0;
 }
 
-int CBQ_Count(void) { return count; }
-const char *CBQ_At(int index) { return alternates[index]; }
+
 
 /* Standard Russian layout remains available for pasted text even when the
  * user has already switched away from it or it is not installed locally. */
@@ -58,20 +55,20 @@ static char cbq_windows_key(uint32_t cp, HKL layout)
 }
 #endif
 
-static void cbq_add(const char *text)
+static void cbq_add(cb_query_t *q, const char *text)
 {
-    if (!strcmp(text, query)) return;
-    for (int i = 0; i < count; i++)
-        if (!strcmp(text, alternates[i])) return;
-    alternates = Z_Realloc(alternates, (count + 1) * sizeof(*alternates));
-    alternates[count++] = Z_CopyString(text);
+    if (!strcmp(text, q->query)) return;
+    for (int i = 0; i < q->count; i++)
+        if (!strcmp(text, q->alternates[i])) return;
+    q->alternates = Z_Realloc(q->alternates, (q->count + 1) * sizeof(*q->alternates));
+    q->alternates[q->count++] = Z_CopyString(text);
 }
 
-void CBQ_Build(const char *text)
+void CBQ_Build(cb_query_t *q, const char *text)
 {
-    if (query && !strcmp(query, text)) return;
-    CBQ_Clear();
-    query = Z_CopyString(text);
+    if (q->query && !strcmp(q->query, text)) return;
+    CBQ_Clear(q);
+    q->query = Z_CopyString(text);
     if (!*text) return;
     char *out = Z_Malloc(strlen(text) + 1);
 #ifdef _WIN32
@@ -98,10 +95,64 @@ void CBQ_Build(const char *text)
             else { memcpy(dst, start, p - start); dst += p - start; }
         }
         *dst = 0;
-        cbq_add(out);
+        cbq_add(q, out);
     }
 #ifdef _WIN32
     Z_Free(layouts);
 #endif
+    Z_Free(out);
+}
+
+/* Q2PRO-X 2026-04-28 Phase 2: Cyrillic-aware case fold for one
+ * Unicode codepoint.  Covers ASCII and the Russian Cyrillic block
+ * (U+0410..U+044F) plus Ё/ё (U+0401/U+0451).  Anything else passes
+ * through unchanged. */
+static uint32_t cb_codepoint_tolower(uint32_t cp)
+{
+    if (cp >= 'A' && cp <= 'Z')              return cp + ('a' - 'A');
+    if (cp >= 0x0410 && cp <= 0x042F)        return cp + 0x20;       /* А-Я → а-я */
+    if (cp == 0x0401)                        return 0x0451;          /* Ё → ё */
+    return cp;
+}
+
+/* UTF-8-aware case-insensitive substring search.  Walks both haystack
+ * and needle codepoint-by-codepoint, applying the Cyrillic/ASCII fold
+ * above to each codepoint before comparing.  Empty needle = match. */
+bool CBQ_ContainsCI(const char *s, const char *needle)
+{
+    if (!needle || !*needle) return true;
+    if (!s || !*s)           return false;
+
+    while (*s) {
+        const char *hp = s;
+        const char *np = needle;
+        bool ok = true;
+        while (*np) {
+            if (!*hp) { ok = false; break; }
+            uint32_t a = cb_codepoint_tolower(UTF8_ReadCodePoint(&hp));
+            uint32_t b = cb_codepoint_tolower(UTF8_ReadCodePoint(&np));
+            if (a != b) { ok = false; break; }
+        }
+        if (ok) return true;
+        /* Advance one codepoint in the haystack. */
+        UTF8_ReadCodePoint(&s);
+    }
+    return false;
+}
+
+void CBQ_AddRussian(cb_query_t *q)
+{
+    static const char latin[] = "f,dult;pbqrkvyjghcnea[wxio]sm'.z";
+    char *out = Z_Malloc(strlen(q->query)*2 + 1);
+    char *p = out;
+    for (const unsigned char *s = (const unsigned char *)q->query; *s; s++) {
+        if (*s >= 128) { Z_Free(out); return; }
+        const char *at = strchr(latin, Q_tolower(*s));
+        int cp = at ? 0x430 + (int)(at-latin) : *s == 96 ? 0x451 : 0;
+        if (cp) { *p++ = 0xc0 | (cp >> 6); *p++ = 0x80 | (cp & 63); }
+        else *p++ = *s;
+    }
+    *p = 0;
+    cbq_add(q,out);
     Z_Free(out);
 }

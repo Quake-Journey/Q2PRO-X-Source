@@ -935,6 +935,61 @@ static void append_control(menuFrameWork_t *m, const pm_entry_t *e, int index)
 static menuSound_t mounted_open(menuCommon_t *it)
 { return open_group(it); }
 
+const char *UI_PersonalMenuLink(const menuCommon_t *item)
+{
+    if (item->activate == mounted_open || item->activate == open_group)
+        return pm.views[GROUP].name;
+    if (item->activate == mounted_more)
+        return pm.views[PARENT_LIST].name;
+    if (item->activate == source_link) {
+        const pm_entry_t *entry = &pm.store->groups[pm.group].entries[item->id];
+        const menuCommon_t *source = resolve(entry);
+        if (available(source))
+            return source->parent->name;
+    }
+    return NULL;
+}
+
+static void personal_search_open(ui_search_location_t loc, const char *name)
+{
+    if (!pm.store || loc.page < 0 || loc.page >= pm.store->count) return;
+    pm_group_t *group = &pm.store->groups[loc.page];
+    if (loc.row >= group->count) return;
+    UI_PushMenu(&pm.views[ROOT]);
+    if (uis.activeMenu != &pm.views[ROOT]) return;
+    pm.group = loc.page;
+    pm.page[MANAGE] = 0;
+    pm.page[GROUP] = max(0, loc.row) / PM_PAGE;
+    UI_PushMenu(&pm.views[GROUP]);
+    if (loc.row < 0 || uis.activeMenu != &pm.views[GROUP]) return;
+    int index = loc.row % PM_PAGE;
+    if (index < uis.activeMenu->nitems) {
+        menuCommon_t *it = uis.activeMenu->items[index];
+        if (UI_IsItemSelectable(it)) {
+            Menu_SetFocus(it);
+            if (UI_MenuLinkTarget(it)) Menu_SelectItem(uis.activeMenu);
+        }
+    }
+}
+
+void UI_PersonalSearchCatalog(void)
+{
+    if (!pm.store) return;
+    for (int g = 0; g < pm.store->count; g++) {
+        const pm_group_t *group = &pm.store->groups[g];
+        ui_search_location_t loc = {.page=g, .row=-1};
+        UI_SearchCatalogRow(tr("My menus", "Моё меню"), group->name, NULL, NULL, loc, personal_search_open);
+        for (int i = 0; i < group->count; i++) {
+            const pm_entry_t *e = &group->entries[i];
+            menuCommon_t *src = resolve(e);
+            const char *en = e->alias[0] ? e->alias : src ? src->name : e->label;
+            const char *ru = e->alias[0] ? NULL : src ? src->name_ru : e->label_ru;
+            loc.row = i;
+            UI_SearchCatalogRow(group->name, en, ru, custom_entry(e) ? e->key : NULL, loc, personal_search_open);
+        }
+    }
+}
+
 static bool mountable(menuFrameWork_t *m)
 {
     return m && m->name && !own(m) && m->push == Menu_Push && m->pop == Menu_Pop &&
@@ -1817,6 +1872,17 @@ static bool toolbar_rect(menuFrameWork_t *m, bool mount, vrect_t *out)
     int x = panel.x + panel.width - 6 - (mount && !stacked ? done_w + 5 : 0) - w;
     *out = (vrect_t){max(2, x), max(2, panel.y + 4 + (stacked ? h + 2 : 0)), w, h};
     return true;
+}
+
+void UI_PersonalFitSearch(menuFrameWork_t *menu, vrect_t *field)
+{
+    if (!editing()) return;
+    for (int i = 0; i < 2; i++) {
+        vrect_t button;
+        if (toolbar_rect(menu, i != 0, &button) &&
+            field->y < button.y + button.height && field->y + field->height > button.y)
+            field->width = min(field->width, button.x - field->x - 3);
+    }
 }
 
 static void toolbar_button(const vrect_t *r, const char *text)

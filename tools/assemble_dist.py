@@ -3,7 +3,7 @@
 
 Copies the files listed in tools/runtime_layout.json from the repository and
 the build directory into DIST, checks every repository-supplied file against
-the hash of the accepted HF6 distribution (text files with line endings
+the hash of the accepted HF7 distribution (text files with line endings
 normalised) and writes DIST/DIST_MANIFEST.json. Existing files in DIST are
 replaced only if this script placed them before (recorded in the manifest);
 nothing else in DIST is touched.
@@ -49,9 +49,9 @@ def main():
         data = src.read_bytes()
         if row.get('text'):
             if hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest() != row['sha256_lf']:
-                errors.append(f'{row["path"]} differs from the accepted HF6 content of {row["dist"]}')
+                errors.append(f'{row["path"]} differs from the accepted HF7 content of {row["dist"]}')
         elif 'sha256' in row and hashlib.sha256(data).hexdigest() != row['sha256']:
-            errors.append(f'{row["path"]} differs from the accepted HF6 bytes of {row["dist"]}')
+            errors.append(f'{row["path"]} differs from the accepted HF7 bytes of {row["dist"]}')
         if dst.exists() and row['dist'] not in old and sha(dst) != hashlib.sha256(data).hexdigest():
             errors.append(f'{dst} exists and was not placed by this script; not overwritten')
             continue

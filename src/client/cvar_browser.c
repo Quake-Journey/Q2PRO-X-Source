@@ -29,6 +29,7 @@
 #include "cvar_browser.h"
 #include "cvar_browser_registry.h"
 #include "cvar_browser_search.h"
+static cb_query_t cb_query;
 #include "cvar_browser_state.h"
 #include "q2prox_cvar_info.h"
 #include "client/ru_input.h"
@@ -607,7 +608,7 @@ static void cb_build_entries(void)
 
 void CB_Shutdown(void)
 {
-    CBQ_Clear();
+    CBQ_Clear(&cb_query);
     CBR_Shutdown();
     Z_Free(cb_entries); Z_Free(cb_sorted); Z_Free(cb_cmd_rows);
     cb_entries = NULL; cb_sorted = NULL; cb_cmd_rows = NULL;
@@ -635,59 +636,22 @@ static bool cb_starts_with_ci(const char *s, const char *prefix, int prefix_len)
     return true;
 }
 
-/* Q2PRO-X 2026-04-28 Phase 2: Cyrillic-aware case fold for one
- * Unicode codepoint.  Covers ASCII and the Russian Cyrillic block
- * (U+0410..U+044F) plus Ё/ё (U+0401/U+0451).  Anything else passes
- * through unchanged. */
-static uint32_t cb_codepoint_tolower(uint32_t cp)
-{
-    if (cp >= 'A' && cp <= 'Z')              return cp + ('a' - 'A');
-    if (cp >= 0x0410 && cp <= 0x042F)        return cp + 0x20;       /* А-Я → а-я */
-    if (cp == 0x0401)                        return 0x0451;          /* Ё → ё */
-    return cp;
-}
-
-/* UTF-8-aware case-insensitive substring search.  Walks both haystack
- * and needle codepoint-by-codepoint, applying the Cyrillic/ASCII fold
- * above to each codepoint before comparing.  Empty needle = match. */
-static bool cb_utf8_contains_ci(const char *s, const char *needle)
-{
-    if (!needle || !*needle) return true;
-    if (!s || !*s)           return false;
-
-    while (*s) {
-        const char *hp = s;
-        const char *np = needle;
-        bool ok = true;
-        while (*np) {
-            if (!*hp) { ok = false; break; }
-            uint32_t a = cb_codepoint_tolower(UTF8_ReadCodePoint(&hp));
-            uint32_t b = cb_codepoint_tolower(UTF8_ReadCodePoint(&np));
-            if (a != b) { ok = false; break; }
-        }
-        if (ok) return true;
-        /* Advance one codepoint in the haystack. */
-        UTF8_ReadCodePoint(&s);
-    }
-    return false;
-}
-
 /* Add keyboard-layout alternatives without changing the original query.
  * All tabs and metadata use the same union, so Russian names/descriptions
  * continue matching even when an English-key interpretation also exists. */
 static bool cb_search_contains(const char *s, const char *query)
 {
-    if (cb_utf8_contains_ci(s, query)) return true;
-    for (int i = 0; i < CBQ_Count(); i++)
-        if (cb_utf8_contains_ci(s, CBQ_At(i))) return true;
+    if (CBQ_ContainsCI(s, query)) return true;
+    for (int i = 0; i < cb_query.count; i++)
+        if (CBQ_ContainsCI(s, cb_query.alternates[i])) return true;
     return false;
 }
 
 static bool cb_search_prefix(const char *s, const char *query, int length)
 {
     if (cb_starts_with_ci(s, query, length)) return true;
-    for (int i = 0; i < CBQ_Count(); i++) {
-        const char *alt = CBQ_At(i);
+    for (int i = 0; i < cb_query.count; i++) {
+        const char *alt = cb_query.alternates[i];
         if (cb_starts_with_ci(s, alt, strlen(alt))) return true;
     }
     return false;
@@ -1247,7 +1211,7 @@ static void cb_cmd_emit_row(cb_cmd_provider_t prov, cb_cmd_row_type_t type, int 
  * why the last 12 of the 76 AVFX quick commands were unreachable. */
 static void cb_rebuild_sorted_commands(void)
 {
-    CBQ_Build(cb_search_buf);
+    CBQ_Build(&cb_query, cb_search_buf);
     const int quick_total  = Q2PROX_QuickCommand_Count();
     const int native_total = CBR_CommandCount();
     bool searching = (cb_search_len > 0);
@@ -1372,7 +1336,7 @@ static bool cb_debug_search_matches(const q2prox_cvar_info_t *e,
 
 static void cb_rebuild_sorted_debug(void)
 {
-    CBQ_Build(cb_search_buf);
+    CBQ_Build(&cb_query, cb_search_buf);
     bool searching = (cb_search_len > 0);
 
     char saved_name[128] = "";
@@ -1460,7 +1424,7 @@ static int cb_cmp_all(const void *a, const void *b)
 
 static void cb_rebuild_sorted_all(void)
 {
-    CBQ_Build(cb_search_buf);
+    CBQ_Build(&cb_query, cb_search_buf);
     int count = 0;
     for (int i = 0; i < cb_entries_count; i++) {
         const q2prox_cvar_info_t *e = cb_entries[i];
@@ -1485,7 +1449,7 @@ static void cb_rebuild_sorted_all(void)
 
 static void cb_rebuild_sorted(void)
 {
-    CBQ_Build(cb_search_buf);
+    CBQ_Build(&cb_query, cb_search_buf);
     if (cb_view_kind == CB_VIEW_ALL) { cb_rebuild_sorted_all(); return; }
     /* Q2PRO-X 2026-04-27: Commands tab uses a different index space
      * (quick_commands table). Branch early — no shared bucketing. */

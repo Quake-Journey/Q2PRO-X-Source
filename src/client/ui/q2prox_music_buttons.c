@@ -647,6 +647,14 @@ const char *Q2PX_MusicButtons_HotHint(void)
     }
 }
 
+void Q2PX_MusicButtons_ExtendBounds(vrect_t *rect)
+{
+    for (int i = 0; i < MB_COUNT; i++) {
+        if (s_slot[i].visible)
+            rect->width = max(rect->width, s_slot[i].cx + s_slot[i].r + 3 - rect->x);
+    }
+}
+
 bool Q2PX_MusicButtons_Click(int x, int y)
 {
     for (int i = 0; i < MB_COUNT; i++) {
