@@ -31,6 +31,7 @@ static struct {
     favorite_t entry;
 } drag;
 static int popup = -1, first;
+static int trace_pin = -1;
 static menuFrameWork_t *shelf_menu;
 static int shelf_width, shelf_height, shelf_book;
 static vrect_t boxes[FAV_MAX], bounds, obstacles[FAV_MAX + 12], prev, next;
@@ -114,6 +115,7 @@ static void test_store(void)
 {
     if (!S_QualificationFixtures() || Cmd_From() == FROM_STUFFTEXT) return;
     storage = FAV_TEST_PATH;
+    trace_pin = -1;
     UI_FavoritesCancel();
     load();
 }
@@ -225,11 +227,15 @@ static bool current_route(menuFrameWork_t *root, const favorite_t *saved, favori
     return last != NULL;
 }
 
+static vrect_t favorite_trace_source(void)
+{
+    return enabled->integer && trace_pin >= 0 && trace_pin < count
+        ? boxes[trace_pin] : (vrect_t){0};
+}
+
 static void open_pin(int index)
 {
     const favorite_t *saved = &pins[index];
-    vrect_t source = boxes[index];
-    float old_scale = uis.scale;
     favorite_t alternate;
     const favorite_t *p = saved;
     menuFrameWork_t *root = UI_FindMenu(p->root);
@@ -261,7 +267,8 @@ replay:;
         }
         Menu_SetFocus(row);
         if (step + 1 == p->depth) {
-            UI_TraceLink(UI_TraceRescale(source,old_scale),p->path[step].target);
+            trace_pin = index;
+            UI_TraceLink(favorite_trace_source,p->path[step].target);
             if (!UI_OTXBookOpenTable(row)) UI_StartSound(Menu_SelectItem(owner));
             return;
         }
@@ -276,7 +283,8 @@ replay:;
             strcmp(uis.activeMenu->name, p->path[step].target)) goto unavailable;
     }
     // The selected favorite may already own the open page.
-    UI_TraceStart(UI_TraceRescale(source,old_scale), NULL);
+    trace_pin = index;
+    UI_TraceStart(favorite_trace_source, NULL);
     return;
 unavailable:
     message("This menu is unavailable", "Это меню сейчас недоступно");
@@ -524,6 +532,8 @@ static void remove_pin(int index)
         save_error();
         return;
     }
+    if (trace_pin == index) trace_pin = -1;
+    else if (trace_pin > index) trace_pin--;
     changed();
     UI_StartSound(QMS_OUT);
 }

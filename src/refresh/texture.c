@@ -693,7 +693,10 @@ void GL_SetTextureSmoothing(bool smooth)
 
 static void GL_SetFilterAndRepeat(imagetype_t type, imageflags_t flags)
 {
-    if (type == IT_WALL || type == IT_SKIN || (flags & IF_MIPMAP)) {
+    if (flags & IF_MENU_SCENERY) {
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    } else if (type == IT_WALL || type == IT_SKIN || (flags & IF_MIPMAP)) {
         qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_filter_min);
         qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_filter_max);
     } else {
@@ -1727,7 +1730,7 @@ bool GL_InitFramebuffers(void)
     const bool avfx_stars_rays = glr.avfx_stars_rays_alive;
 
     // Use scaled scene dimensions when render scale is active.
-    bool need_scene = gl_waterwarp->integer || gl_bloom->integer ||
+    bool need_scene = R_EffectiveWaterwarp() || R_EffectiveBloom() ||
                       avfx_force_post || avfx_godrays_post ||
                       avfx_stars_post || avfx_meteors_post ||
                       avfx_meteor_impacts_post || avfx_volfog_post ||
@@ -1739,14 +1742,14 @@ bool GL_InitFramebuffers(void)
                        * display gamma, standalone postfx and true-HDR output
                        * also consume this texture without bloom or grading. */
                       GL_NeedPostProcess() ||
-                      (gl_render_scale && gl_render_scale->integer > 100);
+                      (gl_render_scale && R_EffectiveRenderScale() > 100);
 
     if (need_scene) {
         scene_w = glr.scene_width > 0 ? glr.scene_width : glr.fd.width;
         scene_h = glr.scene_height > 0 ? glr.scene_height : glr.fd.height;
     }
 
-    if (gl_bloom->integer || avfx_force_post || avfx_godrays_post
+    if (R_EffectiveBloom() || avfx_force_post || avfx_godrays_post
      || avfx_stars_post || avfx_meteors_post || avfx_meteor_impacts_post
      || avfx_bhc_sun_post) {
         bloom_w = scene_w;

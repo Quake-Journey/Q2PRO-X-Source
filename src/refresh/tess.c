@@ -3019,7 +3019,7 @@ void GL_DrawAvfxOverlays(void)
      * colour stays small in the scene pass, but when bloom is enabled
      * the shell-style bloom write gives the glint a real halo. */
     glStateBits_t glow_bits = (bits & ~GLS_BLEND_MASK) | GLS_BLEND_ADD;
-    if (glr.framebuffer_bound && glr.framebuffer_bloom_on && gl_bloom->integer)
+    if (glr.framebuffer_bound && glr.framebuffer_bloom_on && R_EffectiveBloom())
         glow_bits |= GLS_BLOOM_GENERATE | GLS_BLOOM_SHELL;
     _pass_t0 = perf_on ? Sys_Microseconds() : 0;
     float saved_bloom_source = R_BloomSource(R_BloomCategoryGain(BLOOM_GLINTS));
@@ -3041,7 +3041,7 @@ void GL_DrawAvfxOverlays(void)
      * exactly like the bolt halo). */
     glStateBits_t cloud_bits = (bits & ~GLS_BLEND_MASK) | GLS_BLEND_ADD | GLS_CULL_DISABLE;
     if (glr.framebuffer_bound && glr.framebuffer_bloom_on
-     && (gl_bloom->integer || glr.avfx_lightning_force_post_alive))
+     && (R_EffectiveBloom() || glr.avfx_lightning_force_post_alive))
         /* Q2PRO-X 1.4 HDR-4b — cloud-illum is part of the AVFX-lightning visual
          * family, so it carries GLS_HDR_LIGHTNING_PEAK and scales with
          * gl_hdr_fx_peak_scale alongside the bolt/flash (Codex sub-answer (b)).
@@ -4335,7 +4335,7 @@ static void GL_FlushBeamSegments(void)
      * When `gl_bloom 1`, the AVFX force flag is a no-op increment —
      * existing global path already writes to MRT. */
     if (glr.framebuffer_bound && glr.framebuffer_bloom_on &&
-        (gl_bloom->integer
+        (R_EffectiveBloom()
          || (s_beam_batch_force_bloom && glr.avfx_lightning_force_post_alive))) {
         state |= GLS_BLOOM_GENERATE | GLS_BLOOM_SHELL;
         /* Q2PRO-X 1.4 HDR-4b — only an AVFX-lightning force-bloom batch gets the
@@ -5063,7 +5063,7 @@ void GL_Flush3D(void)
             state |= GLS_GLOWMAP_ENABLE;
     }
     if (glr.framebuffer_bound && glr.framebuffer_bloom_on
-     && (gl_bloom->integer || glr.avfx_lightning_force_post_alive
+     && (R_EffectiveBloom() || glr.avfx_lightning_force_post_alive
       || glr.avfx_stars_post_alive))
         state |= GLS_BLOOM_GENERATE;
 

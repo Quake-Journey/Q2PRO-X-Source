@@ -85,8 +85,13 @@ typedef enum {
      * high = shear/tearing texture. */
     AVFX_AMBIENT_BLACKHOLE_LOW  = 8,
     AVFX_AMBIENT_BLACKHOLE_HIGH = 9,
-    AVFX_AMBIENT_LAYER_COUNT
+    AVFX_AMBIENT_LAYER_COUNT,
+    MENU_WEATHER_LAYER = AVFX_AMBIENT_LAYER_COUNT
 } avfx_ambient_layer_t;
+
+void S_StopMenuWeather(void);
+void S_MenuWeatherLoop(const char *bed, float gain);
+void S_MenuThunder(qhandle_t sound, float gain);
 
 /* Q2PRO-X: client-driven listener-relative ambient looping sound.
  * Call once per frame for each loop you want active — the loop fades

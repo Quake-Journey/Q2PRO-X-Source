@@ -34,6 +34,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 // =======================================================================
 
 unsigned    s_registration_sequence;
+static char menu_weather_bed[MAX_QPATH];
+static qhandle_t menu_weather_handle;
 
 channel_t   s_channels[MAX_CHANNELS];
 int         s_numchannels;
@@ -525,6 +527,7 @@ static const char *s_avfx_layer_name(int layer)
     case AVFX_AMBIENT_SNOW_WIND:      return "snow_wind";
     case AVFX_AMBIENT_DUST_WIND:      return "dust_wind";
     case AVFX_AMBIENT_WATER_MURMUR:   return "water_murmur";
+    case MENU_WEATHER_LAYER:          return "menu_weather";
     default:                          return "?";
     }
 }
@@ -1188,6 +1191,7 @@ void S_Init(void)
     s_paintedtime = 0;
 
     s_registration_sequence = 1;
+    menu_weather_bed[0] = 0;
 
     // start the cd track
     OGG_Play();
@@ -1481,6 +1485,7 @@ S_BeginRegistration
 void S_BeginRegistration(void)
 {
     s_registration_sequence++;
+    menu_weather_bed[0] = 0;
     s_registering = true;
 }
 
@@ -1748,7 +1753,7 @@ channel_t *S_PickAmbientChannel(int layer)
 {
     if (layer == AVFX_AMBIENT_NONE)
         return NULL;
-    if (s_numchannels < AVFX_AMBIENT_MIN_CHANNELS)
+    if (layer != MENU_WEATHER_LAYER && s_numchannels < AVFX_AMBIENT_MIN_CHANNELS)
         return NULL;
 
     /* First pass — find an existing reservation for this layer
@@ -1758,6 +1763,10 @@ channel_t *S_PickAmbientChannel(int layer)
         if (ch->ambient_reserved && ch->ambient_layer == layer)
             return ch;
     }
+
+    // The menu borrows a normal voice only while audible.
+    if (layer == MENU_WEATHER_LAYER)
+        return S_PickChannel(-1, 0);
 
     /* Second pass — reserve from the high end (one slot per enum layer).
      * Pick the first free reserved-eligible slot (no sfx).  If
@@ -2206,11 +2215,40 @@ void S_StopAllAmbientLoops(void)
         return;
     for (int i = 0; i < s_numchannels; i++) {
         channel_t *ch = &s_channels[i];
-        if (!ch->ambient_reserved)
+        if (!ch->ambient_reserved || ch->ambient_layer == MENU_WEATHER_LAYER)
             continue;
         if (s_api->stop_channel)
             s_api->stop_channel(ch);
         memset(ch, 0, sizeof(*ch));
+    }
+}
+
+enum { MENU_THUNDER_CHANNEL = 513 };
+
+void S_MenuWeatherLoop(const char *bed, float gain)
+{
+    if (strcmp(menu_weather_bed, bed)) {
+        menu_weather_handle = S_RegisterSound(va("q2prox/avfx/%s.wav", bed));
+        Q_strlcpy(menu_weather_bed, bed, sizeof(menu_weather_bed));
+    }
+    S_AddAmbientLoop(menu_weather_handle, gain, MENU_WEATHER_LAYER);
+}
+
+void S_MenuThunder(qhandle_t sound, float gain)
+{
+    S_StartTaggedSound(NULL, -1, MENU_THUNDER_CHANNEL, sound, gain, ATTN_NONE, 0, WSG_INTERFACE);
+}
+
+void S_StopMenuWeather(void)
+{
+    if (!s_started) return;
+    S_StopChannelSound(-1, MENU_THUNDER_CHANNEL, 0);
+    for (int i = 0; i < s_numchannels; i++) {
+        channel_t *ch = &s_channels[i];
+        if (ch->ambient_reserved && ch->ambient_layer == MENU_WEATHER_LAYER) {
+            if (s_api->stop_channel) s_api->stop_channel(ch);
+            memset(ch, 0, sizeof(*ch));
+        }
     }
 }
 
@@ -3226,6 +3264,7 @@ void S_Update(void)
      * returns at the current position. Explicit pause is owned by each bus. */
     OnlineMusic_StreamPump();
     HealthAmbient_Pump();
+    UI_WeatherAudio();
     S_HF1SceneTick();       // HF1 qualification fixtures; inert unless started
     S_HF1StreamTick();
     S_HF1LoadTick();

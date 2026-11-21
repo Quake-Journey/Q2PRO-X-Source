@@ -554,8 +554,16 @@ void R_ItemPose_ResolveFrame(void)
     uint64_t t0;
     float dt, relief;
 
-    if (glr.fd.num_item_poses <= 0 || !gl_static.world.cache || (glr.fd.rdflags & RDF_NOWORLDMODEL))
+    if (!gl_static.world.cache || (glr.fd.rdflags & RDF_NOWORLDMODEL))
         return;
+    if (glr.fd.num_item_poses <= 0) {
+        /* Retire the preceding world frame's diagnostic snapshot once. */
+        if (ip_last.frames || ip_num_slots) {
+            memset(&ip_last, 0, sizeof(ip_last));
+            ip_num_slots = 0;
+        }
+        return;
+    }
 
     t0 = Sys_Microseconds();
     memset(&ip_last, 0, sizeof(ip_last));

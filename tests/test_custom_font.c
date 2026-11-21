@@ -1,7 +1,8 @@
 #include "../src/client/custom_font.c"
 #include <assert.h>
 
-static cvar_t vars[48];
+/* Each role registers mode, family, file and bold. */
+static cvar_t vars[4 * CUSTOM_FONT_COUNT];
 static int count, builds, uploads[CUSTOM_FONT_COUNT], warnings, draws;
 static float min_x, min_y, max_x, max_y;
 static qhandle_t last_image;
@@ -11,7 +12,7 @@ void Z_Free(void *p) { free(p); }
 cvar_t *Cvar_Get(const char *name, const char *value, int flags)
 {
     for (int i=0;i<count;i++) if (!strcmp(name, vars[i].name)) return &vars[i];
-    assert(count < 48);
+    assert(count < q_countof(vars));
     cvar_t *v=&vars[count++];
     v->name=strdup(name);v->string=(char *)value;v->integer=atoi(value);v->flags=flags;
     return v;
@@ -88,7 +89,7 @@ int main(void)
         assert(draw(role,0xc0,8,12) && last_image==role+1 && uploads[role]==1);
         assert(fonts[role].mode->flags & CVAR_Q2PROXCFG_GLOBAL);
     }
-    assert(count==36);
+    assert(count==q_countof(vars));
     custom_font_glyph_t g1,g2;int old_draws=draws,old_builds=builds;
     assert(CustomFont_GetGlyph(CUSTOM_FONT_TDM_SCORE,'A',10,&g1));
     assert(CustomFont_GetGlyph(CUSTOM_FONT_TDM_SCORE,'A',20,&g2));

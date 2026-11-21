@@ -1697,7 +1697,15 @@ typedef struct {
     GLint   scissor_box[4];
 } startup_intro_menu_saved_t;
 
-static bool startup_intro_menu_enter_(startup_intro_menu_saved_t *sv)
+static struct {
+    GLuint program, vao;
+    GLint params, view, mode, textures[4];
+    bool failed;
+} menu_weather_gl;
+
+static bool menu_weather_build(void);
+
+static bool startup_intro_menu_enter_(startup_intro_menu_saved_t *sv, bool scenery)
 {
     sv->scale = draw.scale;
     sv->color0 = draw.colors[0];
@@ -1707,7 +1715,7 @@ static bool startup_intro_menu_enter_(startup_intro_menu_saved_t *sv)
      * constructing or entering the private compositor. Construction preserves
      * the current program; the pass below owns its explicit bind/restore. */
     GL_Flush2D();
-    if (!startup_intro_menu_build_())
+    if (scenery ? !menu_weather_build() : !startup_intro_menu_build_())
         return false;
 
     /* UI_Draw deliberately leaves its clip active until the next UI batch.
@@ -1725,7 +1733,7 @@ static bool startup_intro_menu_enter_(startup_intro_menu_saved_t *sv)
     return true;
 }
 
-static void startup_intro_menu_bind_(bool over)
+static void startup_intro_menu_bind_(bool over, bool scenery)
 {
     /* Programmable GL_StateBits selects/binds an engine shader permutation.
      * Establish blend/depth/cull FIRST, then bind the private compositor as
@@ -1739,8 +1747,13 @@ static void startup_intro_menu_bind_(bool over)
     GL_InvalidateStateBits();
     GL_StateBits(GLS_DEPTHTEST_DISABLE | GLS_DEPTHMASK_FALSE | GLS_CULL_DISABLE |
                  (over ? GLS_BLEND_BLEND : GLS_BLEND_ADD));
-    qglUseProgram(s_startup_intro_menu.program);
-    qglBindVertexArray(s_startup_intro_menu.vao);
+    if (scenery) {
+        qglUseProgram(menu_weather_gl.program);
+        qglBindVertexArray(menu_weather_gl.vao);
+    } else {
+        qglUseProgram(s_startup_intro_menu.program);
+        qglBindVertexArray(s_startup_intro_menu.vao);
+    }
 }
 
 static void startup_intro_menu_leave_(const startup_intro_menu_saved_t *sv)
@@ -1781,6 +1794,86 @@ static void startup_intro_menu_leave_(const startup_intro_menu_saved_t *sv)
     }
 }
 
+static const char menu_weather_fs[] =
+#include "menu_weather_shader.inc"
+;
+
+static bool menu_weather_build(void)
+{
+    if (menu_weather_gl.program) return true;
+    if (menu_weather_gl.failed || !qglCreateProgram || !qglGenVertexArrays) return false;
+    const char *key = "q2prox_menu_weather";
+    GLuint program = GL_ShaderBinaryTryLoadNamed(key, startup_intro_menu_vs_, menu_weather_fs);
+    if (!program) {
+        GLuint vs = startup_intro_menu_compile_(GL_VERTEX_SHADER, startup_intro_menu_vs_);
+        GLuint fs = startup_intro_menu_compile_(GL_FRAGMENT_SHADER, menu_weather_fs);
+        if (vs && fs) {
+            program = qglCreateProgram();
+            qglAttachShader(program, vs);
+            qglAttachShader(program, fs);
+            GL_ShaderBinaryRetrievableHint(program);
+            qglLinkProgram(program);
+            GLint linked;
+            qglGetProgramiv(program, GL_LINK_STATUS, &linked);
+            if (linked) GL_ShaderBinarySaveNamed(key, program, startup_intro_menu_vs_, menu_weather_fs);
+            else {
+                char log[1024] = {0};
+                qglGetProgramInfoLog(program, sizeof(log), NULL, log);
+                Com_EPrintf("Menu weather link failed: %s\n", log);
+                qglDeleteProgram(program);
+                program = 0;
+            }
+        }
+        if (vs) qglDeleteShader(vs);
+        if (fs) qglDeleteShader(fs);
+    }
+    if (program) qglGenVertexArrays(1, &menu_weather_gl.vao);
+    if (!program || !menu_weather_gl.vao) {
+        if (program) qglDeleteProgram(program);
+        menu_weather_gl.failed = true;
+        return false;
+    }
+    menu_weather_gl.program = program;
+    menu_weather_gl.params = qglGetUniformLocation(program, "params");
+    menu_weather_gl.view = qglGetUniformLocation(program, "view");
+    menu_weather_gl.mode = qglGetUniformLocation(program, "scene");
+    const char *names[] = {"plate", "matte", "flow", "detail"};
+    for (int i=0; i<4; i++) menu_weather_gl.textures[i] = qglGetUniformLocation(program,names[i]);
+    return true;
+}
+
+void R_FreeMenuWeatherScenery(qhandle_t plate, qhandle_t mask, qhandle_t globe)
+{
+    GL_Flush2D();
+    IMG_FreeMenuScenery(plate);
+    IMG_FreeMenuScenery(mask);
+    IMG_FreeMenuScenery(globe);
+}
+
+bool R_DrawMenuWeather(menu_weather_t scene, float seconds, float background, float effects,
+                       float flash, qhandle_t plate, qhandle_t mask, qhandle_t flow, qhandle_t detail)
+{
+    if (!plate || !mask || !flow || (!background && !effects)) return false;
+    startup_intro_menu_saved_t saved;
+    if (!startup_intro_menu_enter_(&saved, true)) return false;
+    startup_intro_menu_bind_(true, true);
+    const qhandle_t handles[] = {plate,mask,flow,detail ? detail : flow};
+    for (int i=0; i<4; i++) {
+        GL_ForceTexture(i, IMG_ForHandle(handles[i])->texnum);
+        qglUniform1i(menu_weather_gl.textures[i],i);
+    }
+    qglUniform1i(menu_weather_gl.mode,scene);
+    const GLfloat params[] = {seconds,background,effects,flash};
+    const GLfloat view[] = {(float)r_config.width,(float)r_config.height,
+                            gl_static.true_hdr_surface ? gls.u_block.hdr_output[1] : 0, detail != 0};
+    qglUniform4fv(menu_weather_gl.params,1,params);
+    qglUniform4fv(menu_weather_gl.view,1,view);
+    qglDrawArrays(GL_TRIANGLES,0,3);
+    c.batchesDrawn2D++;
+    startup_intro_menu_leave_(&saved);
+    return true;
+}
+
 bool R_PrewarmStartupIntroMenuEffect(void)
 {
     /* Called by the cold-start music owner after refresh init and before the
@@ -1808,7 +1901,7 @@ void R_DrawStartupIntroMenuEffect(r_startup_intro_menu_stage_t stage,
         return;
 
     startup_intro_menu_saved_t sv;
-    if (!startup_intro_menu_enter_(&sv))
+    if (!startup_intro_menu_enter_(&sv, false))
         return;
 
     const image_t *image = IMG_ForHandle(logo);
@@ -1843,7 +1936,7 @@ void R_DrawStartupIntroMenuEffect(r_startup_intro_menu_stage_t stage,
     R_StartupIntroTrace_Stage(0);           /* before any raw compositor GL */
 
     startup_intro_menu_bind_(stage == R_STARTUP_INTRO_BEHIND_PANEL ||
-                             stage == R_STARTUP_MENU_LOGO_TINT);
+                             stage == R_STARTUP_MENU_LOGO_TINT, false);
     GL_ForceTexture(TMU_TEXTURE, image->texnum);
     if (s_startup_intro_menu.loc_viewport >= 0)
         qglUniform4fv(s_startup_intro_menu.loc_viewport, 1, viewport);
@@ -1917,7 +2010,7 @@ void R_DrawStartupIntroTextEcho(const r_text_echo_scene_t *scene)
         return;
 
     startup_intro_menu_saved_t sv;
-    if (!startup_intro_menu_enter_(&sv))
+    if (!startup_intro_menu_enter_(&sv, false))
         return;
 
     const float inv_w = 1.0f / (float)scene->logical_w;
@@ -1986,7 +2079,7 @@ void R_DrawStartupIntroTextEcho(const r_text_echo_scene_t *scene)
 
     R_StartupIntroTrace_Stage(0);           /* before any raw compositor GL */
 
-    startup_intro_menu_bind_(false);        /* additive light, never a fill */
+    startup_intro_menu_bind_(false, false);        /* additive light, never a fill */
     GL_ForceTexture(TMU_TEXTURE, atlas->texnum);
     if (s_startup_intro_menu.loc_viewport >= 0)
         qglUniform4fv(s_startup_intro_menu.loc_viewport, 1, viewport);
@@ -2044,6 +2137,9 @@ void R_GetStartupIntroMenuDiagnostics(bool *ready, bool *failed,
 
 void GL_StartupIntroMenuShutdown(void)
 {
+    if (menu_weather_gl.program) qglDeleteProgram(menu_weather_gl.program);
+    if (menu_weather_gl.vao) qglDeleteVertexArrays(1, &menu_weather_gl.vao);
+    memset(&menu_weather_gl, 0, sizeof(menu_weather_gl));
     if (s_startup_intro_menu.program)
         qglDeleteProgram(s_startup_intro_menu.program);
     if (s_startup_intro_menu.vao)

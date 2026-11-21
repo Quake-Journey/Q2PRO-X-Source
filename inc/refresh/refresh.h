@@ -1954,6 +1954,7 @@ typedef enum {
                                     // minification aliasing without a mip chain)
     IF_MAP_SCOPED       = BIT(14),  // late-registered media explicitly unloaded
                                     // when the owning client map exits
+    IF_MENU_SCENERY      = BIT(15),  // private landscape and mask of the selected menu scene
 
     // these flags only affect R_RegisterImage() behavior,
     // and are not stored in image
@@ -2149,6 +2150,17 @@ typedef struct {
     vec3_t logo, bloom, lightning;
 } r_menu_logo_colors_t;
 bool    R_PrewarmStartupIntroMenuEffect(void);
+typedef enum {
+    SKY_OFF, SKY_SNOW, SKY_RAIN, SKY_BLIZZARD, SKY_HURRICANE, SKY_THUNDER,
+    SKY_MOON, SKY_SEA, SKY_FOREST, SKY_LAKE, SKY_AURORA, SKY_FORGE, SKY_REACTOR,
+    SKY_BOUDOIR, SKY_ROMANCE, SKY_LOVE, SKY_GANGSTERS, SKY_WAR, SKY_PLANETS,
+    SKY_CYBERPUNK, SKY_VOLCANO, SKY_LUNAR_ORBIT, SKY_EARTH_ORBIT, SKY_SUN,
+    SKY_BLACK_HOLE, SKY_ICE_WORLD, SKY_TIDAL_WORLD, SKY_COUNT
+} menu_weather_t;
+void R_FreeMenuWeatherScenery(qhandle_t plate, qhandle_t mask, qhandle_t globe);
+qhandle_t R_RegisterMenuOrbitSurface(menu_weather_t scene);
+bool R_DrawMenuWeather(menu_weather_t scene, float seconds, float background, float effects,
+                       float flash, qhandle_t plate, qhandle_t mask, qhandle_t flow, qhandle_t detail);
 void    R_DrawStartupIntroMenuEffect(r_startup_intro_menu_stage_t stage,
                                      qhandle_t logo, int logical_w, int logical_h,
                                      int logo_x, int logo_y, int logo_w, int logo_h,

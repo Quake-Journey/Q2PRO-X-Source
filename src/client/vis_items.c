@@ -1,5 +1,6 @@
 // vis_items.c — client-side item visibility highlighting
 
+#include "client/esports.h"
 #include "vis_items.h"
 #include "player_appearance.h"
 #include "common/files.h"
@@ -753,7 +754,7 @@ vis_item_class_t VI_Classify(int modelindex)
 
 bool VI_IsEnabled(void)
 {
-    if (!cl_vis_enable || !cl_vis_enable->integer)
+    if (cl_esports_mode == ESPORTS_MAXIMUM || !cl_vis_enable || !cl_vis_enable->integer)
         return false;
     if (!cl_vis_items || !cl_vis_items->integer)
         return false;
@@ -1190,7 +1191,7 @@ float VI_GetItemScale(vis_item_class_t cls)
 {
     if (cls <= VI_NONE || cls >= VI_COUNT)
         return 1.0f;
-    if (!cl_vis_enable || !cl_vis_enable->integer)
+    if (cl_esports_mode == ESPORTS_MAXIMUM || !cl_vis_enable || !cl_vis_enable->integer)
         return 1.0f;
 
     float scale;
@@ -1241,7 +1242,7 @@ float VI_GetPlayerScale(void)
     /* Master gate: "enable highlighting" off => EVERYTHING in this
      * menu (items, weapons, players — scale boosts AND color
      * highlights) is disabled. Same semantics as VI_GetItemScale. */
-    if (!cl_vis_enable || !cl_vis_enable->integer)
+    if (cl_esports_mode == ESPORTS_MAXIMUM || !cl_vis_enable || !cl_vis_enable->integer)
         return 1.0f;
 
     /* "Player highlighting" off => player-side of the highlights
@@ -1762,7 +1763,7 @@ void VI_ResetPlayerModelColor(const char *model, from_t from)
 bool VI_ShouldHighlightPlayer(int entnum)
 {
     if (PA_Color(entnum - 1, NULL)) return true;
-    if (!cl_vis_enable || !cl_vis_enable->integer)
+    if (cl_esports_mode == ESPORTS_MAXIMUM || !cl_vis_enable || !cl_vis_enable->integer)
         return false;
     if (!cl_vis_players || !cl_vis_players->integer)
         return false;

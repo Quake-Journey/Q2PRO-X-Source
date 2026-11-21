@@ -1,7 +1,7 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6 HF7 by ly",
- "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF7 distribution.",
+ "product": "Q2PRO-X 1.6 HF8 by ly",
+ "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF8 distribution.",
  "files": [
   {
    "dist": "Q2PRO-X.exe",
@@ -924,7 +924,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x-mp.menu2",
    "text": true,
-   "sha256_lf": "bd311b91fe77c6766792dcf801420ae5938a43d9bb51c24acba4360b534bf9c4"
+   "sha256_lf": "50dc73af839438a86de5d64913d3732f29e32612d386fbee6a521c8b0053b143"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro-x.menu",
@@ -945,7 +945,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x.menu2",
    "text": true,
-   "sha256_lf": "6489d8dbe4d1b58c89ef5d7f917ecb48aaee0dfd1de6260f88cb8aa80e93322c"
+   "sha256_lf": "23dd86a75c9d857c0406304c6a859a2bf05c3c48b35f5483f6676ebba3db12d6"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro.modhelp",
@@ -2238,7 +2238,7 @@
    "dist": "q2prox-hdr-codecs.dll",
    "from": "repo",
    "path": "third_party/runtime/q2prox-hdr-codecs.dll",
-   "sha256": "7e55de2651bc5e3a63992eb9370f0cf33951f0b54a9dbcec696ff428aa4d293e"
+   "sha256": "40b95c33011871ff9830a435c81448c17d08d5e71527e6dc90cee5ae5b283f09"
   },
   {
    "dist": "soft_oal.dll",
@@ -2263,6 +2263,12 @@
    "from": "repo",
    "path": "third_party/runtime/vulkan-1.dll",
    "sha256": "1c9705c7b9cebe3033be776aa29760aaeaaa11047beece4388565cc34fdaf22a"
+  },
+  {
+   "dist": "baseq2/zzzz-q2pro-x-menu-weather.pak",
+   "path": "baseq2/zzzz-q2pro-x-menu-weather.pak",
+   "from": "repo",
+   "sha256": "7df7ba209a9819f5b92ec1ccf3875076924bd9eaa5d84247e99b3f3e68ddf499"
   }
  ]
 }

@@ -53,6 +53,7 @@ The v4/B-prime design:
     markers that are intentionally opted in.
 */
 
+#include "client/esports.h"
 #include "client.h"
 #include "emissive_lights.h"
 #include "common/bsp.h"
@@ -713,7 +714,7 @@ void CL_EmissiveLights_AddFrameLights(void)
     s_emit_track_count = 0;
     s_emit_track_frame_ms = cls.realtime;
 
-    if (!gl_emissive_lights || !gl_emissive_lights->integer) {
+    if (cl_esports_mode == ESPORTS_MAXIMUM || !gl_emissive_lights || !gl_emissive_lights->integer) {
         for (int i = 0; i < s_source_count; i++)
             s_sources[i].active_t = 0.0f;
         return;
@@ -1163,7 +1164,7 @@ void CL_EmissiveLights_GetMaterialUBO(vec4_t map_origins[128],
         Vector4Set(spawn_colors[n],  0.0f, 0.0f, 0.0f, 0.0f);
     }
 
-    if (!gl_emissive_lights || !gl_emissive_lights->integer) return;
+    if (cl_esports_mode == ESPORTS_MAXIMUM || !gl_emissive_lights || !gl_emissive_lights->integer) return;
     if (s_source_count <= 0) return;
     cvar_t *dyn = emissive_find_cvar_ref_(&gl_dynamic_ref, "gl_dynamic");
     if (dyn && dyn->integer == 0) return;

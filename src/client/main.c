@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 // cl_main.c  -- client main loop
 
+#include "client/esports.h"
 #include "client.h"
 #include "mod_ui.h"
 #include "connect_resolver.h"
@@ -1058,6 +1059,7 @@ This is also called on Com_Error, so it shouldn't cause any errors
 static void CL_DisconnectInternal(error_type_t type,
                                   bool preserve_server_gamedir)
 {
+    CL_EsportsDisconnect();
     CL_ResolveCancel(&cl_connect_resolve);
     if (!cls.state) {
         return;
@@ -7907,6 +7909,7 @@ static void CL_InitLocal(void)
     Cvar_Get("cl_menu_alpha_style",      "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     MenuColors_Init();
     ModUI_Init();
+    CL_EsportsInit();
     CL_AppearancePreset_Init();
     Cvar_Get("cl_menu_modern_autoscale", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     /* Optional persistent modern-main wordmark spectacle.  These are separate

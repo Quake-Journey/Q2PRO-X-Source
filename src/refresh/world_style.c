@@ -87,7 +87,7 @@ static int ws_num_keys;
 
 bool R_WorldStyle_Active(void)
 {
-    return ws_registered && gl_static.use_shaders
+    return cl_esports_mode != ESPORTS_MAXIMUM && ws_registered && gl_static.use_shaders
         && ws_enable->integer && ws_strength->value > 0.0f;
 }
 

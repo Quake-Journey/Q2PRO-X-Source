@@ -91,6 +91,7 @@ extern uint32_t d_8to24table[256];
 image_t *IMG_Find(const char *name, imagetype_t type, imageflags_t flags);
 void IMG_FreeUnused(void);
 void IMG_FreeMapScoped(void);
+void IMG_FreeMenuScenery(qhandle_t handle);
 void IMG_FreeAll(void);
 void IMG_Init(void);
 void IMG_Shutdown(void);

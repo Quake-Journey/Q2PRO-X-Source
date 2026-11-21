@@ -521,7 +521,7 @@ static void LM_EndBuilding(void)
     LM_UploadBlock();
 
     // now build the real lightstyle map
-    build_style_map(gl_dynamic->integer);
+    build_style_map(R_EffectiveDynamic());
 
     Com_DPrintf("%s: %d lightmaps built\n", __func__, lm.nummaps);
 }
@@ -580,7 +580,7 @@ static void LM_RebuildSurfaces(void)
     lightmap_t *m;
     int i;
 
-    build_style_map(gl_dynamic->integer);
+    build_style_map(R_EffectiveDynamic());
 
     if (!lm.nummaps)
         return;

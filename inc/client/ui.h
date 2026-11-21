@@ -114,6 +114,8 @@ void        UI_KeyEvent(int key, bool down);
 void        UI_CharEvent(int key);
 void        UI_TextEvent(const char *utf8);
 void        UI_Draw(unsigned realtime);
+void        UI_WeatherDraw(unsigned realtime);
+void        UI_WeatherAudio(void);
 /* Q2PRO-X startup Intro presentation is deliberately outside UI_Draw's
  * ordinary batched menu.  false draws fullscreen additions below the menu;
  * true draws logo-local additions after the complete interactive menu. */
@@ -204,6 +206,8 @@ void        Q2PX_MusicButtons_MuteProbe_f(void);
 #define     UI_CharEvent(key)       (void)0
 #define     UI_TextEvent(utf8)      (void)0
 #define     UI_Draw(realtime)       (void)0
+#define     UI_WeatherDraw(realtime) (void)0
+#define     UI_WeatherAudio()       (void)0
 #define     UI_DrawStartupIntroPresentation(foreground) (void)0
 #define     UI_Q2PROXMenuLogoEffectsActive() false
 #define     UI_DrawPrepWindowLogoEffect(fg, w, h, lx, ly, lw, lh) (void)0

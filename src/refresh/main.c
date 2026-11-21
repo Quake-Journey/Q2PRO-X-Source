@@ -380,6 +380,27 @@ static int R_AvfxEarthTexMaxDim(int level)
 /* Lazily resolve one level's texnum against the current registration sequence.
  * Returns 0 when that candidate cannot be loaded (too large for the cap / missing)
  * so R_AvfxGetEarthTextureTexnum falls back to the next-smaller level. */
+qhandle_t R_RegisterMenuOrbitSurface(menu_weather_t scene)
+{
+    const imageflags_t flags = IF_PERMANENT | IF_MENU_SCENERY | IF_OPTIONAL |
+                               IF_REPEAT | IF_KEEP_EXTENSION | IF_MIPMAP;
+    if (scene == SKY_LUNAR_ORBIT) {
+        if (gl_config.max_texture_size >= 8192) {
+            qhandle_t pic = R_RegisterImage("/q2pro-x/data/moon/hd8k.jpg", IT_PIC, flags);
+            if (pic) return pic;
+        }
+        return R_RegisterImage("/q2pro-x/data/moon/lroc_color_2k.jpg", IT_PIC, flags);
+    }
+    if (scene == SKY_EARTH_ORBIT) {
+        for (int level = AVFX_EARTH_TEX_16K; level >= 0; --level) {
+            if (R_AvfxEarthTexMaxDim(level) > gl_config.max_texture_size) continue;
+            qhandle_t pic = R_RegisterImage(R_AvfxEarthTexPath(level), IT_PIC, flags);
+            if (pic) return pic;
+        }
+    }
+    return 0;
+}
+
 static int R_AvfxEarthTexnumForLevel(int level)
 {
     if (level < 0) level = 0;
@@ -1627,7 +1648,7 @@ static void GL_ClassifyEntities(void)
         }
 
         if (ent->flags & RF_FLARE) {
-            if (gl_static.queries) {
+            if (cl_esports_mode != ESPORTS_MAXIMUM && gl_static.queries) {
                 ent->next = glr.ents.flares;
                 glr.ents.flares = ent;
             }
@@ -2123,7 +2144,7 @@ static void vis_draw_bucket(int run_start, int instance_count)
         state |= GLS_MESH_SHELL;
     if (skin->texnum2)
         state |= GLS_GLOWMAP_ENABLE;
-    if (glr.framebuffer_bound && glr.framebuffer_bloom_on && gl_bloom->integer) {
+    if (glr.framebuffer_bound && glr.framebuffer_bloom_on && R_EffectiveBloom()) {
         state |= GLS_BLOOM_GENERATE;
         /* v9.3 — both shell AND tint buckets contribute to bloom.
          * Mirrors mesh.c v9.3 (RF_VIS_TINT bloom-shell trigger). */
@@ -3812,7 +3833,7 @@ static void GL_DrawBloom(bool waterwarp)
      * cvar state.  When gl_bloom 0 (keep-alive driven) use the same
      * default iteration count as gl_bloom 1 — visual identity at the
      * baseline iteration. */
-    int bloom_iter_raw = gl_bloom->integer;
+    int bloom_iter_raw = R_EffectiveBloom();
     if (bloom_iter_raw < 1) bloom_iter_raw = 1;     /* read-only floor */
     if (bloom_iter_raw > 8) bloom_iter_raw = 8;
     int iterations = bloom_iter_raw * 2;
@@ -3832,7 +3853,7 @@ static void GL_DrawBloom(bool waterwarp)
      * case.  When the normal scene bloom is enabled, forcing the star
      * floor onto the whole bloom chain over-blurs item/weapon glow and
      * makes it look like stars disabled the rest of bloom. */
-    if (glr.avfx_stars_post_alive && gl_bloom->integer <= 0) {
+    if (glr.avfx_stars_post_alive && R_EffectiveBloom() <= 0) {
         static cvar_t *star_blur_cv;
         if (!star_blur_cv)
             star_blur_cv = Cvar_FindVar("cl_avfx_stars_bloom_blur_iterations");
@@ -3966,7 +3987,7 @@ bool GL_HDRSceneActive(void)
 {
     if (!gl_static.use_shaders)
         return false;
-    if (!gl_hdr || gl_hdr->integer <= 0)
+    if (cl_esports_mode == ESPORTS_MAXIMUM || !gl_hdr || gl_hdr->integer <= 0)
         return false;
     if (!gl_config.hdr_rgba16f_renderable)
         return false;
@@ -4011,7 +4032,7 @@ static float GL_HDRWhiteScale_(int mode, float W)
  * shader-prewarm auto predicate and diagnostics (Codex Fix 1/2). */
 static bool GL_PostFxActive(void)
 {
-    return gl_postfx && gl_postfx->integer
+    return cl_esports_mode == ESPORTS_OFF && gl_postfx && gl_postfx->integer
         && gl_postfx_mode && gl_postfx_mode->integer;
 }
 
@@ -4037,6 +4058,8 @@ bool GL_NeedPostProcess(void)
      * linear scRGB by Windows composition and the frame washes out. */
     if (gl_static.true_hdr_surface)
         return true;
+    if (cl_esports_mode == ESPORTS_MAXIMUM)
+        return false;
     if (gl_sharpen && gl_sharpen->value > 0)
         return true;
     if (gl_post_profile && gl_post_profile->integer > 0)
@@ -11412,7 +11435,7 @@ static void RS_ShutdownScaleFBO(void)
 // Full render scale path selection and FBO setup.
 static void GL_ApplyRenderScale(int native_w, int native_h, bool force_texture_path)
 {
-    int requested = Q_clip(gl_render_scale->integer, 100, 1000);
+    int requested = Q_clip(R_EffectiveRenderScale(), 100, 1000);
     int mode = gl_render_scale_mode ? gl_render_scale_mode->integer : RS_MODE_AUTO;
     bool has_blit = (qglBlitFramebuffer != NULL);
     /* Codex 2026-05-23 P1j-C review-followup Fix 2 — include AVFX
@@ -11424,7 +11447,7 @@ static void GL_ApplyRenderScale(int native_w, int native_h, bool force_texture_p
      * unstable dark patches if scene reflections are allowed onto that path.
      * Fix 1 already ensures the keep-alive flags are refreshed before this call. */
     bool need_postprocess = (force_texture_path
-                          || gl_waterwarp->integer || gl_bloom->integer
+                          || R_EffectiveWaterwarp() || R_EffectiveBloom()
                           || glr.avfx_lightning_force_post_alive
                           || glr.avfx_godrays_post_alive
                           || glr.avfx_stars_post_alive
@@ -11605,7 +11628,7 @@ static void GL_ApplyRenderScale(int native_w, int native_h, bool force_texture_p
 static void GL_RenderScaleInfo_f(void)
 {
     static const char *mode_names[] = { "auto", "texture", "blit", "tiled" };
-    int requested = gl_render_scale ? gl_render_scale->integer : 100;
+    int requested = gl_render_scale ? R_EffectiveRenderScale() : 100;
     int mode = gl_render_scale_mode ? Q_clip(gl_render_scale_mode->integer, 0, 3) : 0;
 
     Com_Printf("--- Render Scale Info ---\n");
@@ -11636,7 +11659,7 @@ static void GL_RenderScaleInfo_f(void)
     Com_Printf("Resolve stages:    %d (progressive 2x)\n", glr.resolve_stages);
     if (glr.render_scale_path == RS_PATH_TILED)
         Com_Printf("Guard band:        %d px/side\n", glr.tile_guard);
-    bool constrained = (gl_waterwarp->integer || gl_bloom->integer) && glr.render_scale_path == RS_PATH_TEXTURE;
+    bool constrained = (R_EffectiveWaterwarp() || R_EffectiveBloom()) && glr.render_scale_path == RS_PATH_TEXTURE;
     if (constrained)
         Com_Printf("Constraint:        bloom/waterwarp require texture path\n");
     Com_Printf("scale_fbo alive:   %s\n", glr.scale_fbo ? "yes" : "no");
@@ -12023,7 +12046,7 @@ static void R_HDRAutoExposureFrame_(void)
      * path is fully neutralized here: ZERO GL work, R_HDRAutoExposureEV_()
      * returns 0 (manual gl_hdr_exposure only).  The cvars/menu stay so the
      * GPU-resident version can revive them without churn. */
-    if (!gl_hdr_auto_exposure || gl_hdr_auto_exposure->integer <= 0) {
+    if (cl_esports_mode != ESPORTS_OFF || !gl_hdr_auto_exposure || gl_hdr_auto_exposure->integer <= 0) {
         s_ae.reason = "cvar_off";
         s_ae.was_enabled = false;
         return;
@@ -12048,7 +12071,7 @@ static void R_HDRAutoExposureFrame_(void)
         s_ae.reason = "no_world";
         return;
     }
-    if (Q_clip(gl_render_scale->integer, 100, 1000) != 100) {
+    if (Q_clip(R_EffectiveRenderScale(), 100, 1000) != 100) {
         s_ae.reason = "held_render_scale";
         return;
     }
@@ -12387,7 +12410,7 @@ static pp_flags_t GL_BindFramebuffer(void)
      * the time sky.c reads it during `R_DrawSkyBox`. */
     R_AvfxSkyStencil_RefreshActiveKeepalive();
 
-    if ((glr.fd.rdflags & RDF_UNDERWATER) && gl_waterwarp->integer)
+    if ((glr.fd.rdflags & RDF_UNDERWATER) && cl_esports_mode == ESPORTS_OFF && R_EffectiveWaterwarp())
         flags |= PP_WATERWARP;
 
     /* P1i-F1 2026-05-22 (Codex Q5 binding) — bloom_for_composite =
@@ -12397,7 +12420,7 @@ static pp_flags_t GL_BindFramebuffer(void)
      * write to MRT and get amplified.  This does NOT change `gl_bloom`
      * itself and does NOT make non-flagged geometry bloom — non-AVFX
      * beam batches/meshes/etc still gate per-batch on `gl_bloom`. */
-    if ((gl_bloom->integer && R_BloomCategoriesAny()) || glr.avfx_lightning_force_post_alive
+    if ((R_EffectiveBloom() && R_BloomCategoriesAny()) || glr.avfx_lightning_force_post_alive
      || glr.avfx_stars_post_alive
      || glr.avfx_meteors_post_alive
      || glr.avfx_meteor_impacts_post_alive
@@ -12406,7 +12429,7 @@ static pp_flags_t GL_BindFramebuffer(void)
 
     /* TZ 2026-06-11 — keep the composite/scene-FBO path alive whenever the
      * post-process feature is enabled, regardless of HDR/bloom state. */
-    if (gl_postfx && gl_postfx->integer && gl_postfx_mode && gl_postfx_mode->integer)
+    if (GL_PostFxActive())
         flags |= PP_POSTFX;
 
     /* P1j-C 2026-05-23 — god rays piggyback on the same scene FBO +
@@ -12476,7 +12499,7 @@ static pp_flags_t GL_BindFramebuffer(void)
     if (!(flags & pp_suppress) && GL_NeedPostProcess())
         flags |= PP_POSTPROCESS;
 
-    int scale = Q_clip(gl_render_scale->integer, 100, 1000);
+    int scale = Q_clip(R_EffectiveRenderScale(), 100, 1000);
     if (scale > 100)
         flags |= PP_SCALE;
 
@@ -12558,7 +12581,7 @@ static pp_flags_t GL_BindFramebuffer(void)
     // are stable per cvar state (not per strike) — `RefreshForcePostKeepalive`
     // updates `avfx_lightning_force_post_alive` once based on cvar values,
     // never per-strike.
-    const bool bloom_attachment_needed = (gl_bloom->integer && R_BloomCategoriesAny())
+    const bool bloom_attachment_needed = (R_EffectiveBloom() && R_BloomCategoriesAny())
                                        || glr.avfx_lightning_force_post_alive
                                        || glr.avfx_stars_post_alive
                                        || glr.avfx_meteors_post_alive
@@ -24001,7 +24024,7 @@ static void GL_DrawSceneContent(void)
     GL_RenderVisOverlays();
     /* A visibility shell/fill must not paint over the model's black contour.
      * Replay geometry only, once per opaque source, after either overlay path. */
-    if (gl_celshading->value > 0) {
+    if (cl_esports_mode == ESPORTS_OFF && gl_celshading->value > 0) {
         GL_RestoreEngineVertexArrays();
         for (entity_t *ent = glr.ents.opaque; ent; ent = ent->next) {
             if (ent->model & BIT(31)) continue;
@@ -27636,7 +27659,7 @@ void R_RenderFrame(const refdef_t *fd)
         glr.render_scale_applied = 100;
     }
 
-    if (gl_dynamic->integer != 1 || gl_vertexlight->integer)
+    if (R_EffectiveDynamic() != 1 || gl_vertexlight->integer)
         glr.fd.num_dlights = 0;
 
     glr.fog_bits = glr.fog_bits_sky = 0;
@@ -27896,12 +27919,46 @@ void R_PollBackgroundWork(void)
     GL_TessProbePoll();
 }
 
+#include "esports_timer.inc"
+
+static esports_mode_t previous_esports_mode;
+static bool esports_msaa_suspended;
+void R_EsportsStatus(void)
+{
+    if (!gl_swapinterval || !gl_render_scale) return;
+    Com_Printf("Esports effects: avfx=%d bloom=%d tess=%d postfx=%d scale=%d dynamic=%d highlights=%d vsync_request=%d\n",
+               CL_AVFX_MasterEnabled(), R_EffectiveBloom(), Q2PX_BspTess_Requested(),
+               GL_PostFxActive(), R_EffectiveRenderScale(), R_EffectiveDynamic(),
+               cl_esports_mode != ESPORTS_MAXIMUM && Cvar_VariableInteger("cl_vis_enable"),
+               cl_esports_mode == ESPORTS_MAXIMUM ? 0 : gl_swapinterval->integer);
+}
+
 void R_BeginFrame(void)
 {
+    CL_EsportsBeginFrame();
+    esports_gpu_begin(CL_EsportsMeterEpoch());
+    if (cl_esports_mode != previous_esports_mode) {
+        previous_esports_mode = cl_esports_mode;
+        /* Desktop GL can toggle raster multisampling on an existing surface.
+         * GLES fixes that capability when the output surface is created. */
+        if (gl_config.ver_gl >= QGL_VER(1, 3)) {
+            const GLenum multisample = 0x809D;  /* GL_MULTISAMPLE */
+            if (cl_esports_mode == ESPORTS_MAXIMUM) {
+                esports_msaa_suspended = qglIsEnabled(multisample);
+                if (esports_msaa_suspended) qglDisable(multisample);
+            } else if (esports_msaa_suspended) {
+                qglEnable(multisample);
+                esports_msaa_suspended = false;
+            }
+        }
+        if (vid->swap_interval && gl_swapinterval)
+            vid->swap_interval(cl_esports_mode == ESPORTS_MAXIMUM ? 0 : gl_swapinterval->integer);
+        lm.dirty = true;
+    }
     GL_TessProbePoll();
     memset(&c, 0, sizeof(c));
 
-    if (gl_finish->integer)
+    if (cl_esports_mode == ESPORTS_OFF && gl_finish->integer)
         qglFinish();
 
     /* HDR-6B — keep the scRGB output lanes fresh on EVERY frame.  Menu-/
@@ -28140,11 +28197,13 @@ void R_EndFrame(void)
     }
     intro_trace_before_swap_();
     frame_spike_swap_begin_();
+    esports_gpu_end();
     uint64_t present_t0 = Sys_Microseconds();
     vid_present_result_t present = { false, 0 };
     if (allow_present)
         present = vid->swap_buffers();
     uint64_t present_dt = Sys_Microseconds() - present_t0;
+    CL_EsportsPresent(present.ok, present_t0 + present_dt);
     frame_spike_swap_done_(present.ok);
     intro_trace_after_swap_(present.ok);
     if (hdr_proof.requested && allow_present) {
@@ -28901,7 +28960,7 @@ static void gl_novis_changed(cvar_t *self)
 static void gl_swapinterval_changed(cvar_t *self)
 {
     if (vid && vid->swap_interval)
-        vid->swap_interval(self->integer);
+        vid->swap_interval(cl_esports_mode == ESPORTS_MAXIMUM ? 0 : self->integer);
 }
 
 static void gl_clearcolor_changed(cvar_t *self)
@@ -29310,7 +29369,7 @@ void GL_VisualFxInfo_f(void)
     float a_temperature = gls.u_block.pp_grading[2];
 
     Com_Printf("--- Visual FX Info ---\n");
-    Com_Printf("Bloom:             %s (quality=%d)\n", gl_bloom->integer ? "on" : "off", gl_bloom->integer);
+    Com_Printf("Bloom:             %s (quality=%d)\n", R_EffectiveBloom() ? "on" : "off", R_EffectiveBloom());
     Com_Printf("Bloom strength:    %.2f requested, %.2f applied\n",
                gl_bloom_strength ? gl_bloom_strength->value : 1.0f, a_strength);
     Com_Printf("Bloom threshold:   %.2f requested, %.2f applied\n",
@@ -29318,7 +29377,8 @@ void GL_VisualFxInfo_f(void)
     Com_Printf("Bloom sigma:       %.1f\n", Cvar_VariableValue("gl_bloom_sigma"));
     Com_Printf("Glowmap intensity: %.2f\n", gl_glowmap_intensity ? gl_glowmap_intensity->value : 0.75f);
     Com_Printf("Grading profile:   %s (requested)\n", profile_names[prof]);
-    Com_Printf("Grading profile:   %s (applied)\n", profile_names[prof]);
+    Com_Printf("Grading profile:   %s (applied)\n",
+               profile_names[cl_esports_mode == ESPORTS_MAXIMUM ? 0 : prof]);
     Com_Printf("Contrast:          %.2f requested, %.2f applied\n",
                gl_post_contrast ? gl_post_contrast->value : 1.0f, a_contrast);
     Com_Printf("Vibrance:          %.2f requested, %.2f applied\n",
@@ -29328,7 +29388,7 @@ void GL_VisualFxInfo_f(void)
     Com_Printf("Sharpen:           %.1f requested, %.1f applied\n",
                gl_sharpen ? gl_sharpen->value : 0.0f, a_sharpen);
     Com_Printf("Postprocess path:  %s\n",
-               gl_bloom->integer ? "bloom composite" :
+               R_EffectiveBloom() ? "bloom composite" :
                GL_NeedPostProcess() ? "postprocess-only" : "off");
     Com_Printf("----------------------\n");
 }
@@ -29832,6 +29892,9 @@ void R_Shutdown(bool total)
 
     GL_FreeWorld();
     GL_DeleteQueries();
+    esports_gpu_reset();
+    previous_esports_mode = ESPORTS_OFF;
+    esports_msaa_suspended = false;
     GL_GpuTimersShutdown();   /* G3: delete timer queries before context teardown */
     /* TZ 2026-07-30 — every telemetry consumer keys its cached values on the
      * renderer generation, and this runs on BOTH partial and total shutdown, so

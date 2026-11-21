@@ -436,7 +436,7 @@ glStateBits_t R_AvfxSkyBox_ComputeStateBits(void)
     if (R_AvfxSkyBoxShaderPathNeeded())
         bits |= GLS_AVFX_SKY;
     if (glr.framebuffer_bound && glr.framebuffer_bloom_on
-     && (gl_bloom->integer || glr.avfx_lightning_force_post_alive
+     && (R_EffectiveBloom() || glr.avfx_lightning_force_post_alive
       || glr.avfx_stars_post_alive))
         bits |= GLS_BLOOM_GENERATE;
     return bits;

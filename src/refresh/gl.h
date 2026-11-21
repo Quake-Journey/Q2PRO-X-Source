@@ -31,6 +31,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "common/math.h"
 #include "common/q2prox_surface_quality.h"
 #include "client/video.h"
+#include "client/esports.h"
 #include "client/client.h"
 #include "refresh/refresh.h"
 #include "refresh/q2prox_perf_telemetry.h"
@@ -1242,6 +1243,22 @@ extern cvar_t *gl_hdr_debug;
  * postprocess composite, the rebuild trigger, and the tone-map uniforms. */
 bool GL_HDRSceneActive(void);
 extern cvar_t *gl_render_scale;
+static inline int R_EffectiveWaterwarp(void)
+{
+    return cl_esports_mode == ESPORTS_OFF ? gl_waterwarp->integer : 0;
+}
+static inline int R_EffectiveBloom(void)
+{
+    return cl_esports_mode == ESPORTS_OFF ? gl_bloom->integer : 0;
+}
+static inline int R_EffectiveRenderScale(void)
+{
+    return cl_esports_mode == ESPORTS_OFF ? gl_render_scale->integer : 100;
+}
+static inline int R_EffectiveDynamic(void)
+{
+    return cl_esports_mode == ESPORTS_MAXIMUM ? 0 : gl_dynamic->integer;
+}
 extern cvar_t *gl_render_scale_mode;
 extern cvar_t *gl_render_scale_filter;
 

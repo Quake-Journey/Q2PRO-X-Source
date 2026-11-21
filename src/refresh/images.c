@@ -2124,13 +2124,13 @@ static image_t *alloc_image(void)
 // finds the given image of the given type.
 // case and extension insensitive.
 static image_t *lookup_image(const char *name,
-                             imagetype_t type, unsigned hash, size_t baselen)
+                             imagetype_t type, unsigned hash, size_t baselen, imageflags_t flags)
 {
     image_t *image;
 
     // look for it
     LIST_FOR_EACH(image_t, image, &r_imageHash[hash], entry) {
-        if (image->type != type)
+        if (image->type != type || ((image->flags ^ flags) & IF_MENU_SCENERY))
             continue;
         if (image->baselen != baselen)
             continue;
@@ -2436,7 +2436,7 @@ static image_t *find_or_load_image(const char *name, size_t len,
     hash = FS_HashPathLen(name, baselen, RIMAGES_HASH);
 
     // look for it
-    if ((image = lookup_image(name, type, hash, baselen)) != NULL) {
+    if ((image = lookup_image(name, type, hash, baselen, flags)) != NULL) {
         image->registration_sequence = r_registration_sequence;
         if (image->upload_width && image->upload_height) {
             image->flags |= flags & (IF_PERMANENT | IF_MAP_SCOPED);
@@ -2577,7 +2577,7 @@ static qhandle_t update_menu_font_image(const char *name, int width, int height,
     size_t len = strlen(name), baselen = len - 4;
     unsigned hash = FS_HashPathLen(name, baselen, RIMAGES_HASH);
     if (!r_numImages || !pixels || width != 2048 || height != 2048) return 0;
-    image_t *image = lookup_image(name, IT_PIC, hash, baselen);
+    image_t *image = lookup_image(name, IT_PIC, hash, baselen, IF_NONE);
     if (!image) {
         image = alloc_image();
         if (!image) return 0;
@@ -2729,6 +2729,18 @@ void IMG_FreeMapScoped(void)
 
     if (count)
         Com_DPrintf("%s: %i map-scoped images freed\n", __func__, count);
+}
+
+void IMG_FreeMenuScenery(qhandle_t handle)
+{
+    if (handle < R_NUM_AUTO_IMG || handle >= r_numImages)
+        return;
+    image_t *image = &r_images[handle];
+    if (!(image->flags & IF_MENU_SCENERY))
+        return;
+    List_Remove(&image->entry);
+    IMG_Unload(image);
+    memset(image, 0, sizeof(*image));
 }
 
 void IMG_FreeAll(void)

@@ -16,6 +16,7 @@ void ModUI_TextAnchor(bool right);
 void ModUI_TextBreak(void); /* A picture separates independent text fields. */
 bool ModUI_Styled(void);
 float ModUI_HudScale(void); /* Master-gated zoom; 1 preserves current HUD. */
+float ModUI_FittedHudScale(int width, int height);
 /* Measure through the real layout parser, paint one panel, then draw content. */
 bool ModUI_BeginPanel(void);
 void ModUI_PanelRect(int x,int y,int w,int h);

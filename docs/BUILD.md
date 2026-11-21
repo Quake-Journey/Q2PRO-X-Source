@@ -55,7 +55,7 @@ unpacked files.
    `tools/runtime_layout.json`; every non-built file is checked against the
    accepted HF5 distribution.
 
-The visible version is `Q2PRO-X 1.6 HF7 by ly, <build date>`; the date is the
+The visible version is `Q2PRO-X 1.6 HF8 by ly, <build date>`; the date is the
 configure date.
 
 ## Running
@@ -78,3 +78,5 @@ python tools\run_checks.py --list     # names and purposes
 Some checks compile small C programs with `gcc`; a few need `numpy` and
 `pillow` (`pip install numpy pillow`). Checks that need the stock palette read
 `Q2PROX_STOCK_PAK0` (path to your `baseq2\pak0.pak`).
+
+HF8 adds the menu scenery PAK and the accepted HDR codec binaries to the pinned runtime dependencies. The bilingual FAQ is generated from tools/q2prox_faq/faq.json during compilation.

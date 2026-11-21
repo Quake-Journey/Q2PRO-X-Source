@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 
 #include "ui.h"
+#include "client/esports.h"
 #include "client/input.h"
 #include "common/prompt.h"
 #include "../scr_oled.h"
@@ -296,6 +297,7 @@ UI_ForceMenuOff
 */
 void UI_ForceMenuOff(void)
 {
+    CL_EsportsEditorClose();
     menuFrameWork_t *menu;
     int i;
 
@@ -382,7 +384,7 @@ bool UI_IsTransparent(void)
         return true;
     }
 
-    if (!uis.activeMenu || UI_VisualWorldMode()) {
+    if (!uis.activeMenu || UI_VisualWorldMode() || UI_WeatherSeeThrough()) {
         return true;
     }
 
@@ -863,6 +865,7 @@ void UI_MouseEvent(int x, int y)
     uis.mouseCoords[0] = Q_rint(cx * uis.scale) - UI_MenuBookViewport().x;
     uis.mouseCoords[1] = Q_rint(cy * uis.scale) - UI_MenuBookViewport().y;
 
+    if (CL_EsportsEditing()) { CL_EsportsEditorMouse(cx, cy); return; }
     if (UI_VisualWorldMode()) { UI_VisualMouse(); return; }
     if (UI_FavoritesMouse()) return;
     UI_MenuSearchMouse();
@@ -946,6 +949,17 @@ void UI_Draw(unsigned realtime)
     R_ClearColor();
     R_SetScale(uis.scale);
 
+    if (CL_EsportsEditing()) {
+        int w = Q_rint(scr_present.width * uis.scale);
+        int h = Q_rint(scr_present.height * uis.scale);
+        R_DrawFill32(0, 0, w, h, MakeColor(8,12,20,185));
+        CL_EsportsEditorDraw(uis.fontHandle);
+        R_SetScale(uis.scale);
+        R_SetColor(U32_WHITE);
+        UI_DrawMenuText(w/2, 8, UI_CENTER, CL_MenuRussianDisplayEnabled() ?
+            "Тяни индикатор ЛКМ. Enter или Esc — назад" : "Drag the indicator. Enter or Esc to return");
+        goto draw_cursor;
+    }
     if (UI_VisualWorldMode()) {
         UI_VisualDraw();
         goto draw_cursor;
@@ -1037,6 +1051,11 @@ void UI_KeyEvent(int key, bool down)
     menuSound_t sound;
 
     if (!uis.activeMenu) {
+        return;
+    }
+    if (CL_EsportsEditing()) {
+        CL_EsportsEditorKey(key, down, uis.mouseInside);
+        if (!CL_EsportsEditing()) uis.pendingRefresh = true;
         return;
     }
     if (UI_VisualWorldMode() && UI_VisualKey(key, down)) return;
@@ -1337,6 +1356,7 @@ void UI_Init(void)
     UI_MenuSearchInit();
     UI_FavoritesInit();
     UI_VisualInit();
+    UI_WeatherInit();
     ui_debug = Cvar_Get("ui_debug", "0", 0);
     ui_open = Cvar_Get("ui_open", "1",
         CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
@@ -1426,6 +1446,7 @@ void UI_Shutdown(void)
         return;
     }
     UI_ForceMenuOff();
+    UI_WeatherFreeScenery();
 
     ui_scale->changed = NULL;
 
@@ -1437,6 +1458,7 @@ void UI_Shutdown(void)
 
     Cmd_Deregister(c_ui);
     Cmd_RemoveCommand("_ui_test_click");
+    Cmd_RemoveCommand("_ui_weather_info");
     Cmd_RemoveCommand("_ui_test_favorites_store");
 
     memset(&uis, 0, sizeof(uis));

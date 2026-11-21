@@ -25,6 +25,7 @@ GNU General Public License for more details.
  * silent until that follow-up.
  */
 
+#include "client/esports.h"
 #include "client.h"
 #include "avfx.h"
 #include "avfx_preset_generator.h"
@@ -32647,7 +32648,7 @@ void CL_AVFX_GeoDeformChanged(const char *reason, uint32_t generation)
 
 bool CL_AVFX_GlobalDisabled(void)
 {
-    return cl_avfx_global_disable && cl_avfx_global_disable->integer;
+    return cl_esports_mode != ESPORTS_OFF || (cl_avfx_global_disable && cl_avfx_global_disable->integer);
 }
 
 bool CL_AVFX_Configured(void)

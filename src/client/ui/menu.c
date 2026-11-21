@@ -5578,7 +5578,7 @@ bool Menu_PanelRect(const menuFrameWork_t *menu, vrect_t *rect)
 
 static void MenuModern_DrawBackdrop(menuFrameWork_t *menu)
 {
-    if (Menu_AlphaPanelOnly())
+    if (Menu_AlphaPanelOnly() || UI_WeatherBackdrop())
         return;
 
     /* The in-game root used a transparent script background while its
@@ -5609,6 +5609,7 @@ static void MenuModern_DrawPanel(menuFrameWork_t *menu)
     /* Body. */
     UI_DrawMenuFill32(px, py, pw, ph,
                       MenuColors_Get(MENU_COLOR_PANEL, MakeColor(18, 22, 30, Menu_AlphaPanelOnly() ? 255 : 205)));
+    UI_WeatherPanelLight(px,py,pw,ph);
 
     /* Rim (1 px on all sides) — translucent steel-blue. */
     UI_DrawMenuFill32(px,           py,           pw,                  MENUMOD_PANEL_RIM, MenuColors_Get(MENU_COLOR_ACCENT, MakeColor(80, 130, 190, 80)));
@@ -6380,15 +6381,17 @@ static void Menu_DrawLegacy(menuFrameWork_t *menu)
 //
     {
         int x = 0, y = 0, w = uis.width, h = uis.height;
-        if (!Menu_AlphaPanelOnly() || MenuModern_PanelRect(menu, &x, &y, &w, &h)) {
+        const bool panel_only = Menu_AlphaPanelOnly() || UI_WeatherBackdrop();
+        if (!panel_only || MenuModern_PanelRect(menu, &x, &y, &w, &h)) {
             /* Legacy appearance shares the chosen opacity area too. A
              * transparent script colour must not override the global style. */
             uint32_t color = menu->color.u8[3] == 255
                            ? menu->color.u32 : MakeColor(0, 0, 0, 255);
             UI_DrawMenuFill32(x, y, w, h, MenuColors_Get(
-                Menu_AlphaPanelOnly() ? MENU_COLOR_PANEL : MENU_COLOR_BACKGROUND, color));
+                panel_only ? MENU_COLOR_PANEL : MENU_COLOR_BACKGROUND, color));
             if (menu->image)
                 UI_DrawMenuKeepAspectPic(x, y, w, h, menu->image);
+            UI_WeatherPanelLight(x,y,w,h);
         }
     }
 

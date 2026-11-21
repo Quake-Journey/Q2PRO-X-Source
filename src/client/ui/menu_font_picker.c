@@ -13,7 +13,7 @@ typedef struct {
     char title_en[96], title_ru[128];
     char mode[64], family[64], file[64], bold[64], menu_name[80];
 } font_picker_t;
-static font_picker_t pickers[20];
+
 
 static void font_label(const native_font_entry_t *font, char *out, size_t size)
 {
@@ -222,7 +222,9 @@ void M_Menu_FontPickers(void)
     static const char *targets[] = {"menu", "console", "browser", "hud",
         "modui_opentdm_score", "modui_opentdm_hud",
         "modui_opentdm_x_score", "modui_opentdm_x_hud",
-        "modui_openffa_score", "modui_openffa_hud"};
+        "modui_openffa_score", "modui_openffa_hud",
+        "esports_baseq2", "esports_opentdm", "esports_openffa", "esports_opentdm_x"};
+    static font_picker_t pickers[q_countof(targets) * 2];
     for (int i = 0; i < q_countof(pickers); i++) {
         font_picker_t *p = &pickers[i];
         const char *target = targets[i / 2];

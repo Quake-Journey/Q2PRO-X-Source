@@ -21,7 +21,10 @@ def main():
     end = main_c.index('\n}', begin.end()) + 2
     route = main_c[begin.start():end]
     allocation = re.search(r'bool need_scene = .*?;', texture, re.S).group(0)
-    cvars = sorted(set(re.findall(r'\b(gl_\w+)->', route + allocation)))
+    header = (ROOT/'src/refresh/gl.h').read_text('utf-8')
+    effects = '\n'.join(re.findall(r'static inline int R_Effective(?:Bloom|RenderScale|Waterwarp)\(void\)\n\{[^}]*\}',header))
+    mode_enum = re.search(r'typedef enum \{[^}]+\} esports_mode_t;', (ROOT/'inc/client/esports.h').read_text('utf-8')).group()
+    cvars = sorted(set(re.findall(r'\b(gl_\w+)->', route + allocation + effects)))
     avfx = sorted(set(re.findall(r'\bavfx_\w+', allocation)))
     prefix = '''
 #include <stdbool.h>
@@ -38,8 +41,9 @@ static bool R_AvfxGrass_SSAAWanted(void) { return grass_on; }
 '''
     prefix += '\n'.join(f'static cvar_t v_{v}, *{v} = &v_{v};' for v in cvars)
     prefix += '\n' + '\n'.join(f'static bool {v};' for v in avfx)
+    prefix += '\n' + mode_enum + '\nstatic esports_mode_t cl_esports_mode;\n' + effects
     reset = '\n'.join(f'memset(&v_{v}, 0, sizeof(v_{v}));' for v in cvars)
-    reset += '\ngl_post_contrast->value=1; gl_render_scale->integer=100;\n'
+    reset += '\ncl_esports_mode=ESPORTS_OFF; gl_post_contrast->value=1; gl_render_scale->integer=100;\n'
     reset += 'gamma_on=postfx_on=hdr_on=lens_on=grass_on=gl_static.true_hdr_surface=false;\n'
     reset += '\n'.join(f'{v}=false;' for v in avfx)
     cases = [
@@ -57,6 +61,9 @@ static bool R_AvfxGrass_SSAAWanted(void) { return grass_on; }
         ('grass supersampling', 'grass_on=true;', True),
         ('render scale only', 'gl_render_scale->integer=200;', True),
         ('bloom only', 'gl_bloom->integer=1;', True),
+        ('maximum discards render scale/bloom/warp', 'cl_esports_mode=ESPORTS_MAXIMUM; gl_bloom->integer=2; gl_render_scale->integer=150; gl_waterwarp->integer=1;', False),
+        ('balance discards bloom', 'cl_esports_mode=ESPORTS_BALANCED; gl_bloom->integer=2;', False),
+        ('maximum preserves display gamma', 'cl_esports_mode=ESPORTS_MAXIMUM; gamma_on=true;', True),
         ('water warp only', 'gl_waterwarp->integer=1;', True),
     ] + [(v, f'{v}=true;', True) for v in avfx]
     tests = '\n'.join(f'reset(); {setup} check("{name}", {str(expected).lower()});'

@@ -118,6 +118,10 @@ float ModUI_HudScale(void)
 {
     int p=profile();return p<0?1.f:user_scale(profiles[p].hud_scale);
 }
+float ModUI_FittedHudScale(int width, int height)
+{
+    return min(ModUI_HudScale(), max(1.0f, min(width / 320.0f, height / 240.0f)));
+}
 static bool playback(void)
 {
     if(cls.demo.playback) return true;

@@ -118,7 +118,7 @@ static uint32_t cb_codepoint_tolower(uint32_t cp)
 /* UTF-8-aware case-insensitive substring search.  Walks both haystack
  * and needle codepoint-by-codepoint, applying the Cyrillic/ASCII fold
  * above to each codepoint before comparing.  Empty needle = match. */
-bool CBQ_ContainsCI(const char *s, const char *needle)
+static bool contains_ci(const char *s, const char *needle, bool fold_yo)
 {
     if (!needle || !*needle) return true;
     if (!s || !*s)           return false;
@@ -131,6 +131,10 @@ bool CBQ_ContainsCI(const char *s, const char *needle)
             if (!*hp) { ok = false; break; }
             uint32_t a = cb_codepoint_tolower(UTF8_ReadCodePoint(&hp));
             uint32_t b = cb_codepoint_tolower(UTF8_ReadCodePoint(&np));
+            if (fold_yo) {
+                if (a == 0x451) a = 0x435;
+                if (b == 0x451) b = 0x435;
+            }
             if (a != b) { ok = false; break; }
         }
         if (ok) return true;
@@ -139,6 +143,9 @@ bool CBQ_ContainsCI(const char *s, const char *needle)
     }
     return false;
 }
+
+bool CBQ_ContainsCI(const char *s, const char *needle) { return contains_ci(s, needle, false); }
+bool CBQ_ContainsFAQ(const char *s, const char *needle) { return contains_ci(s, needle, true); }
 
 void CBQ_AddRussian(cb_query_t *q)
 {

@@ -1394,7 +1394,7 @@ static drawshadow_t cull_shadow(const model_t *model)
     const cplane_t *plane;
     float radius, w;
 
-    if (!gl_shadows->integer)
+    if (cl_esports_mode != ESPORTS_OFF || !gl_shadows->integer)
         return SHADOW_NO;
 
     if (glr.ent->flags & (RF_WEAPONMODEL | RF_NOSHADOW))
@@ -6405,7 +6405,7 @@ static void draw_alias_mesh(const model_t *model,
     if (skin->texnum2 && !strip_glow)
         state |= GLS_GLOWMAP_ENABLE;
 
-    if (glr.framebuffer_bound && glr.framebuffer_bloom_on && gl_bloom->integer && !strip_bloom) {
+    if (glr.framebuffer_bound && glr.framebuffer_bloom_on && R_EffectiveBloom() && !strip_bloom) {
         state |= GLS_BLOOM_GENERATE;
         /* Q2PRO-X 2026-04-27 v9.3 — extend bloom-shell trigger to
          * RF_VIS_TINT so tint pass also contributes to bloom over

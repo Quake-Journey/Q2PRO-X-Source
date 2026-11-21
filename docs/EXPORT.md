@@ -1,10 +1,10 @@
 # About this repository
 
-This repository is a clean developer copy of the accepted **Q2PRO-X 1.6 HF7 by
+This repository is a clean developer copy of the accepted **Q2PRO-X 1.6 HF8 by
 ly** client source. It starts a new history; the internal development and
 recovery repositories remain authoritative and are not linked from here.
 
-* Accepted HF7 source commit: `e4658ae64206433e9b5e5e6d9dda9c902a5c54d8`.
+* Accepted HF8 source commit: `d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca`.
 * Every file of this tree is listed in `EXPORT_MANIFEST.json` with size,
   SHA-256, purpose and provenance (the source Git blob, an export transform,
   or an export-authored file).
@@ -55,3 +55,5 @@ history of this repository only grows.
   and the maintained checks in `tools/checks.json` pass.
 * Tree, history and both release assets (including nested PAK/ZIP members)
   were scanned for credentials and private data before the first push.
+
+The FAQ source index records hashes of cited external documents. The portable checker resolves client references in this checkout and verifies that external citations belong to the reviewed reference index. The distribution embeds only player-facing fields.

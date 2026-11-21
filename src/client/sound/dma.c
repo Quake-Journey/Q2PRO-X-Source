@@ -574,7 +574,7 @@ static void PaintChannels(int endtime)
 
                 // if at end of loop, restart
                 if (ltime >= ch->end) {
-                    if (ch->autosound) {
+                    if (ch->autosound || ch->ambient_layer == MENU_WEATHER_LAYER) {
                         // autolooping sounds always go back to start
                         ch->pos = 0;
                         ch->end = ltime + sc->length;
@@ -1001,7 +1001,7 @@ static void DMA_Update(void)
 
             int layer = loop->layer;
             float vol = loop->volume;
-            weapon_sound_group_t wsg = S_ClassifyWeaponSound(sfx->name);
+            weapon_sound_group_t wsg = layer == MENU_WEATHER_LAYER ? WSG_INTERFACE : S_ClassifyWeaponSound(sfx->name);
             if (wsg == WSG_NONE)
                 wsg = WSG_AMBIENT;
             vol *= S_GetWeaponGain(wsg);

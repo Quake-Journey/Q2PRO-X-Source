@@ -1,5 +1,6 @@
 /* Global named-player rules. No network state is ever rewritten. */
 #include "player_appearance.h"
+#include "client/esports.h"
 
 typedef struct {
     cvar_t *enabled, *label, *names, *skin, *color;
@@ -151,6 +152,7 @@ const clientinfo_t *PA_Clientinfo(int client_slot)
 
 bool PA_Color(int client_slot, color_t *out)
 {
+    if (cl_esports_mode == ESPORTS_MAXIMUM) return false;
     int i = PA_Match(client_slot);
     if (i < 0 || !rules[i].has_color) return false;
     if (out) *out = rules[i].tint;

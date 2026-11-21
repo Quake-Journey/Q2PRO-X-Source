@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 // cl.input.c  -- builds an intended movement command to send to the server
 
+#include "client/esports.h"
 #include "client.h"
 #include "mod_ui.h"
 #include "network_god.h"
@@ -630,6 +631,7 @@ static void KeyDown(kbutton_t *b)
         b->downtime = com_eventTime - 100;
     }
 
+    if (Cmd_Argv(1)[0]) CL_EsportsInput();
     b->state |= 1 + 2;    // down + impulse down
     mv_key_event(b, Q_atoi(c) ? b->downtime : com_eventTime, true);
 }
@@ -672,6 +674,7 @@ static void KeyUp(kbutton_t *b)
         b->msec += uptime - b->downtime;
     }
 
+    CL_EsportsInput();
     b->state &= ~1;        // now up
     mv_key_event(b, uptime ? uptime : com_eventTime, false);
 }
@@ -918,6 +921,7 @@ static void CL_MouseMove_Q2PRO(void)
         return;
     }
 
+    if (dx || dy) CL_EsportsInput();
     if (m_filter->integer) {
         mx = (dx + input.old_dx) * 0.5f;
         my = (dy + input.old_dy) * 0.5f;
@@ -1007,6 +1011,7 @@ static void CL_MouseMove_R1Q2(void)
         return;
     }
 
+    if (dx || dy) CL_EsportsInput();
     if (m_filter->integer) {
         mx = (dx + input.old_dx) * 0.5f;
         my = (dy + input.old_dy) * 0.5f;

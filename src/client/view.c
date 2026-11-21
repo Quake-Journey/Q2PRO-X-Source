@@ -18,6 +18,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 // cl_view.c -- player rendering positioning
 
 #include "client.h"
+#include "client/esports.h"
 #include "avfx.h"        /* CL_AVFX_PointInNoContactVolume — no-contact overlay gate */
 #include "vis_items.h"
 #include "item_jelly.h"
@@ -1003,7 +1004,7 @@ void V_AddLight(const vec3_t org, float intensity, float r, float g, float b)
 {
     dlight_t    *dl;
 
-    if (r_numdlights >= MAX_DLIGHTS)
+    if (cl_esports_mode == ESPORTS_MAXIMUM || r_numdlights >= MAX_DLIGHTS)
         return;
     dl = &r_dlights[r_numdlights++];
     VectorCopy(org, dl->origin);

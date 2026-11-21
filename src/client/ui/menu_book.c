@@ -36,7 +36,7 @@ static struct {
     bool centering;
     bool transitioning, back, drawer, reveal_active, focus;
 } book;
-static vrect_t canvas, saved_viewport;
+static vrect_t canvas, saved_viewport, active_tab_face;
 static bool viewport_changed;
 
 void UI_MenuBookInit(void)
@@ -520,6 +520,7 @@ static void Book_DrawTab(int x, int y, int width, int height,
 
     R_DrawFill32(x + 1, y + 2, width - 1, height, MakeColor(0, 0, 0, a / 2));
     R_DrawFill32(x + 1, y, width - 2, height, face);
+    UI_WeatherPanelLight(x+1,y,width-2,height);
     R_DrawFill32(x + 1, y, width - 2, 1, rim);
     R_DrawFill32(x + 1, y + height - 2, width - 2, 2, MakeColor(0, 0, 0, a / 3));
     R_DrawFill32(x, y + 1, 1, height - 2, rim);
@@ -618,6 +619,14 @@ static void Book_DrawBookmarks(const book_layout_t *layout)
         bool focused = book.focus && i == book.cursor;
         Book_DrawTab(t.x, t.y + 1, t.width, t.height - 3, tab->active, hot || focused,
                      max(layout->compact ? .86f : .45f, opacity));
+        if (i == layout->active) {
+            int left = Q_rint(max(t.x, clip.left) / layout->ratio);
+            int top = Q_rint(max(t.y + 1, clip.top) / layout->ratio);
+            int right = Q_rint(min(t.x + t.width, clip.right) / layout->ratio);
+            int bottom = Q_rint(min(t.y + t.height - 2, clip.bottom) / layout->ratio);
+            if (right > left && bottom > top)
+                active_tab_face = (vrect_t){left, top, right - left, bottom - top};
+        }
         if (i == layout->active || focused) {
             int x = t.x, y = t.y + 2;
             if (layout->side == 1) x += t.width - 3;
@@ -708,6 +717,7 @@ static void Book_DrawTransition(void)
 
 void UI_MenuBookDraw(void)
 {
+    active_tab_face = (vrect_t){0};
     R_BookEndCapture();
     if (uis.activeMenu && Book_PageEnabled())
         Book_DrawTransition();
@@ -732,21 +742,19 @@ void UI_MenuBookDraw(void)
     }
 }
 
+static vrect_t Book_TraceSource(void)
+{
+    return active_tab_face;
+}
+
 static void Book_Activate(const book_layout_t *layout, int index)
 {
     const book_tab_t *tab = &layout->tabs[index];
-    vrect_t dock = Book_TabRect(layout, index);
-    vrect_t source = {Q_rint(dock.x/layout->ratio), Q_rint(dock.y/layout->ratio),
-                      Q_rint(dock.width/layout->ratio), Q_rint(dock.height/layout->ratio)};
-    if (dock.x+dock.width<=layout->rail.x || dock.x>=layout->rail.x+layout->rail.width ||
-        dock.y+dock.height<=layout->rail.y || dock.y>=layout->rail.y+layout->rail.height)
-        source=(vrect_t){0};
     int level=tab->level;
-    float old_scale = uis.scale;
     if (tab->active) {
         while (uis.menuDepth > level + 2)
             UI_PopMenu();
-        UI_TraceStart(UI_TraceRescale(source,old_scale), NULL);
+        UI_TraceStart(Book_TraceSource, NULL);
         book.drawer = book.focus;
         return;
     }
@@ -772,7 +780,7 @@ static void Book_Activate(const book_layout_t *layout, int index)
             continue;
         Menu_SetFocus(item);
         book.drawer = book.focus;
-        UI_TraceLink(UI_TraceRescale(source,old_scale),target);
+        UI_TraceLink(Book_TraceSource,target);
         if (!UI_OTXBookOpenTable(item)) UI_StartSound(Menu_SelectItem(owner));
         return;
     }

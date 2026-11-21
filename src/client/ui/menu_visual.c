@@ -21,11 +21,10 @@ static crosshair_sample_t before;
 static struct {
     menuFrameWork_t *menu;
     menuCommon_t *row;
-    vrect_t source;
+    ui_trace_source_t source, pending_source;
     unsigned start;
     char pending[MAX_QPATH];
     unsigned requested;
-    float source_scale;
 } trace;
 
 static int width(void) { return Q_rint(scr_present.width * uis.scale); }
@@ -86,7 +85,7 @@ void UI_VisualPage(menuFrameWork_t *menu)
     if (have_before) SCR_GetMenuCrosshair(&before);
     if (menu && menu->name && trace.pending[0] && !strcmp(trace.pending,menu->name) &&
         uis.realtime-trace.requested<1000) {
-        UI_TraceStart(UI_TraceRescale(trace.source,trace.source_scale),NULL);
+        UI_TraceStart(trace.pending_source,NULL);
     }
     trace.pending[0]=0;
 }
@@ -269,7 +268,7 @@ static void open_pick(void)
         menuCommon_t *it=dest->items[i];
         if (it->type==MTYPE_SLIDER && ((menuSlider_t *)it)->cvar==cv && UI_IsItemSelectable(it)) {
             Menu_SetFocus(it);
-            UI_TraceStart((vrect_t){0},it);
+            UI_TraceStart(NULL,it);
             break;
         }
     }
@@ -367,16 +366,10 @@ void UI_VisualDraw(void)
     }
 }
 
-void UI_TraceStart(vrect_t source,menuCommon_t *row)
+void UI_TraceStart(ui_trace_source_t source,menuCommon_t *row)
 {
     if (!trace_enabled->integer || !uis.activeMenu) return;
     trace.menu=uis.activeMenu; trace.source=source; trace.row=row; trace.start=uis.realtime;
-}
-
-vrect_t UI_TraceRescale(vrect_t r,float from_scale)
-{
-    float k=uis.scale/from_scale;
-    return (vrect_t){Q_rint(r.x*k),Q_rint(r.y*k),Q_rint(r.width*k),Q_rint(r.height*k)};
 }
 
 void UI_TraceMenuLink(menuCommon_t *item)
@@ -385,14 +378,13 @@ void UI_TraceMenuLink(menuCommon_t *item)
     const char *dest=UI_MenuLinkTarget(item);
     if (!dest || (!strcmp(trace.pending,dest) && uis.realtime-trace.requested<1000)) return;
     // The old row is replaced by the new page. Mark the destination only.
-    UI_TraceLink((vrect_t){0},dest);
+    UI_TraceLink(NULL,dest);
 }
 
-void UI_TraceLink(vrect_t source,const char *dest)
+void UI_TraceLink(ui_trace_source_t source,const char *dest)
 {
     if (!trace_enabled->integer || !dest) return;
-    trace.source=source;
-    trace.source_scale=uis.scale;
+    trace.pending_source=source;
     trace.requested=uis.realtime;
     Q_strlcpy(trace.pending,dest,sizeof(trace.pending));
 }
@@ -463,7 +455,7 @@ void UI_TraceDraw(const vrect_t *obstacles,int count)
             break;
         }
     }
-    vrect_t canvas=UI_MenuBookViewport(),src=trace.source;
+    vrect_t canvas=UI_MenuBookViewport();
     page.x+=canvas.x; page.y+=canvas.y;
     int elapsed=uis.realtime-trace.start;
     int alpha=min(255,(1500-elapsed)*255/400);
@@ -474,7 +466,9 @@ void UI_TraceDraw(const vrect_t *obstacles,int count)
         int x=page.x+Q_rint(travel*min(1.f,elapsed/860.f));
         R_DrawFill32(x,page.y-1,gleam,3,MakeColor(255,255,255,alpha));
     }
-    if (row || !src.width) return;
+    if (row || !trace.source) return;
+    vrect_t src=trace.source();
+    if (src.width < 2 || src.height < 2) return;
     trace_frame(src,alpha,true);
     int sx=src.x+src.width/2, sy=src.y+src.height/2;
     int ex=Q_clip(sx,page.x,page.x+page.width-1), ey=Q_clip(sy,page.y,page.y+page.height-1);

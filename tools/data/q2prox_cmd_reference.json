@@ -2376,6 +2376,17 @@
   "usage": "cl_avfx_preset_set_music_custom_name <1..6> [name]"
  },
  {
+  "name": "cl_esports_status",
+  "user": true,
+  "group": "G_HUD",
+  "risk": "R_INFO",
+  "title_en": "Esports session status",
+  "title_ru": "Состояние киберспортивного режима",
+  "en": "Prints the active mod, session preset, latency meter state and the latest available engine timings in milliseconds.",
+  "ru": "Выводит активный мод, пресет сессии, состояние индикатора и последние доступные измерения движка в миллисекундах.",
+  "usage": "cl_esports_status"
+ },
+ {
   "name": "cl_gamedir_fixture",
   "user": false,
   "group": null,
@@ -2745,9 +2756,9 @@
   "risk": "R_SESS",
   "title_en": "Open the Cvar Browser",
   "title_ru": "Открыть браузер настроек",
-  "en": "Opens the Cvar Browser to search settings and commands. Search keeps the original text and also checks English-key interpretations from installed keyboard layouts. Russian-layout text is supported even after pasting or switching layouts. Russian names and descriptions remain searchable.",
-  "ru": "Открывает браузер настроек и команд. Поиск сохраняет исходный текст и дополнительно проверяет английские варианты по расположению клавиш установленных раскладок. Русская раскладка учитывается также при вставке и после смены языка: цкшеу найдёт writeconfig. Поиск русских названий и описаний сохраняется.",
-  "usage": "cvar_browser"
+  "en": "Opens the Cvar Browser to search settings and commands. Search keeps the original text and also checks English-key interpretations from installed keyboard layouts. Russian-layout text is supported even after pasting or switching layouts. Russian names and descriptions remain searchable. Add faq to open the questions tab.",
+  "ru": "Открывает браузер настроек и команд. Поиск сохраняет исходный текст и дополнительно проверяет английские варианты по расположению клавиш установленных раскладок. Русская раскладка учитывается также при вставке и после смены языка: цкшеу найдёт writeconfig. Поиск русских названий и описаний сохраняется. Аргумент faq открывает вкладку ЧаВо.",
+  "usage": "cvar_browser [faq]"
  },
  {
   "name": "cvar_browser_avfx_doc_audit",
@@ -2811,9 +2822,9 @@
   "risk": "R_SESS",
   "title_en": "Open the Cvar Browser",
   "title_ru": "Открыть браузер настроек",
-  "en": "Opens the Cvar Browser; same as cvar_browser. Search includes English keyboard-layout alternatives while keeping the original query and Russian metadata matches.",
-  "ru": "Открывает браузер настроек; то же, что cvar_browser. Поиск также учитывает английские варианты раскладки, сохраняя исходный запрос и поиск русских названий и описаний.",
-  "usage": "cvar_browser_open"
+  "en": "Opens the Cvar Browser; same as cvar_browser. Search includes English keyboard-layout alternatives while keeping the original query and Russian metadata matches. Add faq to open the questions tab.",
+  "ru": "Открывает браузер настроек; то же, что cvar_browser. Поиск также учитывает английские варианты раскладки, сохраняя исходный запрос и поиск русских названий и описаний. Аргумент faq открывает вкладку ЧаВо.",
+  "usage": "cvar_browser_open [faq]"
  },
  {
   "name": "cvar_browser_resume",
@@ -2844,9 +2855,9 @@
   "risk": "R_SESS",
   "title_en": "Open settings help",
   "title_ru": "Открыть справку по настройкам",
-  "en": "Opens the Cvar Browser with descriptions of settings and commands; same as cvar_browser. Arguments are ignored.",
-  "ru": "Открывает браузер настроек с описаниями настроек и команд; то же, что cvar_browser. Аргументы не учитываются.",
-  "usage": "cvar_help"
+  "en": "Opens the Cvar Browser with descriptions of settings and commands; same as cvar_browser. Arguments are ignored. Add faq to open the questions tab.",
+  "ru": "Открывает браузер настроек с описаниями настроек и команд; то же, что cvar_browser. Аргументы не учитываются. Аргумент faq открывает вкладку ЧаВо.",
+  "usage": "cvar_help [faq]"
  },
  {
   "name": "cvar_session_only_info",
@@ -3353,6 +3364,28 @@
   "en": "Sends Russian text to the configured online translator and puts the English result into the console or chat prompt for you to send with Enter; -team targets team chat. Nothing is sent automatically.",
   "ru": "Отправляет русский текст настроенному онлайн-переводчику и вставляет английский перевод в строку консоли или чата, чтобы вы отправили его Enter; -team — для командного чата. Сам ничего не отправляет.",
   "usage": "en [-team] <Russian text>"
+ },
+ {
+  "name": "esports_hud_edit",
+  "user": true,
+  "group": "G_HUD",
+  "risk": "R_SESS",
+  "title_en": "Move the latency meter",
+  "title_ru": "Переместить индикатор задержки",
+  "en": "With a menu open, drag the latency meter for the named mod. Press Enter or Esc to return.",
+  "ru": "При открытом меню позволяет перетащить индикатор задержки выбранного мода. Enter или Esc возвращает в меню.",
+  "usage": "esports_hud_edit <baseq2|opentdm|opentdm-x|openffa>"
+ },
+ {
+  "name": "esports_hud_reset",
+  "user": true,
+  "group": "G_HUD",
+  "risk": "R_FILE",
+  "title_en": "Reset latency meter position",
+  "title_ru": "Сбросить положение индикатора задержки",
+  "en": "Restores the named mod’s meter to its bottom-right position. The other mod profiles retain their positions.",
+  "ru": "Возвращает индикатор выбранного мода в правый нижний угол. Положение в других модах сохраняется.",
+  "usage": "esports_hud_reset <baseq2|opentdm|opentdm-x|openffa>"
  },
  {
   "name": "fog",
@@ -4068,6 +4101,28 @@
   "en": "Starts a local server on the map with a full restart. If a game is already running it only warns and suggests gamemap, unless you add force or set sv_allow_map.",
   "ru": "Запускает локальный сервер на карте с полным перезапуском. Если игра уже идёт, только предупреждает и советует gamemap, если не добавить force или не задать sv_allow_map.",
   "usage": "map <mapname> [force]"
+ },
+ {
+  "name": "menu_pick_screen",
+  "user": true,
+  "group": "G_UI",
+  "risk": "R_SESS",
+  "title_en": "Pick a setting on screen",
+  "title_ru": "Выбрать настройку на экране",
+  "en": "With an in-game menu open and the screen picker enabled, click a model, crosshair, view weapon or HUD to open its settings.",
+  "ru": "При открытом меню на карте и включённом выборе на экране щёлкни по модели, прицелу, оружию или HUD для перехода к его настройкам.",
+  "usage": "menu_pick_screen"
+ },
+ {
+  "name": "menu_compare_crosshair",
+  "user": true,
+  "group": "G_UI",
+  "risk": "R_SESS",
+  "title_en": "Compare crosshair changes",
+  "title_ru": "Сравнить изменения прицела",
+  "en": "From the crosshair settings page, compare its saved entry appearance with the current preview when comparison is enabled.",
+  "ru": "На странице настроек прицела при включённом сравнении показывает рядом исходный вид при входе и текущий результат.",
+  "usage": "menu_compare_crosshair"
  },
  {
   "name": "modhelp_next",

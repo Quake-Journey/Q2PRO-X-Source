@@ -22,6 +22,8 @@ itself.
 #include "client.h"
 #include "live_item_timers.h"
 #include "live_item_timer_auth.h"
+#include "common/q2prox_modcfg_catalog.h"
+#include "mod_ui.h"
 
 /* Archived + mod-local: item timing policy is mod/server-rules
  * dependent, so it belongs to the Q2PRO-X per-mod cfg (TZ inherited
@@ -93,9 +95,7 @@ static const lit_item_t lit_items[] = {
 
 #define LIT_MAX_SPAWNS   256   /* BSP spawn records per map                 */
 #define LIT_MAX_TIMERS   48    /* simultaneous active timers                */
-/* OpenFFA/OpenTDM reserve the top-right HUD through y=74 for their
- * Frags/Rank/Time block.  Auto placement starts below it with a 6 px gap;
- * explicit per-user X/Y values remain authoritative. */
+/* Keep the established auto row independently of the mod's own HUD zoom. */
 #define LIT_HUD_AUTO_Y        Q2PX_MOD_HUD_TOPRIGHT_INSET
 
 static int lit_find_id(const char *id);
@@ -2216,10 +2216,26 @@ static int lit_sort_cap(int *order, int n, unsigned now)
     return n;
 }
 
-/* Draw one horizontal strip of `n` timers. x_req < 0 = right-align in the HUD.
- * Returns the strip's total height (icon row + optional label row) so the
- * split-mode caller can stack auto-positioned strips. */
-static int lit_draw_strip(const int *order, int n, int x_req, int y0,
+static int lit_mod_column_width(int width, int height)
+{
+    q2px_modcfg_target_t mod;
+    if (!Q2PROX_ModCfgTargetFromGameDir(cl.gamedir, &mod))
+        return 0;
+
+    /* Leftmost xr fields in the top-right statusbar: Frags/Rank/Time in
+     * OpenFFA, score and Timeout in both TDM versions. */
+    int column;
+    switch (mod) {
+    case Q2PX_MODCFG_TARGET_OPENFFA:   column = 44; break;
+    case Q2PX_MODCFG_TARGET_OPENTDM:
+    case Q2PX_MODCFG_TARGET_OPENTDM_X: column = 58; break;
+    default: return 0;
+    }
+    return (int)ceilf(column * ModUI_FittedHudScale(width, height));
+}
+
+/* Return the occupied height so the next automatic group stacks below it. */
+static int lit_draw_strip(const int *order, int n, int x_req, int y_start,
                           int hud_width, int hud_height, int font_pic, unsigned now)
 {
     if (n <= 0)
@@ -2238,13 +2254,17 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y0,
     int  label_h = labels ? (LIT_CHAR_H + 3) : 0;
     int  total_h = cell_h + label_h;
 
-    int strip_w = n * cell_w + (n - 1) * gap;
+    int inset = x_req < 0 ? lit_mod_column_width(hud_width, hud_height) : 0;
+    int right = hud_width - inset - 8;
+    int columns = inset ? Q_clip((right + gap) / (cell_w + gap), 1, n) : n;
+    int rows = (n + columns - 1) / columns;
+    int strip_w = columns * cell_w + (columns - 1) * gap;
+    int strip_h = rows * total_h + (rows - 1) * gap;
     int x0 = x_req;
-    if (x0 < 0) x0 = hud_width - strip_w - 8;   /* auto: right-aligned */
+    if (x0 < 0) x0 = right - strip_w;
     if (x0 > hud_width - strip_w) x0 = hud_width - strip_w;
     if (x0 < 0) x0 = 0;
-    if (y0 > hud_height - total_h) y0 = hud_height - total_h;
-    if (y0 < 0) y0 = 0;
+    y_start = max(0, min(y_start, hud_height - strip_h));
 
     float alpha = cl_it_hud_alpha ? Cvar_ClampValue(cl_it_hud_alpha, 0, 1) : 1.0f;
     uint8_t a8 = (uint8_t)(alpha * 255.0f + 0.5f);
@@ -2253,7 +2273,8 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y0,
     for (int k = 0; k < n; k++) {
         const lit_timer_t *t = &lit.timers[order[k]];
         int item_idx = t->item_idx;
-        int cx = x0 + k * (cell_w + gap);
+        int cx = x0 + (k % columns) * (cell_w + gap);
+        int y0 = y_start + (k / columns) * (total_h + gap);
 
         /* accent color: explicit cl_it_<id>_color if set, else the item's
          * natural default color (Red Armor = red, etc.) */
@@ -2409,7 +2430,7 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y0,
         R_SetColor(col);
         R_DrawString(lx, ly, 0, MAX_STRING_CHARS, label, font_pic);
     }
-    return total_h;
+    return strip_h;
 }
 
 void LiveIT_DrawHUD(int hud_width, int hud_height, int font_pic)

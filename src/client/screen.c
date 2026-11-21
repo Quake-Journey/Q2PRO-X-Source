@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 // cl_scrn.c -- master for refresh, status bar, console, chat, notify, etc
 
+#include "client/esports.h"
 #include "client.h"
 #include "mod_ui.h"
 #include "menu_colors.h"
@@ -893,7 +894,7 @@ typedef struct { int width,height;float scale; } modhud_scope_t;
 static modhud_scope_t SCR_BeginModHud(void)
 {
     modhud_scope_t saved={scr.hud_width,scr.hud_height,scr.hud_scale};
-    float zoom=min(ModUI_HudScale(),max(1.f,min(saved.width/320.f,saved.height/240.f)));
+    float zoom=ModUI_FittedHudScale(saved.width, saved.height);
     if(zoom!=1.f) {
         scr.hud_width=Q_rint(saved.width/zoom);scr.hud_height=Q_rint(saved.height/zoom);
         scr.hud_scale=saved.scale/zoom;R_SetScale(scr.hud_scale);
@@ -6096,6 +6097,7 @@ void SCR_UpdateScreen(void)
     SCR_DrawActive();
 
     // Optional live-timer HUD below the translucent menu.
+    UI_WeatherDraw(cls.realtime);
     SCR_DrawLiveItemTimersMenuLayer();
 
     /* Startup Intro presentation is split around the complete ordinary menu.
@@ -6119,6 +6121,7 @@ void SCR_UpdateScreen(void)
     // based on cl_laghax_hud_pillarbox_workspace, applies OLED UI alpha,
     // draws the edit-mode outline when active.
     SCR_DrawLaghaxTopLevel();
+    CL_EsportsDraw(scr.font_pic);
     SCR_DrawNetworkGodHudTopLevel();
 
     // Q2PRO-X 1.0 passive OpenTDM Team HUD — same wrapper shape, own

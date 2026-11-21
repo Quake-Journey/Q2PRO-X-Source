@@ -873,7 +873,256 @@ static const char *const ru_avfxi[] = { "\xe8\xed\xf4\xee\x61\x76\x66\x78", "\x6
 #define A_NOOP      Q2PROX_QCMD_ACTION_SELF_NOOP
 #define A_COMMAND   Q2PROX_QCMD_ACTION_COMMAND
 
+static const char *const en_esports[] = { "esports", NULL };
+static const char *const ru_esports[] = { "\xea\xe8\xe1\xe5\xf0", "\xea\xe8\xe1\xe5\xf0\xf1\xef\xee\xf0\xf2", NULL };
+static const char *const en_modhud[] = { "modhud", NULL };
+static const char *const ru_modhud[] = { "\xf5\xf3\xe4\xec\xee\xe4\xe0", NULL };
+static const char *const en_modsettings[] = { "modsettings", NULL };
+static const char *const ru_modsettings[] = { "\xec\xee\xe4\xfb\xed\xe0\xf1\xf2\xf0\xee\xe9\xea\xe8", NULL };
+static const char *const en_menuthemes[] = { "menuthemes", "orbital", NULL };
+static const char *const ru_menuthemes[] = { "\xe0\xed\xe8\xec\xe0\xf6\xe8\xe8", "\xee\xf0\xe1\xe8\xf2\xfb", "\xf2\xe5\xec\xfb\xec\xe5\xed\xfe", "\xef\xee\xe3\xee\xe4\xe0", NULL };
+static const char *const en_modconfigs[] = { "modconfigs", NULL };
+static const char *const ru_modconfigs[] = { "\xea\xee\xed\xf4\xe8\xe3\xe8\xec\xee\xe4\xee\xe2", NULL };
+static const char *const en_modellight[] = { "modellight", NULL };
+static const char *const ru_modellight[] = { "\xf1\xe2\xe5\xf2\xec\xee\xe4\xe5\xeb\xe5\xe9", NULL };
+static const char *const en_presets[] = { "presets", NULL };
+static const char *const ru_presets[] = { "\xef\xf0\xe5\xf1\xe5\xf2\xfb", NULL };
+static const char *const en_menutabs[] = { "menutabs", NULL };
+static const char *const ru_menutabs[] = { "\xe7\xe0\xea\xeb\xe0\xe4\xea\xe8", "\xe8\xe7\xe1\xf0\xe0\xed\xed\xee\xe5", NULL };
+static const char *const en_visualtools[] = { "visualtools", NULL };
+static const char *const ru_visualtools[] = { "\xe8\xed\xf1\xf2\xf0\xf3\xec\xe5\xed\xf2\xfb", NULL };
+static const char *const en_mymenu[] = { "mymenu", NULL };
+static const char *const ru_mymenu[] = { "\xec\xee\xb8\xec\xe5\xed\xfe", "\xec\xee\xe5\xec\xe5\xed\xfe", NULL };
+static const char *const en_menusettings[] = { "menusettings", NULL };
+static const char *const ru_menusettings[] = { "\xed\xe0\xf1\xf2\xf0\xee\xe9\xea\xe8\xec\xe5\xed\xfe", NULL };
+static const char *const en_colorthemes[] = { "colorthemes", NULL };
+static const char *const ru_colorthemes[] = { "\xf6\xe2\xe5\xf2\xee\xe2\xfb\xe5\xf2\xe5\xec\xfb", NULL };
+static const char *const en_worldstyle[] = { "worldstyle", NULL };
+static const char *const ru_worldstyle[] = { "\xf3\xef\xf0\xee\xf9\xe5\xed\xe8\xe5", NULL };
+static const char *const en_itemmotion[] = { "itemmotion", NULL };
+static const char *const ru_itemmotion[] = { "\xef\xf0\xe5\xe4\xec\xe5\xf2\xfb", NULL };
+static const char *const en_serverrate[] = { "serverrate", NULL };
+static const char *const ru_serverrate[] = { "\xf7\xe0\xf1\xf2\xee\xf2\xe0", NULL };
+static const char *const en_smoothing[] = { "smoothing", NULL };
+static const char *const ru_smoothing[] = { "\xf1\xe3\xeb\xe0\xe6\xe8\xe2\xe0\xed\xe8\xe5", NULL };
+static const char *const en_createserver[] = { "createserver", NULL };
+static const char *const ru_createserver[] = { "\xf1\xee\xe7\xe4\xe0\xf2\xfc\xf1\xe5\xf0\xe2\xe5\xf0", NULL };
+static const char *const en_duelbots[] = { "duelbots", NULL };
+static const char *const ru_duelbots[] = { "\xe4\xf3\xfd\xeb\xfc\xe1\xee\xf2\xfb", NULL };
+static const char *const en_contacts[] = { "contacts", NULL };
+static const char *const ru_contacts[] = { "\xea\xee\xed\xf2\xe0\xea\xf2\xfb", NULL };
+static const char *const en_contactpresets[] = { "contactpresets", NULL };
+static const char *const ru_contactpresets[] = { "\xef\xf0\xe5\xf1\xe5\xf2\xfb\xea\xee\xed\xf2\xe0\xea\xf2\xee\xe2", NULL };
+static const char *const en_particlecolors[] = { "particlecolors", NULL };
+static const char *const ru_particlecolors[] = { "\xf6\xe2\xe5\xf2\xe0\xf7\xe0\xf1\xf2\xe8\xf6", NULL };
+static const char *const en_lightpresets[] = { "lightpresets", NULL };
+static const char *const ru_lightpresets[] = { "\xef\xf0\xe5\xf1\xe5\xf2\xfb\xf1\xe2\xe5\xf2\xe0", NULL };
+static const char *const en_hdrshots[] = { "hdrshots", NULL };
+static const char *const ru_hdrshots[] = { "\xf5\xe4\xf0\xf1\xed\xe8\xec\xea\xe8", NULL };
+static const char *const en_soundbridge[] = { "soundbridge", NULL };
+static const char *const ru_soundbridge[] = { "\xe7\xe2\xf3\xea\xee\xe2\xee\xe9\xec\xee\xf1\xf2", NULL };
+static const char *const en_translator[] = { "translator", NULL };
+static const char *const ru_translator[] = { "\xef\xe5\xf0\xe5\xe2\xee\xe4\xf7\xe8\xea", NULL };
+static const char *const en_systemkeys[] = { "systemkeys", NULL };
+static const char *const ru_systemkeys[] = { "\xf1\xe8\xf1\xf2\xe5\xec\xed\xfb\xe5\xea\xeb\xe0\xe2\xe8\xf8\xe8", NULL };
+static const char *const en_menufonts[] = { "menufonts", NULL };
+static const char *const ru_menufonts[] = { "\xf8\xf0\xe8\xf4\xf2\xfb\xec\xe5\xed\xfe", NULL };
+static const char *const en_consolefonts[] = { "consolefonts", NULL };
+static const char *const ru_consolefonts[] = { "\xf8\xf0\xe8\xf4\xf2\xfb\xea\xee\xed\xf1\xee\xeb\xe8", NULL };
+static const char *const en_browserfonts[] = { "browserfonts", NULL };
+static const char *const ru_browserfonts[] = { "\xf8\xf0\xe8\xf4\xf2\xfb\xe1\xf0\xe0\xf3\xe7\xe5\xf0\xee\xe2", NULL };
+static const char *const en_hudfonts[] = { "hudfonts", NULL };
+static const char *const ru_hudfonts[] = { "\xf8\xf0\xe8\xf4\xf2\xfb\xf5\xf3\xe4", NULL };
+static const char *const en_faq[] = { "faq", NULL };
+static const char *const ru_faq[] = { "\xf7\xe0\xe2\xee", NULL };
+
 static quick_command_internal_t quick_commands[] = {
+    { { "esports", G_MOD_HUD, A_MENU,
+        "/esports", "/кибер",
+        "Esports by mod", "Киберспортивная игра",
+        "Open Esports by mod.", "Открывает раздел «Киберспортивная игра».",
+        NULL, NULL, "pushmenu q2prox_esports", NULL },
+      en_esports, ru_esports },
+    { { "modhud", G_MOD_HUD, A_MENU,
+        "/modhud", "/худмода",
+        "Mod scoreboards and HUD", "Таблицы счёта и HUD модов",
+        "Open Mod scoreboards and HUD.", "Открывает раздел «Таблицы счёта и HUD модов».",
+        NULL, NULL, "pushmenu q2prox_modui", NULL },
+      en_modhud, ru_modhud },
+    { { "modsettings", G_MOD_HUD, A_MENU,
+        "/modsettings", "/модынастройки",
+        "Online mod settings", "Настройки сетевых модов",
+        "Open Online mod settings.", "Открывает раздел «Настройки сетевых модов».",
+        NULL, NULL, "pushmenu q2prox_mods", NULL },
+      en_modsettings, ru_modsettings },
+    { { "menuthemes", G_VISUALS, A_MENU,
+        "/menuthemes", "/анимации",
+        "Animated themes and orbital flights", "Анимационные темы и орбитальные облёты",
+        "Open Animated themes and orbital flights.", "Открывает раздел «Анимационные темы и орбитальные облёты».",
+        NULL, NULL, "pushmenu g_menu_weather", NULL },
+      en_menuthemes, ru_menuthemes },
+    { { "modconfigs", G_MOD_HUD, A_MENU,
+        "/modconfigs", "/конфигимодов",
+        "Mod configuration profiles", "Профили конфигурации модов",
+        "Open Mod configuration profiles.", "Открывает раздел «Профили конфигурации модов».",
+        NULL, NULL, "pushmenu q2prox_modcfg", NULL },
+      en_modconfigs, ru_modconfigs },
+    { { "modellight", G_VISUALS, A_MENU,
+        "/modellight", "/светмоделей",
+        "Lighting by model group", "Освещение групп моделей",
+        "Open Lighting by model group.", "Открывает раздел «Освещение групп моделей».",
+        NULL, NULL, "pushmenu q2prox_model_group_modulation", NULL },
+      en_modellight, ru_modellight },
+    { { "presets", G_VISUALS, A_MENU,
+        "/presets", "/пресеты",
+        "Game presets", "Игровые пресеты",
+        "Open Game presets.", "Открывает раздел «Игровые пресеты».",
+        NULL, NULL, "pushmenu q2prox_presets", NULL },
+      en_presets, ru_presets },
+    { { "menutabs", G_BROWSERS, A_MENU,
+        "/menutabs", "/закладки",
+        "Menu tabs and favorites", "Закладки и избранное меню",
+        "Open Menu tabs and favorites.", "Открывает раздел «Закладки и избранное меню».",
+        NULL, NULL, "pushmenu g_menu_book", NULL },
+      en_menutabs, ru_menutabs },
+    { { "visualtools", G_VISUALS, A_MENU,
+        "/visualtools", "/инструменты",
+        "Visual menu tools", "Визуальные инструменты меню",
+        "Open Visual menu tools.", "Открывает раздел «Визуальные инструменты меню».",
+        NULL, NULL, "pushmenu g_menu_visual_tools", NULL },
+      en_visualtools, ru_visualtools },
+    { { "mymenu", G_BROWSERS, A_MENU,
+        "/mymenu", "/моёменю",
+        "My menus", "Моё меню",
+        "Open My menus.", "Открывает раздел «Моё меню».",
+        NULL, NULL, "pushmenu q2prox_personal", NULL },
+      en_mymenu, ru_mymenu },
+    { { "menusettings", G_BROWSERS, A_MENU,
+        "/menusettings", "/настройкименю",
+        "Menu settings and search", "Настройки меню и поиска",
+        "Open Menu settings and search.", "Открывает раздел «Настройки меню и поиска».",
+        NULL, NULL, "pushmenu g_menu_settings", NULL },
+      en_menusettings, ru_menusettings },
+    { { "colorthemes", G_VISUALS, A_MENU,
+        "/colorthemes", "/цветовыетемы",
+        "Interface colour presets", "Цветовые пресеты интерфейса",
+        "Open Interface colour presets.", "Открывает раздел «Цветовые пресеты интерфейса».",
+        NULL, NULL, "pushmenu g_appearance_presets", NULL },
+      en_colorthemes, ru_colorthemes },
+    { { "worldstyle", G_VISUALS, A_MENU,
+        "/worldstyle", "/упрощение",
+        "Visual simplification", "Визуальное упрощение",
+        "Open Visual simplification.", "Открывает раздел «Визуальное упрощение».",
+        NULL, NULL, "pushmenu q2prox_world_style", NULL },
+      en_worldstyle, ru_worldstyle },
+    { { "itemmotion", G_VISUALS, A_MENU,
+        "/itemmotion", "/предметы",
+        "Item animation", "Анимация предметов",
+        "Open Item animation.", "Открывает раздел «Анимация предметов».",
+        NULL, NULL, "pushmenu q2prox_item_jelly", NULL },
+      en_itemmotion, ru_itemmotion },
+    { { "serverrate", G_GAMEPLAY, A_MENU,
+        "/serverrate", "/частота",
+        "Server update rate", "Серверная частота",
+        "Open Server update rate.", "Открывает раздел «Серверная частота».",
+        NULL, NULL, "pushmenu q2prox_server_rate", NULL },
+      en_serverrate, ru_serverrate },
+    { { "smoothing", G_GAMEPLAY, A_MENU,
+        "/smoothing", "/сглаживание",
+        "Remote player smoothing", "Сглаживание движения игроков",
+        "Open Remote player smoothing.", "Открывает раздел «Сглаживание движения игроков».",
+        NULL, NULL, "pushmenu q2prox_player_smoothing", NULL },
+      en_smoothing, ru_smoothing },
+    { { "createserver", G_GAMEPLAY, A_MENU,
+        "/createserver", "/создатьсервер",
+        "Create a local server", "Создание локального сервера",
+        "Open Create a local server.", "Открывает раздел «Создание локального сервера».",
+        NULL, NULL, "pushmenu startserver", NULL },
+      en_createserver, ru_createserver },
+    { { "duelbots", G_GAMEPLAY, A_MENU,
+        "/duelbots", "/дуэльботы",
+        "OpenTDM-X duel bots", "Дуэльные боты OpenTDM-X",
+        "Open OpenTDM-X duel bots.", "Открывает раздел «Дуэльные боты OpenTDM-X».",
+        NULL, NULL, "otx_menu", NULL },
+      en_duelbots, ru_duelbots },
+    { { "contacts", G_AVFX, A_MENU,
+        "/contacts", "/контакты",
+        "AVFX contact effects", "Контактные эффекты AVFX",
+        "Open AVFX contact effects.", "Открывает раздел «Контактные эффекты AVFX».",
+        NULL, NULL, "pushmenu q2prox_avfx_contact_settings", NULL },
+      en_contacts, ru_contacts },
+    { { "contactpresets", G_AVFX, A_MENU,
+        "/contactpresets", "/пресетыконтактов",
+        "AVFX contact presets", "Пресеты контактных эффектов AVFX",
+        "Open AVFX contact presets.", "Открывает раздел «Пресеты контактных эффектов AVFX».",
+        NULL, NULL, "pushmenu q2prox_avfx_contact_presets", NULL },
+      en_contactpresets, ru_contactpresets },
+    { { "particlecolors", G_VISUALS, A_MENU,
+        "/particlecolors", "/цветачастиц",
+        "Particle colours", "Цвета частиц",
+        "Open Particle colours.", "Открывает раздел «Цвета частиц».",
+        NULL, NULL, "pushmenu q2prox_particle_colors", NULL },
+      en_particlecolors, ru_particlecolors },
+    { { "lightpresets", G_VISUALS, A_MENU,
+        "/lightpresets", "/пресетысвета",
+        "Lighting presets", "Пресеты освещения",
+        "Open Lighting presets.", "Открывает раздел «Пресеты освещения».",
+        NULL, NULL, "pushmenu q2prox_lighting_presets_hub", NULL },
+      en_lightpresets, ru_lightpresets },
+    { { "hdrshots", G_VISUALS, A_MENU,
+        "/hdrshots", "/хдрснимки",
+        "HDR screenshot formats", "Форматы снимков HDR",
+        "Open HDR screenshot formats.", "Открывает раздел «Форматы снимков HDR».",
+        NULL, NULL, "pushmenu q2prox_hdr_screenshots", NULL },
+      en_hdrshots, ru_hdrshots },
+    { { "soundbridge", G_SYSAUDIO, A_MENU,
+        "/soundbridge", "/звуковоймост",
+        "32-bit OpenAL bridge", "32-битный мост OpenAL",
+        "Open 32-bit OpenAL bridge.", "Открывает раздел «32-битный мост OpenAL».",
+        NULL, NULL, "pushmenu q2prox_sound_bridge", NULL },
+      en_soundbridge, ru_soundbridge },
+    { { "translator", G_BROWSERS, A_MENU,
+        "/translator", "/переводчик",
+        "Chat translation settings", "Настройки перевода чата",
+        "Open Chat translation settings.", "Открывает раздел «Настройки перевода чата».",
+        NULL, NULL, "pushmenu q2prox_console_translator", NULL },
+      en_translator, ru_translator },
+    { { "systemkeys", G_CONTROLS, A_MENU,
+        "/systemkeys", "/системныеклавиши",
+        "System key behavior", "Системные клавиши",
+        "Open System key behavior.", "Открывает раздел «Системные клавиши».",
+        NULL, NULL, "pushmenu g_system_keys", NULL },
+      en_systemkeys, ru_systemkeys },
+    { { "menufonts", G_BROWSERS, A_MENU,
+        "/menufonts", "/шрифтыменю",
+        "Menu fonts", "Шрифты меню",
+        "Open Menu fonts.", "Открывает раздел «Шрифты меню».",
+        NULL, NULL, "pushmenu g_menu_fonts", NULL },
+      en_menufonts, ru_menufonts },
+    { { "consolefonts", G_BROWSERS, A_MENU,
+        "/consolefonts", "/шрифтыконсоли",
+        "Console fonts", "Шрифты консоли",
+        "Open Console fonts.", "Открывает раздел «Шрифты консоли».",
+        NULL, NULL, "pushmenu g_console_fonts", NULL },
+      en_consolefonts, ru_consolefonts },
+    { { "browserfonts", G_BROWSERS, A_MENU,
+        "/browserfonts", "/шрифтыбраузеров",
+        "Browser fonts", "Шрифты браузеров",
+        "Open Browser fonts.", "Открывает раздел «Шрифты браузеров».",
+        NULL, NULL, "pushmenu g_browser_fonts", NULL },
+      en_browserfonts, ru_browserfonts },
+    { { "hudfonts", G_MOD_HUD, A_MENU,
+        "/hudfonts", "/шрифтыхуд",
+        "HUD fonts", "Шрифты HUD",
+        "Open HUD fonts.", "Открывает раздел «Шрифты HUD».",
+        NULL, NULL, "pushmenu g_hud_fonts", NULL },
+      en_hudfonts, ru_hudfonts },
+    { { "faq", G_BROWSERS, A_COMMAND,
+        "/faq", "/чаво",
+        "Frequently asked questions", "Часто задаваемые вопросы",
+        "Open Frequently asked questions.", "Открывает раздел «Часто задаваемые вопросы».",
+        NULL, NULL, "cvar_browser_open faq", NULL },
+      en_faq, ru_faq },
     /* ===== System / Audio ===== */
     { { "video",       G_SYSAUDIO, A_MENU,
         "/video",      "/видео",

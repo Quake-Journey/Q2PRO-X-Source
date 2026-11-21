@@ -37,6 +37,22 @@ static cb_query_t cb_query;
 #include "scr_oled.h"
 #include "interface_font.h"
 
+typedef struct {
+    const char *question, *answer;
+    const char *const *paragraphs, *const *keywords;
+} cb_faq_text_t;
+
+typedef enum { FAQ_CVAR, FAQ_COMMAND, FAQ_QUICK, FAQ_MENU, FAQ_LINK_TYPES } cb_faq_link_t;
+
+typedef struct {
+    const char *id;
+    int category;
+    cb_faq_text_t text[2];
+    const char *const *links[FAQ_LINK_TYPES];
+} cb_faq_t;
+#include "q2prox_faq_data.h"
+static bool cb_faq_collapsed[q_countof(cb_faq_categories)];
+
 /* ----- constants ----- */
 
 /* Browser-local font metrics.
@@ -272,6 +288,7 @@ typedef enum {
      * are q2prox_quick_command_t entries from the shared
      * accessor in ru_input.h, NOT q2prox_cvar_info_t. */
     CB_VIEW_COMMANDS,
+    CB_VIEW_FAQ,
     CB_VIEW_DEMO,
     CB_VIEW_VISUAL,
     CB_VIEW_AUDIO,
@@ -382,6 +399,7 @@ typedef enum {
 typedef enum {
     CB_CMD_PROV_QUICK = 0,
     CB_CMD_PROV_NATIVE,
+    CB_CMD_PROV_FAQ,
 } cb_cmd_provider_t;
 
 typedef struct {
@@ -481,7 +499,9 @@ static void cb_update_metrics(void)
     cb_inner_pad = cb_round_scaled(CB_BASE_INNER_PAD, s, 2);
     cb_grip_size = cb_round_scaled(CB_BASE_GRIP_SIZE, s, 8);
     cb_min_w     = CB_BASE_MIN_W;
-    cb_min_h     = CB_BASE_MIN_H;
+    // Reserve room for both tab rows and at least two rows of scrollable text.
+    cb_min_h = max(CB_BASE_MIN_H, cb_header_h + cb_search_h + 2*(cb_font_h+6)
+                                  + 5*cb_pad + 2*cb_row_h + 2);
 }
 
 /* Pixel geometry for the proportional-cell browser font.  A glyph occupies
@@ -594,7 +614,7 @@ static void cb_build_entries(void)
     cb_entries_capacity = max(CB_ENTRIES_MAX, cb_entries_count);
     cb_rows_capacity = cb_entries_capacity + CBR_CommandCount()
         + Q2PROX_QuickCommand_Count() + Q2PX_CMDCAT_GROUP_COUNT
-        + Q2PROX_QCMD_GROUP_COUNT + 64;
+        + Q2PROX_QCMD_GROUP_COUNT + q_countof(cb_faq_items) + q_countof(cb_faq_categories) + 64;
     cb_entries = Z_Realloc(cb_entries, cb_entries_capacity * sizeof(*cb_entries));
     cb_sorted = Z_Realloc(cb_sorted, cb_rows_capacity * sizeof(*cb_sorted));
     cb_cmd_rows = Z_Realloc(cb_cmd_rows, cb_rows_capacity * sizeof(*cb_cmd_rows));
@@ -678,6 +698,7 @@ static const char *cb_view_name(cb_view_kind_t k)
     switch (k) {
     case CB_VIEW_ALL:        return "all";
     case CB_VIEW_FAVORITES:  return "favorites";
+    case CB_VIEW_FAQ:        return "faq";
     case CB_VIEW_COMMANDS:   return "commands";
     case CB_VIEW_DEMO:       return "demo";
     case CB_VIEW_VISUAL:     return "visual";
@@ -717,6 +738,7 @@ static const char *cb_view_label_en(cb_view_kind_t k, bool short_form)
     switch (k) {
     case CB_VIEW_ALL:        return short_form ? "All"   : "All";
     case CB_VIEW_FAVORITES:  return short_form ? "Fav"   : "Favorites";
+    case CB_VIEW_FAQ:        return "FAQ";
     case CB_VIEW_COMMANDS:   return short_form ? "Cmds"  : "Commands";
     case CB_VIEW_DEMO:       return short_form ? "Demo"  : "Demo";
     case CB_VIEW_VISUAL:     return short_form ? "Vis"   : "Visual";
@@ -743,6 +765,7 @@ static const char *cb_view_label_ru(cb_view_kind_t k, bool short_form)
     switch (k) {
     case CB_VIEW_ALL:        return short_form ? "Все"      : "Все";
     case CB_VIEW_FAVORITES:  return short_form ? "Избр"     : "Избранное";
+    case CB_VIEW_FAQ:        return "ЧаВо";
     case CB_VIEW_COMMANDS:   return short_form ? "Ком"      : "Команды";
     case CB_VIEW_DEMO:       return short_form ? "Демо"     : "Демо";
     case CB_VIEW_VISUAL:     return short_form ? "Грф"      : "Графика";
@@ -783,7 +806,7 @@ static bool cb_in_debug_view(void)
 
 static bool cb_is_grouped_view(void)
 {
-    return cb_in_commands_view() || cb_in_debug_view();
+    return cb_in_commands_view() || cb_in_debug_view() || cb_view_kind == CB_VIEW_FAQ;
 }
 
 static const cb_cmd_row_t *cb_command_row_at(int sorted_idx)
@@ -791,6 +814,21 @@ static const cb_cmd_row_t *cb_command_row_at(int sorted_idx)
     if (!cb_is_grouped_view()) return NULL;
     if (sorted_idx < 0 || sorted_idx >= cb_cmd_rows_count) return NULL;
     return &cb_cmd_rows[sorted_idx];
+}
+
+static const cb_faq_t *cb_faq_at(int row)
+{
+    if (row < 0 || row >= cb_num_sorted) return NULL;
+    int i;
+    if (cb_view_kind == CB_VIEW_ALL) {
+        i = cb_sorted[row] - cb_entries_count;
+    } else {
+        const cb_cmd_row_t *item = cb_command_row_at(row);
+        if (!item || item->provider != CB_CMD_PROV_FAQ || item->type != CB_CMD_ROW_COMMAND)
+            return NULL;
+        i = item->data;
+    }
+    return i >= 0 && i < q_countof(cb_faq_items) ? &cb_faq_items[i] : NULL;
 }
 
 static const q2prox_quick_command_t *cb_command_at(int sorted_idx)
@@ -835,7 +873,7 @@ static bool cb_row_is_command(int index)
 static const q2prox_cvar_info_t *cb_entry_at(int sorted_idx)
 {
     if (sorted_idx < 0 || sorted_idx >= cb_num_sorted) return NULL;
-    if (cb_in_commands_view()) return NULL;
+    if (cb_in_commands_view() || cb_view_kind == CB_VIEW_FAQ) return NULL;
     if (cb_in_debug_view()) {
         const cb_cmd_row_t *row = cb_command_row_at(sorted_idx);
         if (!row || row->type != CB_CMD_ROW_COMMAND) return NULL;
@@ -852,6 +890,8 @@ static const q2prox_cvar_info_t *cb_entry_at(int sorted_idx)
  * already UTF-8 in the table (was CP1251 in Phase 1). */
 static const char *cb_row_display_name(int sorted_idx)
 {
+    const cb_faq_t *faq = cb_faq_at(sorted_idx);
+    if (faq) return faq->text[cb_lang_is_ru()].question;
     if (cb_row_is_command(sorted_idx)) {
         const q2px_cmdcat_entry_t *n = cb_native_at(sorted_idx);
         /* Native rows show the canonical command name with no slash — the
@@ -901,6 +941,8 @@ static const char *cb_row_display_value(int sorted_idx)
  * command id for commands. */
 static const char *cb_row_stable_id(int sorted_idx)
 {
+    const cb_faq_t *faq = cb_faq_at(sorted_idx);
+    if (faq) return faq->id;
     if (cb_row_is_command(sorted_idx)) {
         /* Namespaced so a quick id and a catalog id can never collide in
          * the resume / selection-restore lookups, whatever either table
@@ -1399,9 +1441,58 @@ static void cb_rebuild_sorted_debug(void)
     cb_clear_selection();
 }
 
-/* Flat All indices: cvars >= 0, native -(2*i+1), quick -(2*i+2). */
+static bool cb_faq_match_field(const char *s)
+{
+    if (CBQ_ContainsFAQ(s, cb_search_buf)) return true;
+    for (int i = 0; i < cb_query.count; i++)
+        if (CBQ_ContainsFAQ(s, cb_query.alternates[i])) return true;
+    return false;
+}
+
+static bool cb_faq_matches(const cb_faq_t *faq)
+{
+    if (!cb_search_len) return true;
+    for (int lang = 0; lang < 2; lang++) {
+        const cb_faq_text_t *t = &faq->text[lang];
+        if (cb_faq_match_field(t->question) || cb_faq_match_field(t->answer)) return true;
+        for (const char *const *p = t->paragraphs; *p; p++)
+            if (cb_faq_match_field(*p)) return true;
+        for (const char *const *p = t->keywords; *p; p++)
+            if (cb_faq_match_field(*p)) return true;
+    }
+    return false;
+}
+
+static void cb_rebuild_faq(void)
+{
+    cb_cmd_rows_count = cb_cmd_leaf_shown = 0;
+    cb_cmd_leaf_total = q_countof(cb_faq_items);
+    cb_selected = -1;
+    for (int g = 0; !cb_menu_pick && g < q_countof(cb_faq_categories); g++) {
+        bool header = false;
+        for (int i = 0; i < q_countof(cb_faq_items); i++) {
+            if (cb_faq_items[i].category != g || !cb_faq_matches(&cb_faq_items[i])) continue;
+            cb_cmd_leaf_shown++;
+            if (!header) {
+                cb_cmd_emit_row(CB_CMD_PROV_FAQ, CB_CMD_ROW_GROUP, g);
+                header = true;
+            }
+            if (!cb_search_len && cb_faq_collapsed[g]) continue;
+            if (cb_selected < 0) cb_selected = cb_cmd_rows_count;
+            cb_cmd_emit_row(CB_CMD_PROV_FAQ, CB_CMD_ROW_COMMAND, i);
+        }
+    }
+    for (int i = 0; i < cb_cmd_rows_count; i++) cb_sorted[i] = i;
+    cb_num_sorted = cb_cmd_rows_count;
+    cb_prev_selected = -1;
+    cb_scroll = 0;
+    cb_clear_selection();
+}
+
+/* All: cvars, then FAQ above cb_entries_count; native and quick use negative IDs. */
 static const char *cb_flat_name(int id)
 {
+    if (id >= cb_entries_count) return cb_faq_items[id-cb_entries_count].text[cb_lang_is_ru()].question;
     if (id >= 0) return cb_entries[id]->name;
     if (id & 1) return CBR_CommandAt((-1-id)/2)->name;
     const q2prox_quick_command_t *c = Q2PROX_QuickCommand_Get((-2-id)/2);
@@ -1410,14 +1501,16 @@ static const char *cb_flat_name(int id)
 
 static int cb_flat_rank(int id)
 {
+    if (id >= cb_entries_count) return 2;
     const char *name = cb_flat_name(id);
     if (cb_search_prefix(name, cb_search_buf, cb_search_len)) return 0;
-    return cb_search_contains(name, cb_search_buf) ? 1 : 2;
+    return cb_search_contains(name, cb_search_buf) ? 1 : 3;
 }
 
 static int cb_cmp_all(const void *a, const void *b)
 {
     int x = *(const int *)a, y = *(const int *)b;
+    if (x >= cb_entries_count && y >= cb_entries_count) return x - y;
     int rank = cb_flat_rank(x) - cb_flat_rank(y);
     return rank ? rank : Q_stricmp(cb_flat_name(x), cb_flat_name(y));
 }
@@ -1440,6 +1533,9 @@ static void cb_rebuild_sorted_all(void)
     for (int i = 0; i < Q2PROX_QuickCommand_Count(); i++)
         if (cb_cmd_search_matches(Q2PROX_QuickCommand_Get(i), cb_search_buf, cb_search_len))
             cb_sorted[count++] = -(2*i+2);
+    if (cb_search_len && !cb_menu_pick)
+        for (int i = 0; i < q_countof(cb_faq_items); i++)
+            if (cb_faq_matches(&cb_faq_items[i])) cb_sorted[count++] = cb_entries_count + i;
     qsort(cb_sorted, count, sizeof(*cb_sorted), cb_cmp_all);
     cb_num_sorted = count;
     cb_selected = count ? 0 : -1;
@@ -1450,6 +1546,7 @@ static void cb_rebuild_sorted_all(void)
 static void cb_rebuild_sorted(void)
 {
     CBQ_Build(&cb_query, cb_search_buf);
+    if (cb_view_kind == CB_VIEW_FAQ) { cb_rebuild_faq(); return; }
     if (cb_view_kind == CB_VIEW_ALL) { cb_rebuild_sorted_all(); return; }
     /* Q2PRO-X 2026-04-27: Commands tab uses a different index space
      * (quick_commands table). Branch early — no shared bucketing. */
@@ -1530,9 +1627,8 @@ static void cb_rebuild_sorted(void)
 static const char *cb_selected_cvar_name(void)
 {
     if (cb_selected < 0 || cb_selected >= cb_num_sorted) return NULL;
-    int idx = cb_sorted[cb_selected];
-    if (idx < 0 || idx >= cb_entries_count) return NULL;
-    return cb_entries[idx] ? cb_entries[idx]->name : NULL;
+    const q2prox_cvar_info_t *e = cb_entry_at(cb_selected);
+    return e ? e->name : NULL;
 }
 
 static void cb_restore_selection_by_name(const char *name)
@@ -1768,8 +1864,8 @@ static void cb_compute_layout(int hud_w, int hud_h)
     cb_list_y = body_y;
     /* Splitter override or default 55%.  Clamp so neither pane
      * collapses below 8 chars wide. */
-    int list_w_min = CB_FONT_W * 8;
-    int list_w_max = body_w - CB_PAD - CB_FONT_W * 8;
+    int list_w_min = min(CB_FONT_W * 8, (body_w-CB_PAD)/2);
+    int list_w_max = body_w - CB_PAD - list_w_min;
     if (list_w_max < list_w_min) list_w_max = list_w_min;
     if (cb_list_w_override > 0) {
         cb_list_w = cb_list_w_override;
@@ -1957,6 +2053,14 @@ static void cb_draw_selection_highlights(void)
 
 /* Reconstruct the selected substring from the fragment table and copy it
  * to the clipboard. Inserts a space between fragments on different rows. */
+static void (*cb_capture_clipboard)(const char *text);
+
+static void cb_set_clipboard(const char *text)
+{
+    if (cb_capture_clipboard) cb_capture_clipboard(text);
+    else if (vid && vid->set_clipboard_data) vid->set_clipboard_data(text);
+}
+
 static void cb_copy_selection_text(void)
 {
     if (!cb_sel_has || cb_frag_count == 0)
@@ -2017,7 +2121,7 @@ static void cb_copy_selection_text(void)
 
     buf[buf_len] = '\0';
     if (buf_len > 0)
-        vid->set_clipboard_data(buf);
+        cb_set_clipboard(buf);
 }
 
 /* Copy the full description of the currently selected cvar to the
@@ -2033,7 +2137,15 @@ static void cb_copy_selected(void)
         return;
 
     char buf[4096];
-    if (cb_native_at(cb_selected)) {
+    const cb_faq_t *faq = cb_faq_at(cb_selected);
+    if (faq) {
+        const cb_faq_text_t *t = &faq->text[cb_lang_is_ru()];
+        Q_snprintf(buf, sizeof(buf), "%s\n\n%s", t->question, t->answer);
+        for (const char *const *p = t->paragraphs; *p; p++) {
+            Q_strlcat(buf, "\n\n", sizeof(buf));
+            Q_strlcat(buf, *p, sizeof(buf));
+        }
+    } else if (cb_native_at(cb_selected)) {
         const q2px_cmdcat_entry_t *n = cb_native_at(cb_selected);
         Q_snprintf(buf, sizeof(buf), "%s\n%s\n%s\n%s\n", n->name,
             cb_lang_is_ru() ? n->ru_title : n->en_title,
@@ -2056,7 +2168,7 @@ static void cb_copy_selected(void)
                    e->name, cb_cvar_value_str(e->name),
                    cb_desc_text(e), cb_values_text(e));
     }
-    vid->set_clipboard_data(buf);
+    cb_set_clipboard(buf);
     cb_copy_flash_time = cls.realtime;
 }
 
@@ -2527,6 +2639,67 @@ static int cb_draw_lines(int x, int y, int w_chars, const char *text, int font)
  * The card deliberately leads with the canonical name, the type badge and
  * the risk badge: a user must be able to see that `unbindall` erases every
  * binding and that `quit` exits, without running either. */
+typedef struct {
+    const char *name;
+    cb_faq_link_t kind;
+    int left, right, top, bottom;
+} cb_faq_hit_t;
+static cb_faq_hit_t cb_faq_hits[CB_FAQ_MAX_LINKS];
+static int cb_faq_hit_count;
+
+static const char *cb_faq_link_label(cb_faq_link_t kind, const char *name)
+{
+    if (kind == FAQ_QUICK) {
+        for (int i = 0; i < Q2PROX_QuickCommand_Count(); i++) {
+            const q2prox_quick_command_t *cmd = Q2PROX_QuickCommand_Get(i);
+            if (!strcmp(cmd->id, name)) return cb_lang_is_ru() ? cmd->ru_primary_utf8 : cmd->en_primary;
+        }
+    } else if (kind == FAQ_MENU) {
+        const menuFrameWork_t *menu = UI_FindMenu(name);
+        if (menu) {
+            if (cb_lang_is_ru() && menu->title_ru) return menu->title_ru;
+            if (menu->title) return menu->title;
+        }
+    }
+    return name;
+}
+
+static int cb_draw_faq_detail(const cb_faq_t *faq, int x, int y, int width, int font)
+{
+    const cb_faq_text_t *text = &faq->text[cb_lang_is_ru()];
+    const int gap = max(2, CB_ROW_H / 2);
+    cb_set_color(MenuColors_Get(MENU_COLOR_WINDOW_ACCENT, MakeColor(154, 207, 245, 255)));
+    y = cb_draw_wrapped(x, y, width, text->question, font) + gap;
+    cb_set_color(MenuColors_Get(MENU_COLOR_WINDOW_TEXT, MakeColor(225, 225, 225, 255)));
+    y = cb_draw_wrapped(x, y, width, text->answer, font) + gap;
+    for (const char *const *p = text->paragraphs; *p; p++)
+        y = cb_draw_wrapped(x, y, width, *p, font) + gap;
+
+    static const char *const labels[][2] = {
+        {"Settings", "Настройки"}, {"Console commands", "Консольные команды"},
+        {"Shortcuts", "Быстрые команды"}, {"Menu pages", "Страницы меню"}
+    };
+    for (int kind = 0; kind < FAQ_LINK_TYPES; kind++) {
+        const char *const *link = faq->links[kind];
+        if (!*link) continue;
+        cb_set_color(MenuColors_Get(MENU_COLOR_WINDOW_TEXT, MakeColor(225, 225, 225, 255)));
+        y = cb_draw_wrapped(x, y, width, labels[kind][cb_lang_is_ru()], font);
+        cb_set_color(MenuColors_Get(MENU_COLOR_WINDOW_ACCENT, MakeColor(154, 207, 245, 255)));
+        for (; *link; link++) {
+            int top = y;
+            const char *label = cb_faq_link_label(kind, *link);
+            y = cb_draw_wrapped(x, y, width, label, font);
+            if (!cb_measure_mode && y > cb_detail_y && top < cb_detail_y + cb_detail_pane_h) {
+                cb_faq_hits[cb_faq_hit_count++] = (cb_faq_hit_t){
+                    *link, kind, x, x + cb_text_pixel_width(min(width, cb_glyph_count(label))),
+                    max(top, cb_detail_y), min(y, cb_detail_y + cb_detail_pane_h)};
+            }
+        }
+        y += gap;
+    }
+    return y;
+}
+
 static int cb_draw_native_detail_block(const q2px_cmdcat_entry_t *e,
                                        int dx, int dy, int dw_chars,
                                        uint8_t a8, int font_pic)
@@ -3075,13 +3248,15 @@ void CB_Draw(int hud_width, int hud_height, int font_pic)
                                : MenuColors_Get(MENU_COLOR_WINDOW_BUTTON, MakeColor(28, 34, 48, a8)));
             bool native_group = !cb_in_debug_view()
                              && cmd_row->provider == CB_CMD_PROV_NATIVE;
-            bool collapsed = cb_in_debug_view()
+            bool collapsed = cb_view_kind == CB_VIEW_FAQ ? (!cb_search_len && cb_faq_collapsed[cmd_row->data]) : cb_in_debug_view()
                 ? cb_dbg_group_collapsed[cmd_row->data]
                 : (native_group ? cb_native_group_collapsed[cmd_row->data]
                                 : cb_cmd_group_collapsed[cmd_row->data]);
             const char *caret = collapsed ? "[+]" : "[-]";
             const char *group_name;
-            if (cb_in_debug_view())
+            if (cb_view_kind == CB_VIEW_FAQ)
+                group_name = cb_faq_categories[cmd_row->data][cb_lang_is_ru()];
+            else if (cb_in_debug_view())
                 group_name = cb_lang_is_ru()
                     ? Q2PROX_CvarDebugGroupNameRU(cmd_row->data)
                     : Q2PROX_CvarDebugGroupNameEN(cmd_row->data);
@@ -3104,6 +3279,15 @@ void CB_Draw(int hud_width, int hud_height, int font_pic)
             continue;
         }
 
+        if (cb_faq_at(idx)) {
+            cb_set_color(MenuColors_Get(MENU_COLOR_WINDOW_ACCENT, MakeColor(135, 211, 240, 255)));
+            cb_draw_string(cb_list_x + 2, y + 1, 1, "?", font_pic);
+            cb_set_color(MenuColors_Get(selected ? MENU_COLOR_WINDOW_SELECTED_TEXT : MENU_COLOR_WINDOW_TEXT,
+                                        MakeColor(225, 225, 225, 255)));
+            cb_draw_string(name_x, y + 1, cb_text_capacity(cb_list_x + row_highlight_w - name_x - 2),
+                           cb_row_display_name(idx), font_pic);
+            continue;
+        }
         bool commands = cb_row_is_command(idx);
         if (!commands) {
             const q2prox_cvar_info_t *e = cb_entry_at(idx);
@@ -3208,7 +3392,7 @@ void CB_Draw(int hud_width, int hud_height, int font_pic)
         cb_clear_selection();
     }
     if (cb_selected >= 0 && cb_selected < cb_num_sorted
-     && cb_native_at(cb_selected)) {
+     && (cb_native_at(cb_selected) || cb_faq_at(cb_selected))) {
         /* Native console-command card.  Long enough to need the same
          * measure -> clamp -> clipped draw treatment the cvar pane uses. */
         const q2px_cmdcat_entry_t *n = cb_native_at(cb_selected);
@@ -3217,7 +3401,10 @@ void CB_Draw(int hud_width, int hud_height, int font_pic)
         int dw_chars = (cb_detail_w - 2 * CB_PAD) / CB_FONT_W;
 
         cb_measure_mode = true;
-        int y_meas = cb_draw_native_detail_block(n, dx, dy_top, dw_chars, a8, font_pic);
+        const cb_faq_t *faq = cb_faq_at(cb_selected);
+        if (faq) dw_chars = max(1, cb_text_capacity(cb_detail_w-2*CB_PAD-CB_SCROLLBAR_W));
+        int y_meas = faq ? cb_draw_faq_detail(faq, dx, dy_top, dw_chars, font_pic)
+                         : cb_draw_native_detail_block(n, dx, dy_top, dw_chars, a8, font_pic);
         cb_measure_mode = false;
         cb_detail_content_h = y_meas - dy_top;
 
@@ -3233,8 +3420,9 @@ void CB_Draw(int hud_width, int hud_height, int font_pic)
         R_SetClipRect(&clip);
         cb_frag_count   = 0;
         cb_frag_capture = true;
-        cb_draw_native_detail_block(n, dx, dy_top - cb_detail_scroll_px,
-                                    dw_chars, a8, font_pic);
+        cb_faq_hit_count = 0;
+        if (faq) cb_draw_faq_detail(faq, dx, dy_top-cb_detail_scroll_px, dw_chars, font_pic);
+        else cb_draw_native_detail_block(n, dx, dy_top-cb_detail_scroll_px, dw_chars, a8, font_pic);
         cb_frag_capture = false;
         cb_draw_selection_highlights();
         R_SetClipRect(NULL);
@@ -3456,7 +3644,7 @@ void CB_Draw(int hud_width, int hud_height, int font_pic)
      * hidden (commands view); sits BELOW the favorite button
      * otherwise.  Same minimal styling as the favorite button so
      * the two read as a button group. */
-    if (cb_selected >= 0 && cb_selected < cb_num_sorted) {
+    if (cb_selected >= 0 && cb_selected < cb_num_sorted && !cb_faq_at(cb_selected) && cb_view_kind != CB_VIEW_FAQ) {
         const char *exec_label = cb_menu_pick ? (cb_lang_is_ru() ? "Выбрать" : "Select") :
             (cb_lang_is_ru() ? "Выполнить" : "Execute");
         int gx_count = cb_glyph_count(exec_label);
@@ -3748,6 +3936,7 @@ static void cb_apply_resume_state(void)
     }
     cb_scroll           = cb_resume_scroll;
     cb_detail_scroll_px = cb_resume_detail_scroll;
+    cb_prev_selected = cb_selected;
     cb_clamp_scroll();
 
     cb_resume_have      = false;
@@ -3914,6 +4103,12 @@ static void CB_Toggle_f(void)
 static void CB_Open_f(void)
 {
     CB_Open();
+    if (!Q_stricmp(Cmd_Argv(1), "faq")) {
+        cb_search_len = 0;
+        cb_search_buf[0] = 0;
+        if (cb_view_kind == CB_VIEW_FAQ) cb_rebuild_sorted();
+        else cb_set_view(CB_VIEW_FAQ);
+    }
 }
 
 static void CB_Close_f(void)
@@ -4158,7 +4353,7 @@ bool CB_KeyEvent(int key, bool down)
         if (key == 'c' && Key_IsDown(K_CTRL)) {
             if (cb_search_all_sel && cb_search_len > 0
                 && vid && vid->set_clipboard_data) {
-                vid->set_clipboard_data(cb_search_buf);
+                cb_set_clipboard(cb_search_buf);
             } else if (cb_sel_has) {
                 cb_copy_selection_text();
             } else {
@@ -4239,6 +4434,33 @@ bool CB_KeyEvent(int key, bool down)
         cb_search_all_sel = false;
         cb_clear_selection();
 
+        if (cb_faq_at(cb_selected) && cb_prev_selected == cb_selected) {
+            for (int i = 0; i < cb_faq_hit_count; i++) {
+                const cb_faq_hit_t *hit = &cb_faq_hits[i];
+                if (mx < hit->left || mx >= hit->right || my < hit->top || my >= hit->bottom) continue;
+                if (hit->kind == FAQ_MENU) {
+                    cb_save_resume_state();
+                    CB_Close();
+                    UI_OpenMenu(UIMENU_NONE);
+                    UI_SetCloseReturnCommand("cvar_browser_resume\n");
+                    Cbuf_AddText(&cmd_buffer, va("pushmenu %s\n", hit->name));
+                } else {
+                    const char *label = cb_faq_link_label(hit->kind, hit->name);
+                    cb_set_view(CB_VIEW_ALL);
+                    Q_strlcpy(cb_search_buf, label, sizeof(cb_search_buf));
+                    cb_search_len = strlen(cb_search_buf);
+                    cb_rebuild_sorted();
+                    for (int row = 0; row < cb_num_sorted; row++) {
+                        if ((hit->kind == FAQ_CVAR && !cb_entry_at(row)) ||
+                            (hit->kind == FAQ_QUICK && !cb_command_at(row)) ||
+                            (hit->kind == FAQ_COMMAND && !cb_native_at(row))) continue;
+                        if (!Q_stricmp(cb_row_display_name(row), label)) { cb_selected = row; break; }
+                    }
+                    cb_clamp_scroll();
+                }
+                return true;
+            }
+        }
         /* Tab strip click — switch tab. Q2PRO-X 2026-04-26. */
         for (int k = 0; k < CB_VIEW_COUNT; k++) {
             if (cb_tab_w[k] <= 0) continue;
@@ -4503,7 +4725,9 @@ bool CB_KeyEvent(int key, bool down)
                 if (cb_is_grouped_view()) {
                     const cb_cmd_row_t *crow = cb_command_row_at(idx);
                     if (crow && crow->type == CB_CMD_ROW_GROUP) {
-                        if (cb_in_debug_view())
+                        if (cb_view_kind == CB_VIEW_FAQ) {
+                            if (!cb_search_len) cb_faq_collapsed[crow->data] = !cb_faq_collapsed[crow->data];
+                        } else if (cb_in_debug_view())
                             cb_dbg_group_collapsed[crow->data] =
                                 !cb_dbg_group_collapsed[crow->data];
                         else if (crow->provider == CB_CMD_PROV_NATIVE)
@@ -4810,8 +5034,14 @@ static void cbf_set_search(const char *q)
     cb_rebuild_sorted();
 }
 
+#include "cvar_browser_faq_fixture.inc"
+
 static void CB_Fixture_f(void)
 {
+    if (!strcmp(Cmd_Argv(1), "faq")) {
+        if (S_QualificationFixtures() && Cmd_From() != FROM_STUFFTEXT) cbf_faq();
+        return;
+    }
     char detail[256];
 
     cbf_fail = 0;

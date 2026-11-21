@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 // cl_parse.c  -- parse a message received from the server
 
+#include "client/esports.h"
 #include "client.h"
 #include "mod_ui.h"
 #include "frag_feed.h"
@@ -626,6 +627,8 @@ static void CL_ParseServerData(void)
     if (MSG_ReadString(cl.gamedir, sizeof(cl.gamedir)) >= sizeof(cl.gamedir)) {
         Com_Error(ERR_DROP, "Oversize gamedir string");
     }
+
+    CL_EsportsServer(cl.gamedir);
 
     // never allow demos to change gamedir
     // do not change gamedir if connected to local sever either,

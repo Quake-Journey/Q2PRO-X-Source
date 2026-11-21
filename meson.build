@@ -152,6 +152,7 @@ client_src = [
   'src/client/live_item_timer_auth_protocol.c',
   'src/client/opentdm_team_hud.c',
   'src/client/perf_budget_hud.c',
+  'src/client/esports.c',
   'src/client/online_music.c',
   'src/client/music_visualizer.c',
   'src/client/menu_colors.c',
@@ -224,6 +225,7 @@ ui_src = [
   'src/client/ui/demos.c',
   'src/client/ui/menu.c',
   'src/client/ui/menu_book.c',
+  'src/client/ui/menu_weather.c',
   'src/client/ui/menu_favorites.c',
   'src/client/ui/menu_visual.c',
   'src/client/ui/menu_search.c',
@@ -855,7 +857,13 @@ mapgen_src = [
   'src/common/pmove/common.c',
 ]
 
-executable('Q2PRO-X', common_src, client_src, refresh_src,
+faq_python = find_program('python3')
+faq_source = run_command(faq_python, files('tools/build_cvar_faq.py'), meson.project_source_root(), '--locate', check: true).stdout().strip()
+faq_header = custom_target('cvar-browser-faq',
+  input: faq_source, output: 'q2prox_faq_data.h', depfile: 'q2prox_faq_data.d',
+  command: [faq_python, '-X', 'utf8', '-B', files('tools/build_cvar_faq.py'), meson.project_source_root(),
+            '--input', '@INPUT@', '--output', '@OUTPUT@', '--depfile', '@DEPFILE@'])
+executable('Q2PRO-X', common_src, client_src, refresh_src, faq_header,
   dependencies:          common_deps + client_deps,
   include_directories:   ['inc', lk_inc],
   gnu_symbol_visibility: 'hidden',
@@ -935,7 +943,7 @@ brand_build_date = run_command(
   '-c', 'import datetime; print(datetime.date.today().isoformat())',
   check: true,
 ).stdout().strip()
-config.set_quoted('BRAND_VERSION',   '1.6 HF7 by ly, ' + brand_build_date)
+config.set_quoted('BRAND_VERSION',   '1.6 HF8 by ly, ' + brand_build_date)
 config.set_quoted('BRAND_COMPANY',   'QuakeJourney')
 config.set_quoted('BRAND_COPYRIGHT', 'Copyright © ' + brand_build_date.substring(0, 4) + ' QuakeJourney')
 config.set_quoted('CPUSTRING',    cpu)

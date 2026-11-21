@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 // cl_ents.c -- entity parsing and management
 
+#include "client/esports.h"
 #include "client.h"
 #include "avfx_contact.h"
 #include "avfx_surface_drawing.h"
@@ -827,7 +828,7 @@ static void CL_AddPacketEntities(void)
         }
 
         // optionally remove the glowing effect
-        if (cl_noglow->integer && !(renderfx & RF_BEAM))
+        if ((cl_esports_mode == ESPORTS_MAXIMUM || cl_noglow->integer) && !(renderfx & RF_BEAM))
             renderfx &= ~RF_GLOW;
 
         ent.oldframe = cent->prev.frame;

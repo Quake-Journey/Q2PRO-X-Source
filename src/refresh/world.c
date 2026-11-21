@@ -355,7 +355,7 @@ static bool GL_WorldLightsInputsChanged(const bsp_t *bsp)
     inputs.softness = gl_dynamic_softness ? gl_dynamic_softness->value : 1.0f;
     inputs.alpha = gl_dynamic_alpha ? gl_dynamic_alpha->value : 1.0f;
     inputs.dark_boost = gl_dynamic_dark_boost ? gl_dynamic_dark_boost->value : 0.0f;
-    inputs.dynamic = gl_dynamic->integer;
+    inputs.dynamic = R_EffectiveDynamic();
     inputs.falloff = gl_dlight_falloff->integer;
     inputs.shaders = gl_static.use_shaders;
     inputs.lm_add = lm.add;
@@ -426,7 +426,7 @@ static void GL_WorldLightsPrepareNode(const mnode_t *node)
 static void GL_WorldLightsPrepare(void)
 {
     const bsp_t *bsp = gl_static.world.cache;
-    if (!gl_dynamic->integer || !glr.avfx_mirror_capture_alive
+    if (!R_EffectiveDynamic() || !glr.avfx_mirror_capture_alive
         || !CL_AVFX_MirrorCaptureWanted()
         || !bsp || !bsp->nodes)
         return;
@@ -808,7 +808,7 @@ void GL_DrawBspModel(mmodel_t *model)
             continue;
         }
 
-        if (gl_dynamic->integer)
+        if (R_EffectiveDynamic())
             GL_PushLights(face);
 
         if (face->drawflags & SURF_TRANS_MASK) {
@@ -820,7 +820,7 @@ void GL_DrawBspModel(mmodel_t *model)
         GL_AddSolidFace(face);
     }
 
-    if (gl_dynamic->integer)
+    if (R_EffectiveDynamic())
         GL_UploadLightmaps();
 
     GL_DrawSolidFaces();
@@ -961,7 +961,7 @@ static inline void GL_DrawNode(const mnode_t *node, bool world_lighting)
         if (face->drawflags & SURF_NODRAW)
             continue;
 
-        if (gl_dynamic->integer) {
+        if (R_EffectiveDynamic()) {
             if (world_lighting)
                 GL_PushWorldLights(face);
             else
@@ -1271,7 +1271,7 @@ void GL_DrawWorldReflected(const GLfloat *mirror_view,
     /* Planar consumers already have the complete current world atlas before
      * the forward draw. Only an independent environment-only capture may need
      * previously unseen faces here; never re-upload between prepared mirrors. */
-    if (light_scope.active && gl_dynamic->integer && !world_lights.prepared)
+    if (light_scope.active && R_EffectiveDynamic() && !world_lights.prepared)
         GL_UploadLightmaps();
     GL_DrawSolidFacesSkyLast();
     GL_Flush3D();
@@ -1378,7 +1378,7 @@ void GL_DrawWorld(void)
     GL_AddGeoRoundFaces();
     r_world_diag_geo_us_last = (unsigned)(Sys_Microseconds() - _stage_t0);
 
-    if (gl_dynamic->integer) {
+    if (R_EffectiveDynamic()) {
         _stage_t0 = Sys_Microseconds();
         GL_UploadLightmaps();
         r_world_diag_lightmaps_us_last = (unsigned)(Sys_Microseconds() - _stage_t0);

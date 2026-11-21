@@ -18797,7 +18797,7 @@ static void shader_setup_3d(void)
         const float radius_v     = gl_dynamic_radius     ? gl_dynamic_radius->value     : 1.0f;
         const float softness_v   = gl_dynamic_softness   ? gl_dynamic_softness->value   : 1.0f;
         const float alpha_v      = gl_dynamic_alpha      ? gl_dynamic_alpha->value      : 1.0f;
-        const bool gate_on = (gl_dynamic && gl_dynamic->integer)
+        const bool gate_on = (gl_dynamic && R_EffectiveDynamic())
                           && (dark_boost_v > 0.001f || radius_v > 0.001f)
                           && glr.fd.num_dlights > 0;
         if (gate_on) {
@@ -18906,7 +18906,7 @@ static void shader_setup_3d(void)
      * camera.  Gated on the HUD subscription: one branch when the HUD is off. */
     if (R_PerfTelemetry_LightingWanted()) {
         q2px_perf_lighting_t pl = { 0 };
-        pl.gl_dynamic_mode = gl_dynamic ? gl_dynamic->integer : 0;
+        pl.gl_dynamic_mode = gl_dynamic ? R_EffectiveDynamic() : 0;
         pl.vertexlight     = gl_vertexlight && gl_vertexlight->integer;
 
         pl.dlights_effective = glr.fd.num_dlights;
@@ -18956,7 +18956,7 @@ static void shader_setup_3d(void)
         extern cvar_t *gl_postfx, *gl_postfx_mode, *gl_postfx_strength, *gl_postfx_mix;
         extern cvar_t *gl_postfx_pixel_virtual_y, *gl_postfx_pixel_levels;
         extern cvar_t *gl_postfx_pixel_grid, *gl_postfx_pixel_palette, *gl_postfx_pixel_dither, *gl_postfx_pixel_filter;
-        float pf_on = (gl_postfx && gl_postfx->integer) ? 1.0f : 0.0f;
+        float pf_on = (cl_esports_mode == ESPORTS_OFF && gl_postfx && gl_postfx->integer) ? 1.0f : 0.0f;
         gls.u_block.postfx_a[0] = pf_on * (gl_postfx_mode ? (float)gl_postfx_mode->integer : 0.0f);
         gls.u_block.postfx_a[1] = gl_postfx_strength ? gl_postfx_strength->value : 1.0f;
         gls.u_block.postfx_a[2] = gl_postfx_mix ? gl_postfx_mix->value : 1.0f;
@@ -18991,7 +18991,7 @@ static void shader_setup_3d(void)
         gls.u_block.postfx_vhs[3] = gl_postfx_vhs_tracking ? gl_postfx_vhs_tracking->value : 0.10f;
     }
     gls.u_block.pp_grading[3] = 0.0f;  // lift
-    {
+    if (cl_esports_mode != ESPORTS_MAXIMUM) {
         if (gl_sharpen)
             gls.u_block.pp_sharpen = Q_clipf(gl_sharpen->value, 0.0f, 10.0f);
 
@@ -19102,7 +19102,7 @@ static void shader_update_blur(void)
 
 static void gl_bloom_sigma_changed(cvar_t *self)
 {
-    if (gl_bloom->integer)
+    if (R_EffectiveBloom())
         shader_update_blur();
 }
 

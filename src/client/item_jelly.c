@@ -8,6 +8,7 @@
  * pure function of those inputs (refresh/item_pose_math.c).
  */
 
+#include "client/esports.h"
 #include "item_jelly.h"
 #include "refresh/item_pose_math.h"
 
@@ -294,7 +295,7 @@ void IJ_FrameBegin(void)
     ij_active = false;
     if (++ij_frame_seq == 0)
         ij_frame_seq = 1;
-    if (!cl_item_jelly->integer)
+    if (cl_esports_mode == ESPORTS_MAXIMUM || !cl_item_jelly->integer)
         return;
     for (unsigned c = 0; c < IJ_NUM_CATEGORIES; c++) {
         if (ij_cv[c][IJ_AMOUNT]->value > 0) {

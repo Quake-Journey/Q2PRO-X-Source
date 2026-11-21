@@ -29,6 +29,9 @@ cvar_t *Cvar_Get(const char *name, const char *value, int flags)
 keydest_t Key_GetDest(void) { return test_dest; }
 bool CL_StartupIntro_IsActive(void) { return test_intro; }
 int UI_VisualWorldMode(void) { return test_world_picker; }
+static bool weather_backdrop, weather_see_through;
+bool UI_WeatherSeeThrough(void) { return weather_see_through; }
+bool UI_WeatherBackdrop(void) { return weather_backdrop; }
 void R_DrawFill32(int x, int y, int w, int h, uint32_t color)
 {
     if (focus_geometry) { focus_min=min(focus_min,y);focus_max=max(focus_max,y+h);focus_calls++;return; }
@@ -108,6 +111,15 @@ int main(void)
     check(UI_IsTransparent(), "world picker hides the scene", pages[1].name);
     test_world_picker=false;
     check(!UI_IsTransparent(), "opaque root shows the scene after leaving picker", pages[1].name);
+    weather_backdrop = true;
+    weather_see_through = true;
+    check(UI_IsTransparent(), "translucent weather hides the world", pages[1].name);
+    draw_calls = 0;
+    MenuModern_DrawBackdrop(uis.activeMenu);
+    check(!draw_calls, "menu fill covers the weather layer", pages[1].name);
+    weather_see_through = false;
+    check(!UI_IsTransparent(), "opaque weather requests the world", pages[1].name);
+    weather_backdrop = false;
     test_intro=true; test_style.integer=0; test_alpha.value=1;
     draw_calls=draw_alpha=0;
     MenuModern_DrawBackdrop(&pages[1]);

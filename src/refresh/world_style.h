@@ -23,7 +23,7 @@ void R_WorldStyle_ShutdownGL(void);
 /* Once per 3D setup: roll the diagnostic counters and upload changed values. */
 void R_WorldStyle_SetupFrame(void);
 
-/* The shader renderer is up, the feature is enabled and strength > 0. */
+/* Effective style for the current session, renderer and user settings. */
 bool R_WorldStyle_Active(void);
 
 /* Affirmative architecture test: a face owned by the BSP (world/brush face

@@ -297,7 +297,7 @@ bool Q2PX_BspTess_CapabilityAvailable(void)
 
 bool Q2PX_BspTess_CompileAllowed(void)
 {
-    return !s_tess_context_failed
+    return cl_esports_mode == ESPORTS_OFF && !s_tess_context_failed
         && !(gl_bsp_tess_force_fallback && gl_bsp_tess_force_fallback->integer)
         && Q2PX_BspTess_CapabilityAvailable();
 }
@@ -306,6 +306,7 @@ bool Q2PX_BspTess_CompileAllowed(void)
 
 bool Q2PX_BspTess_Requested(void)
 {
+    if (cl_esports_mode != ESPORTS_OFF) return false;
     if (gl_bsp_tessellation && gl_bsp_tessellation->integer != 0)
         return true;
     /* Brick geometric relief is a self-contained reason to run the patch path.
@@ -432,6 +433,7 @@ static bool q2px_tess_face_architecture_enabled_(const mface_t *surf)
 
 bool Q2PX_BspTess_ArchitectureEnabled(void)
 {
+    if (cl_esports_mode != ESPORTS_OFF) return false;
     if (q2px_tess_generic_walls_enabled_()
         || q2px_tess_generic_floors_enabled_())
         return true;
@@ -533,6 +535,7 @@ float Q2PX_BspTess_EdgeGuard(void)
 
 bool Q2PX_BspTess_WaterEnabled(void)
 {
+    if (cl_esports_mode != ESPORTS_OFF) return false;
     /* Brick can keep the shared patch resources READY with the general master
      * off. Resource readiness is not permission to deform either liquid. */
     return gl_bsp_tessellation && gl_bsp_tessellation->integer != 0
@@ -541,6 +544,7 @@ bool Q2PX_BspTess_WaterEnabled(void)
 
 bool Q2PX_BspTess_LavaEnabled(void)
 {
+    if (cl_esports_mode != ESPORTS_OFF) return false;
     return gl_bsp_tessellation && gl_bsp_tessellation->integer != 0
         && gl_bsp_tess_lava && gl_bsp_tess_lava->integer != 0;
 }

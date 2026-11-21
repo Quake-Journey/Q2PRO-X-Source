@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "product": "Q2PRO-X 1.6 HF7 by ly",
-  "source_commit": "e4658ae64206433e9b5e5e6d9dda9c902a5c54d8",
+  "product": "Q2PRO-X 1.6 HF8 by ly",
+  "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca",
   "note": "Clean developer export of the accepted client source. Paths, sizes and SHA-256 of every file in this tree; provenance names the source Git blob or marks an export-authored file.",
   "files": [
     {
@@ -43,6 +43,26 @@
       }
     },
     {
+      "path": "CHANGES_HF4_TO_HF8_EN.md",
+      "bytes": 10647,
+      "sha256": "7ffbe42ea88ac26e383d46404bc2c0295588a7a33ce02310df202742966938a3",
+      "purpose": "HF8 release notes",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "CHANGES_HF4_TO_HF8_RU.md",
+      "bytes": 19667,
+      "sha256": "d6c2264d0cff2d08e6a9ca38963578bba62799e5564af418b3902a8d9475676d",
+      "purpose": "HF8 release notes",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
       "path": "CHANGES_HF5_TO_HF6_EN.md",
       "bytes": 1895,
       "sha256": "e6963ed2be4e17096006ff52b22b79407e7f37eeccefa682cc0726d24d11a352",
@@ -79,12 +99,33 @@
       }
     },
     {
+      "path": "CHANGES_HF7_TO_HF8_EN.md",
+      "bytes": 3511,
+      "sha256": "5cf961227f69bcb4a2a4aaf2e7b38da7a35503639b7acad288e41a14793d126c",
+      "purpose": "HF8 release notes",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "CHANGES_HF7_TO_HF8_RU.md",
+      "bytes": 6635,
+      "sha256": "9268cff71b9cf9b23cb7d386acee265fb547deb7f46cda3987079bf21cdff0d3",
+      "purpose": "HF8 release notes",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
       "path": "DEPENDENCIES.json",
-      "bytes": 5452,
-      "sha256": "6868621729ab3db3e725b25f3bfa643b35ba9cced10a1099222a427e3fea414f",
+      "bytes": 5550,
+      "sha256": "d6d285fa6ace2a9ff63054e3717b2608aa2c1e588beca3b41eb4846f17368dba",
       "purpose": "export-authored developer file",
       "provenance": {
-        "kind": "export-authored"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -110,19 +151,21 @@
     {
       "path": "README.md",
       "bytes": 3319,
-      "sha256": "08aa0af5d7878e45e7b167e04b6bdb464b4e06ef59dcf5c5f2713f6dd6e2aca2",
+      "sha256": "bd3e964c2314365d71294aaa5fbbae92d8f3b667314f16671661b7f75182c9c6",
       "purpose": "export-authored developer file",
       "provenance": {
-        "kind": "export-authored"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "README_RU.md",
       "bytes": 1592,
-      "sha256": "40ba59b1b92b32364bad440c8d40e5ec46c9ef138f2966a9992e4d4ac48465aa",
+      "sha256": "c369a487f6eb90bad81267998d5b460e65504c7e6e67f0e0e8d6b81429eda6de",
       "purpose": "export-authored developer file",
       "provenance": {
-        "kind": "export-authored"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -1674,18 +1717,19 @@
     },
     {
       "path": "docs/BUILD.md",
-      "bytes": 3924,
-      "sha256": "350f0deaa1a7074fd9b2d7e8f4bf5ae59bf6ed97f22a1715ac6716e2673ec6bb",
+      "bytes": 4109,
+      "sha256": "99f2540015eb22b3ce901e21b80327a8550d155c5af99732c56b2de5462a4254",
       "purpose": "export-authored developer file",
       "provenance": {
-        "kind": "export-authored"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "docs/EXPORT.md",
-      "bytes": 3872,
-      "sha256": "26950fba27f6d97f69793ec40de3217d914c24c19eab3d4d33c9f52109726f20",
-      "purpose": "export-authored developer file",
+      "bytes": 4131,
+      "sha256": "525bf4acea5e29fff4c3c3788e2a6456a0c10ca6e3bf3436e030fc03b5d1071b",
+      "purpose": "Portable HF8 FAQ build input",
       "provenance": {
         "kind": "export-authored"
       }
@@ -1756,6 +1800,16 @@
       "provenance": {
         "kind": "pinned-commit",
         "blob": "162171fa860f6071b8404da84ca289e416fdd8dd"
+      }
+    },
+    {
+      "path": "inc/client/esports.h",
+      "bytes": 906,
+      "sha256": "ef9d978ab17979733bddf0228ac18516b72e30479cebd87486ac61cc18ad2033",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -1860,12 +1914,12 @@
     },
     {
       "path": "inc/client/sound/sound.h",
-      "bytes": 13775,
-      "sha256": "abd511c1f9d2e3446443072ba528a150bb9cd76e5c656ab2c5aa8b85c926218f",
+      "bytes": 13959,
+      "sha256": "98af954cd904cf34b8a2ec7213b4469af6abbd6af0399885962b3798e2fa442a",
       "purpose": "engine and client headers (inc/common/mapgen*.h is needed by the no-op MAPGEN seam src/client/mapgen_client.c)",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "a4f538f9c709b1f42c45bf230db6c63a3dd027b4"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -1880,12 +1934,12 @@
     },
     {
       "path": "inc/client/ui.h",
-      "bytes": 10593,
-      "sha256": "51df543008badfda7a77b8913d30cc1e0dbb15404d6f44686b5bd01d672fcb40",
+      "bytes": 10764,
+      "sha256": "d57fd3025cee9cacba93d8f65a45abe8fc2b65e1b45cd0e5b1df68c547614dc4",
       "purpose": "engine and client headers (inc/common/mapgen*.h is needed by the no-op MAPGEN seam src/client/mapgen_client.c)",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "718ed6fc34c89b50a676ed7f76f3ae8650ddc2f9"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -2860,12 +2914,12 @@
     },
     {
       "path": "inc/refresh/refresh.h",
-      "bytes": 128608,
-      "sha256": "3167e192e2a78e5e3879a49f58aa9e65f8b38c2f34a00759477fc8bc7c712d83",
+      "bytes": 129443,
+      "sha256": "4f3384a8a6ca6304f1c7a0e1f2fe0f75aa3a0e09c04ca958959fea38eccbbc8e",
       "purpose": "engine and client headers (inc/common/mapgen*.h is needed by the no-op MAPGEN seam src/client/mapgen_client.c)",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "6c2b569dbccf6ce447b2d324f3fdc3bd14522a8d"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -3090,12 +3144,12 @@
     },
     {
       "path": "meson.build",
-      "bytes": 34961,
-      "sha256": "6c0f7a5aa73ec3def018b3c756f217a1653741be21029586dfd8ba0d8f30a3b5",
+      "bytes": 35531,
+      "sha256": "7177d0e10a6bbebae1a5c1776cedb3c0afd92d1afd01263a64a5bfc97ce707f8",
       "purpose": "client build description (export transform T1 applied)",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "4258545b528dde3b86a0043a3c0b964c06fab4fb"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -3151,12 +3205,12 @@
     },
     {
       "path": "src/client/avfx.c",
-      "bytes": 3108235,
-      "sha256": "f44f737b22e10502670232254ba4c21bfcdbc475c075f5e435170dcb1930a3b7",
+      "bytes": 3108299,
+      "sha256": "669d36243eca6af606de380eecd72aa05b268d54b7c7d9fa58a124640cc8cd93",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "fa0c7bada8b9dd3a87d01a8dc2050546f811808d"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -3801,22 +3855,22 @@
     },
     {
       "path": "src/client/custom_font.h",
-      "bytes": 1047,
-      "sha256": "512e45d172419ffe95d8345df48d404f0bb193d4cfd380904ded8d2bae41e037",
+      "bytes": 1157,
+      "sha256": "8a96bcee4b01623e6abdac6f59156203782f8b2cb4d1967de2904af6c37a54bb",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "0102097142943c0584d78a616074ede4f367000a"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/cvar_browser.c",
-      "bytes": 229552,
-      "sha256": "161b49404c9e7ccd8211d230347ef9d636fa1c2f0e2c207573c98f03ac9abe87",
+      "bytes": 239927,
+      "sha256": "2cc9c820e249ad9ddfc8911ae0ae4750ac5da0ff3130db4b8ed0a002a35ce411",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "6a1586094fad19f34bd48ca446b4cbec8bd0ed0e"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -3827,6 +3881,16 @@
       "provenance": {
         "kind": "pinned-commit",
         "blob": "01b9c6b82b99f58a1fd8b9fe5d30c38dba6eb6ce"
+      }
+    },
+    {
+      "path": "src/client/cvar_browser_faq_fixture.inc",
+      "bytes": 6112,
+      "sha256": "7ac7f0d8fd2d95b47bbdb972a97635171355c8db36fc0084244124a5c9e946f5",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -3851,22 +3915,22 @@
     },
     {
       "path": "src/client/cvar_browser_search.c",
-      "bytes": 5365,
-      "sha256": "98e93f1cf1cae04399083efd1467c25f1f233785d91f810ced9f072a68163443",
+      "bytes": 5705,
+      "sha256": "2ba5a2363d52d6b65770536efedae9e2e907c785a943d67241f484602c4492c9",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "fc955f975014cb59bbb4fe0e6a84968201cf4701"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/cvar_browser_search.h",
-      "bytes": 276,
-      "sha256": "c623d4d5d2d1e1c420804f66980495747681aeff19f8480be47fe8450bc094c5",
+      "bytes": 336,
+      "sha256": "f69afcfc556de12396b295bbe535eb0f14f6065af23ba9d03ae8a69a4b7153ba",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "589ad7e4cdd6273cacc0c1337403512a2d520105"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -4121,12 +4185,12 @@
     },
     {
       "path": "src/client/emissive_lights.c",
-      "bytes": 57162,
-      "sha256": "3bfa697c79b51f9dee2cddded00ecffbbb43822de41601bac12486264c6fbef3",
+      "bytes": 57266,
+      "sha256": "7572780d14b4436cd312f9ec65037a122113dc1cb5e972dff188ba8faae5746d",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "e819058d59db78a2e29a96027386d60a872d7391"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -4141,12 +4205,22 @@
     },
     {
       "path": "src/client/entities.c",
-      "bytes": 110267,
-      "sha256": "ae2a2e018b2bae5c60e49995d61f797259a7eaaefe4673fbea4e6fbc20840f40",
+      "bytes": 110335,
+      "sha256": "9859cea67c12d27d115a851966a03103969fe825d022fcc2d818e58936c29d3d",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "b7032daa6b60a63ddb6ef81490c1fc2062b55a0b"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "src/client/esports.c",
+      "bytes": 13637,
+      "sha256": "ec64d095713342e3c8f6982327e72aed402f31dfa62f001a7325a8cd6a19bc7b",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -4361,12 +4435,12 @@
     },
     {
       "path": "src/client/input.c",
-      "bytes": 83326,
-      "sha256": "08a5d1558c96e1b9642ea9277eabf2a5d0fa5159019ed0739e2d858387a718bd",
+      "bytes": 83494,
+      "sha256": "18947e25cb78b522f134ee53876d7d36fa9a55b8fe755c17ba8a39daa213a57f",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "983c68e0151b714b3d1f43b6601dc95be8a41038"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -4401,12 +4475,12 @@
     },
     {
       "path": "src/client/item_jelly.c",
-      "bytes": 16716,
-      "sha256": "aa11c0bc3b996fc2e4501c8b90baeb0fc4c5cf008246dd12761b76d02c52b494",
+      "bytes": 16782,
+      "sha256": "90cab948a31e01ee7ed252aa400a2b5c48979edc2ead1573ee534af0f46683c3",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "74a451944eb2c54c47179e83689d6c1c4843ceda"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -4521,12 +4595,12 @@
     },
     {
       "path": "src/client/live_item_timers.c",
-      "bytes": 106765,
-      "sha256": "650587b71f5d75da600931e0b3c4e2535177609f0b6d30abc5af286491927704",
+      "bytes": 107471,
+      "sha256": "8eb6d8d71d0486b0e29054d6d777b258e7e742df01497087e49578867e81e544",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "18aa87972bf5967b5512df6a7ead2ac01004966d"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -4551,12 +4625,12 @@
     },
     {
       "path": "src/client/main.c",
-      "bytes": 352781,
-      "sha256": "201b015c2ba800a390c6e7bb308c59c0374f9030a04f5cd190da83f744cf9e01",
+      "bytes": 352859,
+      "sha256": "3e0c514fbf75a0744631b240e7c9c884e3b351b20f8d75496d03b3001dc1d8c1",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "92cb8bcbffd649dfa1e395db94abaf651f4aaa77"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -4611,22 +4685,22 @@
     },
     {
       "path": "src/client/mod_ui.c",
-      "bytes": 52462,
-      "sha256": "d58253da2663c051eb7200e1f12ab616dfde1b5c2c9d88b6e05450df3884b2e8",
+      "bytes": 52599,
+      "sha256": "9f6285bc2c4318362c0f8d0951f1124f2362b3d973826844be42e574a8dc6cc6",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "fd002145055406fbe1c86284a6cc84c718ac44d5"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/mod_ui.h",
-      "bytes": 1378,
-      "sha256": "01bdb6db008f7c3f77566420aa9d7c7f1cf4e6312141ca2865d5d4624da6c52b",
+      "bytes": 1429,
+      "sha256": "faf5a127fb970cf2e790ec6e95561fa968050bcff99d270e6e1a6688ecc6d5d9",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "fede7f79319bfaa323b70842ad40352807c48aa9"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -5121,12 +5195,12 @@
     },
     {
       "path": "src/client/parse.c",
-      "bytes": 53292,
-      "sha256": "dafc164a9d88f153bdd68273657f4e68359d60991c2d5cac62db9400813727ac",
+      "bytes": 53355,
+      "sha256": "4b97e7649e6ccfe728c39b3395bb937e52de6617e6c68e8f0921abacf554cea8",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "e78e60080b2d5b9b6120c09340b65fff65e04947"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -5191,12 +5265,12 @@
     },
     {
       "path": "src/client/player_appearance.c",
-      "bytes": 8840,
-      "sha256": "af77a70bc4e1f69ac664e2bf7b0de4e92486a5145d153ac5cf8ee4dacb528aa6",
+      "bytes": 8926,
+      "sha256": "f2793ac056e0e9aa32d1d587f6def9918aae5d008adafcfa7a7c86e9bcb13fe5",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "d667707af486bf632cf918d8431830f95248a94c"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -5300,6 +5374,16 @@
       }
     },
     {
+      "path": "src/client/q2prox_cvar_info_esports.inc",
+      "bytes": 12984,
+      "sha256": "7b0d714e6b717bcf33d2a7102ec9fbed7e2118f5b3bf30081308a364b9a6e488",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
       "path": "src/client/q2prox_cvar_info_item_jelly.inc",
       "bytes": 115703,
       "sha256": "292ecb679995817cbec5f53924523d01b03cd5ef4075e6a78d594623ee5a2b6a",
@@ -5341,12 +5425,12 @@
     },
     {
       "path": "src/client/q2prox_cvar_info_q2prox.c",
-      "bytes": 2214548,
-      "sha256": "7aadbab1512624ec753cfd12cc0b3d7e193b6b4614b75306da14a39e6dfdb81a",
+      "bytes": 2216169,
+      "sha256": "4ece0b6d3612a30837dbc5be3f709759a282e0d3dbe653cbecb5c59394af93f1",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "bbb205aa00d21e246476e9df0f7aecfb8655d8ac"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -5631,12 +5715,12 @@
     },
     {
       "path": "src/client/ru_input.c",
-      "bytes": 117351,
-      "sha256": "5a0521d345755e6e1a282417f19da20d209775e5930ca69b971e7a81f7774896",
+      "bytes": 134291,
+      "sha256": "2b2e85a70176f5f01068c94c921feb08047f64fa511fea425a412023db270b2f",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "83e10f64cb531e6afe3e0f4ec3fa71bbad9b1215"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -5651,12 +5735,12 @@
     },
     {
       "path": "src/client/screen.c",
-      "bytes": 232785,
-      "sha256": "603d7b45fad94bc8909de0d57a5107e11853929636aea3fa0ba87441ccde0617",
+      "bytes": 232856,
+      "sha256": "21d2f6d2412ed9adb9504af2918139d5ed72911225ef8f3de4cb8ab859a753e6",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "70959f3cfcfa25cfac3d88fe7c9da7cb344c868c"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -5721,22 +5805,22 @@
     },
     {
       "path": "src/client/sound/al.c",
-      "bytes": 135800,
-      "sha256": "98f2689d7250cb03d257f3bcebdc8e4d3aa4e2944ccd16ae9de762179d1772f6",
+      "bytes": 135846,
+      "sha256": "badc4a34f7b8bb45a6d21787cd4ce2b21910bfb70cf5bf8b0bd45fe414ba141a",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "84e44b5b94c4d3bf63ede516ac750a007df1c8b0"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/sound/dma.c",
-      "bytes": 36962,
-      "sha256": "18be8c1f772539cf95a55917e174e8593eb0035e600a3926ad4f8bbf4af0db87",
+      "bytes": 37051,
+      "sha256": "ec3c957999b5f9aeef502c07f34eb669226127625d10e41b94f1efcbfbca77bf",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "856cb594cd8a042b15ec4f9c8dfe9bb3d17587c9"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -5751,12 +5835,12 @@
     },
     {
       "path": "src/client/sound/main.c",
-      "bytes": 122587,
-      "sha256": "9191efff8ac5b92b3f04e84e4c42a8dcf50af1ed5f6952c1b189fc5a38d268fa",
+      "bytes": 123922,
+      "sha256": "e38ce9587205c57e4193282ce3b5428183811000fd8415685fa9294cf405d5c1",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "131065b9b4b872ea1410dfa8bb8265be024d061d"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -5991,32 +6075,32 @@
     },
     {
       "path": "src/client/ui/menu.c",
-      "bytes": 246560,
-      "sha256": "efb6b5559a1af8129ae05ceb5b2ce60be123c2627bee18c795925c1674d7b66e",
+      "bytes": 246723,
+      "sha256": "32475a5e6180d1d063c77dd17c6cbd21a9b904d52933d25e343ee4b219d18924",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "c58534fddb087f0796e96ae2088e095fcd36f01f"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/ui/menu_book.c",
-      "bytes": 38308,
-      "sha256": "091c37042113d69dd7f9a5899310fab23e6b2b7a3d74e8524c73b0488ec0898e",
+      "bytes": 38462,
+      "sha256": "cc6d900eeda3549efb37a537baab0f6f12ed88dd13639a857dd1ef21aafde9e3",
       "purpose": "HF7 menu navigation source",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "bdc4342bada599fdf0fdbc9a194142f2b06caeeb"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/ui/menu_favorites.c",
-      "bytes": 26850,
-      "sha256": "f0fee554a3b88f68673aeb40f4e94ee7be2bcac320dade2af19033eabfbaa48e",
+      "bytes": 27106,
+      "sha256": "3a456535591d0ac252a8f621fd9df8f5a2ab8975cb63efcc8e12cb403f070867",
       "purpose": "HF7 menu navigation source",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "3e94da4b1c6ee682e3e772f7b09f04e7e90a4ff2"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -6071,32 +6155,42 @@
     },
     {
       "path": "src/client/ui/menu_font_picker.c",
-      "bytes": 10569,
-      "sha256": "b0acd6e8d2808f60d06b4207db64b9cc8f72e90da0a88f9c3d720181c327c8b7",
+      "bytes": 10679,
+      "sha256": "9e46986f2a3aca6084c5849965d55fcb96ba02eff30f2defb48f1b1b75538a74",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "ffbcf8d64037abd463dd4acd0fa778e1572e2913"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/ui/menu_search.c",
-      "bytes": 20357,
-      "sha256": "e4932ed27230650674fa8419f14b95651fc9a8c013aec05b41761e404013cae2",
+      "bytes": 20333,
+      "sha256": "796e8fd93d9fdbf54108c7d8f60bb2e29a802cc3df38feae00d8b14e0dd5336b",
       "purpose": "HF7 menu navigation source",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "de37df2f175f2bd3befb33d27d9f264ee20871e7"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/ui/menu_visual.c",
-      "bytes": 24387,
-      "sha256": "cfdba4550015081c8a3e2ca7a6639945d511a429f72690500cbc9967f750c002",
+      "bytes": 24227,
+      "sha256": "6dd0273a78bae11694731c1dd66017192ccad343f2deaa4cf2724e03888bae4d",
       "purpose": "HF7 menu navigation source",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "f61440ac3ae28ccd22e759297a945968ab2daaf7"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "src/client/ui/menu_weather.c",
+      "bytes": 18733,
+      "sha256": "e0a599361510c709e2323477c0e75366001299588374e17555e3bc992a76edf5",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -6211,12 +6305,12 @@
     },
     {
       "path": "src/client/ui/q2pro-x-mp.menu2",
-      "bytes": 2351835,
-      "sha256": "bd311b91fe77c6766792dcf801420ae5938a43d9bb51c24acba4360b534bf9c4",
+      "bytes": 2377098,
+      "sha256": "50dc73af839438a86de5d64913d3732f29e32612d386fbee6a521c8b0053b143",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "b2a7527800c84a13e28cc33238ab9fa246dc55be"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -6241,12 +6335,12 @@
     },
     {
       "path": "src/client/ui/q2pro-x.menu2",
-      "bytes": 2353461,
-      "sha256": "6489d8dbe4d1b58c89ef5d7f917ecb48aaee0dfd1de6260f88cb8aa80e93322c",
+      "bytes": 2378724,
+      "sha256": "23dd86a75c9d857c0406304c6a859a2bf05c3c48b35f5483f6676ebba3db12d6",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "b86e08b98d82a0c34deb18bd593496d0232336d7"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -6311,22 +6405,22 @@
     },
     {
       "path": "src/client/ui/ui.c",
-      "bytes": 46791,
-      "sha256": "b7b1f8783159c6cc74c7a3a99fb7a48339dcf579dee2ed68886993e5369f72a0",
+      "bytes": 47758,
+      "sha256": "a1c80ad126d48cb35aede11556ed33a47d5c8a42082d4bb4386421d25c0e3a1f",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "30f55f42f05e1ac8dee259a41cd155e82d012c1e"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/ui/ui.h",
-      "bytes": 26674,
-      "sha256": "104ff1115b01569a6a20c947eb43e5914a03b7b600eec8593c4ffa9b51ae361f",
+      "bytes": 26935,
+      "sha256": "1c051704916f95fc17315cff9c063c603c4488c439577f032847271769784479",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "c4915014c143f07f065532e2e550166bf6275025"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -6351,22 +6445,22 @@
     },
     {
       "path": "src/client/view.c",
-      "bytes": 59909,
-      "sha256": "977328950fa24429d62eeef392d3cc676a33e328f80eba7d6c7b1fc22bd88a03",
+      "bytes": 59975,
+      "sha256": "4c00dd0f46c998f1e24e00220f30b0d1d4c6284da1fc7e940dc72084f1b0fcb7",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "106a2675628c3d18ff9ff8bcce20612b27ee51fb"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/client/vis_items.c",
-      "bytes": 124116,
-      "sha256": "1152863b555b3cb453f8f72425d50019562a8864ce5d489608da0784adab2f99",
+      "bytes": 124296,
+      "sha256": "d94d35b629cbbca204ca5b87670f58cb8223b92940f3d4d53fe29af1711d571e",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "6b7c103bd6974796f78b28b523e1198a623349ae"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -6791,12 +6885,12 @@
     },
     {
       "path": "src/common/q2prox_cmd_reference.inc",
-      "bytes": 360825,
-      "sha256": "50db64cae17e5ccda0fb62ab0d2ee88cdf4cfcc48ef7c66be30516ed143a1573",
+      "bytes": 363900,
+      "sha256": "dc2a1471cb4e48f02889c3d2e164579c8f0e5f3a0b7ee493352cd543d507ccb1",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "2716605b8a5e9569ff4310ac8665554fafa087fa"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -8171,22 +8265,32 @@
     },
     {
       "path": "src/refresh/draw.c",
-      "bytes": 94299,
-      "sha256": "d4f348b0bdeaf3ae73f8adf0e1236d755e5302ec2096cc4111ea176137d50ae9",
+      "bytes": 98297,
+      "sha256": "15f7b00958cb4366efdc0d61a793d56eb3bda05a0220300b1bf9a92d86d2a048",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "ca950af6de713ffd9cf16f10929d12022e17c0d6"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "src/refresh/esports_timer.inc",
+      "bytes": 2840,
+      "sha256": "87b27a7f184342a22a9b97cb69b153ab34ba8820291d6a2fab9756918b50db3f",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/refresh/gl.h",
-      "bytes": 227328,
-      "sha256": "d3e722134830cf0c838900131c047cd4aa7ae5fa34e64e1decd1a911b9535670",
+      "bytes": 227835,
+      "sha256": "0b714e648c2a75c5741f6169519e7cc98ad0a7e5d87b0f3ad7cc871b746941f3",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "a416d98a387fd0ce3a02663b696727d4db156a21"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -8251,32 +8355,32 @@
     },
     {
       "path": "src/refresh/images.c",
-      "bytes": 82111,
-      "sha256": "10e9ee9bbc22e09f5183167e09043ff665314c0e82862ae2e148139df86b4f7a",
+      "bytes": 82507,
+      "sha256": "701ce1dd0464b02d2a0e62e633562c2ace3580cce55e5e832dcfdbcf47725ea7",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "4868f450fc931a55785df9b4193369f69bd6b58d"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/refresh/images.h",
-      "bytes": 4284,
-      "sha256": "f8114f7d2e28a4f698d45895bcf77208e21a0bf7911dfa11a2502119c1200b9e",
+      "bytes": 4328,
+      "sha256": "991b2182127f3b0e7062dd996fd0464ba894de477d04668e67e08bc4adf9fca9",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "d697a957efac808e402d5eadfacd3ac801845166"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/refresh/item_pose.c",
-      "bytes": 28783,
-      "sha256": "d320bd757f1364a4df3c4a42323c88f2755dbdb90453bc76dc80b1b0b015d4c8",
+      "bytes": 29024,
+      "sha256": "560f2bd35ce37ec75d9d1c0c072eda303f80495c576eba4c91a6cf11e44813e8",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "166c3975dfcaa66a48f5d62c947545cbb3b12d7a"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -8311,22 +8415,52 @@
     },
     {
       "path": "src/refresh/main.c",
-      "bytes": 1502911,
-      "sha256": "1654a43a0025538dd56a24ffcd34f3148e5b7e4566fd4f0e99f10df7357bd939",
+      "bytes": 1505972,
+      "sha256": "26f5f036d1aacaa65013c7b46ded480b724c3f626ea854d70106e9233efef661",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "6ac65848933621439b88702f5eb53916271563d9"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "src/refresh/menu_weather_cinema.inc",
+      "bytes": 8898,
+      "sha256": "3a6b08181bc11d5a1b02c501e904ce1d8ee7f643d75b6dce8b72340f131fdc47",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "src/refresh/menu_weather_orbits.inc",
+      "bytes": 6116,
+      "sha256": "4fefe479769172aa87e0e15688ada2b6bfc82ae0d3cc7454881a3f0331388daa",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "src/refresh/menu_weather_shader.inc",
+      "bytes": 19664,
+      "sha256": "4ad7843f2593fad860ee07ead416bf1d97a6ec6dd9440bd57eef2329e4b37982",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/refresh/mesh.c",
-      "bytes": 395692,
-      "sha256": "2ae52850e9f7784f8f97730e1303bd252c8d3d2ad7d978e4f2486ea4596fc371",
+      "bytes": 395727,
+      "sha256": "9490d797d07008db974943686e5c24ada797289a66fab33f7797de3639ae05a0",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "accepted-source-delta",
-        "blob": "d2d899970aaad56d11a1c5ca3e130efbd5178442"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -8361,12 +8495,12 @@
     },
     {
       "path": "src/refresh/q2prox_bsp_tess.c",
-      "bytes": 167910,
-      "sha256": "b1d88c9e469cb95205802d66f9bf7da9e799322c09c25a9448c77e23fb1341b7",
+      "bytes": 168160,
+      "sha256": "292bcc4a360238279853b1fe596e96a105bbc2879922a357a8c7f7b9f82e4561",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "61a1f0f4bf8c320aa28441f7d925d219c3ace59f"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -8401,22 +8535,22 @@
     },
     {
       "path": "src/refresh/shader.c",
-      "bytes": 1096623,
-      "sha256": "c2d6d336b622a961a95f13193e54fb7399b41927c7af70ed3f2dc7ae6661d780",
+      "bytes": 1096700,
+      "sha256": "14c0c86a5bbddd9ed904dd569f759f76cada40e8346f0bb9c2760e9531d5b3b6",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "cec4679bd5ecc84628ae185f5acdcf254816e169"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/refresh/sky.c",
-      "bytes": 19434,
-      "sha256": "f63ceee0ad15a8fdc8417cb712c8b6ddaea475efa5c670726b6aa0d5b92f0455",
+      "bytes": 19435,
+      "sha256": "470da865163f667bb5a8aaf8ba75b21eb944a13eb37cda3abd90023b562d32ee",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "645f78dbae130eff56181b6e2632349bcdb43392"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -8431,12 +8565,12 @@
     },
     {
       "path": "src/refresh/surf.c",
-      "bytes": 119994,
-      "sha256": "a6fdd0eb1f3cc76e78ff9f392de3378e7d5bc6ea7d2bf04882da98383236f282",
+      "bytes": 119996,
+      "sha256": "facf264ec7ff89dc9c6fa636857cc0692c1be0d6bebc8ecd8b5cabed95fafc38",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "a90c9dbdde91fead553bc9dfb6900d09f7416fbe"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -8451,22 +8585,22 @@
     },
     {
       "path": "src/refresh/tess.c",
-      "bytes": 238700,
-      "sha256": "a5ce81ca35c608a4256af9417a228af4f4b4b3b8f6267380818367566f3d6de9",
+      "bytes": 238704,
+      "sha256": "8b1abc715ce64ba67fba73b8890feb641afcfaab1905fffd5ee7320e9e754026",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "1df231c5ad5d35f7430de9f9498af48ade9c88c1"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/refresh/texture.c",
-      "bytes": 81407,
-      "sha256": "e848f73ba4ad0f0387c9fa8b737710a64459ebec856860366fbc1c8828cf9360",
+      "bytes": 81616,
+      "sha256": "cb1d4a9aa8578387c377bda694cc66ab8f1cc369589754135822a82f381f1fc7",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "8cf14af615d1de3fd2fd9530d47cd329a2b77a70"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -8491,32 +8625,32 @@
     },
     {
       "path": "src/refresh/world.c",
-      "bytes": 55431,
-      "sha256": "a2a5c0ce8680184878bb418b2d0d7b579b9e56dd4f9ff463027fe6f2c9a6e372",
+      "bytes": 55438,
+      "sha256": "c627c4e5f1e928895403ec58bf2ad28b192bf0eab3aad3c4c4f22bae70b35bfb",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "f9e6efb07403548289a427dc57bad1c8e6c12216"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/refresh/world_style.c",
-      "bytes": 23465,
-      "sha256": "931e386e87abb42472252cfd80d64310e6ccf1dc6062db2d2ad142860f49e7ae",
+      "bytes": 23503,
+      "sha256": "1a19ebddbbfcf118a0f94ed45f84746b5336da2aac256fad041498ff0a00eed0",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "8d4a9063300fad5c19cca036b09718c6b93fe621"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
       "path": "src/refresh/world_style.h",
-      "bytes": 2172,
-      "sha256": "b207fcc2abf2d183d0de32343cc8fdf3a601365faef42279d30992124fbf1719",
+      "bytes": 2173,
+      "sha256": "cdb25cac69f3a329917cac5aeea1ccbb19dae46d5cc0c1ddcdc89fb6e801b97d",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "f2b4b0ce45d5444e517268726c722a6abfb082f8"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -9241,12 +9375,12 @@
     },
     {
       "path": "src/windows/wgl.c",
-      "bytes": 45270,
-      "sha256": "1ecc736d309e33df33baa9accd7faae40ca6e523ad15cead5bfa491aec00e964",
+      "bytes": 45339,
+      "sha256": "bfead5dc7a970c41bd49c5974877ddc2d2eeba83ac64476bf98c8017d1df2634",
       "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "39d3043ca84d6b8fb9af18f14a3668f572332a25"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -9421,12 +9555,12 @@
     },
     {
       "path": "tests/test_custom_font.c",
-      "bytes": 4694,
-      "sha256": "39cc4c41522a24a767b0ac039215634cb07c8dd9bc3f5afa5d3885380a596f4d",
+      "bytes": 4794,
+      "sha256": "b81138bc5584c6e84ca57234480f3046cc2763ec950be4c20a85482cc6088aed",
       "purpose": "client unit tests compiled and run by the included tools/check_*.py drivers",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "49451c183b3672e0c89fff6d106d4befde465472"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -9461,12 +9595,12 @@
     },
     {
       "path": "tests/test_menu_background_alpha.c",
-      "bytes": 9433,
-      "sha256": "a8e531a66fda49859f5a4e31409ae00c06c5a6da5d5bdfdbf7637e07230f6b06",
+      "bytes": 10042,
+      "sha256": "e2434ccdc0e603b4b41a498fdf19bdda2042c6bc44409a391abb42610cad6847",
       "purpose": "client unit tests compiled and run by the included tools/check_*.py drivers",
       "provenance": {
-        "kind": "test-only",
-        "blob": "30bae5de2be2a0d8e3b9238e37f85479ff1e1dc9"
+        "kind": "HF8 test-only",
+        "source_commit": "408d87baed1adbcbd24cc5d01575089bb76c93fe"
       }
     },
     {
@@ -9690,10 +9824,11 @@
     {
       "path": "tools/assemble_dist.py",
       "bytes": 3106,
-      "sha256": "fad355ef38eb32c25dcc2d5b3708f5cfb31380ea91a7ec61527ae99c8e98f122",
+      "sha256": "ed0c80b2ad91cbb8da970f81753390fad835aee13178ea6d05a7bbc1ccf984a1",
       "purpose": "export-authored developer file",
       "provenance": {
-        "kind": "export-authored"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -10004,6 +10139,15 @@
       "provenance": {
         "kind": "pinned-commit",
         "blob": "b5780c6d2ac66b0ec2d4eac9fdf1f3251a4d7107"
+      }
+    },
+    {
+      "path": "tools/build_cvar_faq.py",
+      "bytes": 4316,
+      "sha256": "d9e66eff0b7cd56db2936c299221a4047c4628bae24eb19b8c6678c24a54975d",
+      "purpose": "Portable HF8 FAQ build input",
+      "provenance": {
+        "kind": "export-authored"
       }
     },
     {
@@ -10542,12 +10686,12 @@
     },
     {
       "path": "tools/check_postprocess_scene_allocation.py",
-      "bytes": 3968,
-      "sha256": "7128f5003c8aa8bc6c24879300ef8384d6ba2a43624952d138c16feba42b4486",
+      "bytes": 4783,
+      "sha256": "a03b3521166cb15fd5ff4ae703ab27893e91749433df1d7f3c70c80184cf3ca6",
       "purpose": "maintained check (passes from this repository)",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "63bcb7b7907d75f13eb7705af24389aa34f766fd"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -10883,12 +11027,12 @@
     },
     {
       "path": "tools/data/q2prox_cmd_reference.json",
-      "bytes": 403749,
-      "sha256": "9b39e365b4c8c3ddcd4e6d2dc1713f12db8a07219d6065d5a94ce38604f46009",
+      "bytes": 407061,
+      "sha256": "17632a4a050a7a9d0b2927898b13f64e39ab7af30bf1559d18632ba203df7578",
       "purpose": "required by tools/gen_q2prox_cmd_reference.py",
       "provenance": {
-        "kind": "pinned-commit",
-        "blob": "a5cf5c3c5a47c0aac2c261eebf658637626c9ee8"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -11022,6 +11166,43 @@
       }
     },
     {
+      "path": "tools/q2prox_faq/check_faq.py",
+      "bytes": 14244,
+      "sha256": "4b31e13393d0f9e7243580530664b3da564ec8a6b3f89f395e205d92bd5c2374",
+      "purpose": "Portable HF8 FAQ build input",
+      "provenance": {
+        "kind": "export-authored"
+      }
+    },
+    {
+      "path": "tools/q2prox_faq/faq.json",
+      "bytes": 289798,
+      "sha256": "e68c74927025dfdbf7f524668d6ef56423bc30d67f64d09726e934254bdd6680",
+      "purpose": "Portable HF8 FAQ build input",
+      "provenance": {
+        "kind": "export-authored"
+      }
+    },
+    {
+      "path": "tools/q2prox_faq/faq_sources.py",
+      "bytes": 16824,
+      "sha256": "dd9123e49245262cfefd15b09d626720d48f62181a8353d5b74d64fda3365ea5",
+      "purpose": "HF8 developer source",
+      "provenance": {
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
+      }
+    },
+    {
+      "path": "tools/q2prox_faq/source-references.json",
+      "bytes": 2708,
+      "sha256": "71c423a402778a24f0d3ed3221ece20576111227928e225173d365c6748cd73a",
+      "purpose": "Portable HF8 FAQ build input",
+      "provenance": {
+        "kind": "export-authored"
+      }
+    },
+    {
       "path": "tools/q2prox_particle_family_catalog.py",
       "bytes": 47236,
       "sha256": "77fcdf48feae82afabbc9c3bf93bc088258fa09eefbf621389257a01f882dbb4",
@@ -11053,11 +11234,12 @@
     },
     {
       "path": "tools/runtime_layout.json",
-      "bytes": 84467,
-      "sha256": "1752edd0198303b1ef6d9e251cf442ffdac3f395e8053dcc7ab61671b87c314b",
+      "bytes": 84677,
+      "sha256": "2ac3db1dcc967734cc0b29b2839d574970f858f2703d9c1b2f427ac117b52a66",
       "purpose": "export-authored developer file",
       "provenance": {
-        "kind": "export-authored"
+        "kind": "accepted-HF8-export",
+        "source_commit": "d187b25f9bdbb4f6dc2513c5424d72c28d5c61ca"
       }
     },
     {
@@ -11193,5 +11375,5 @@
       "reason": "Make compiler diagnostics in the distributable codec use relative paths."
     }
   ],
-  "test_commit": "89273a6bd78bcaa43e4c6887e2f6dfa1aa48f7fb"
+  "test_commit": "408d87baed1adbcbd24cc5d01575089bb76c93fe"
 }

@@ -227,7 +227,7 @@ static void Search_Open(void)
         UI_MenuSearchReset();
         Search_ReturnTo(root);
         open(where, name);
-        if (uis.activeMenu) UI_TraceStart((vrect_t){0},Menu_ItemAtCursor(uis.activeMenu));
+        if (uis.activeMenu) UI_TraceStart(NULL,Menu_ItemAtCursor(uis.activeMenu));
         return;
     }
     menuCommon_t *found = Search_Item(hit);
@@ -266,9 +266,9 @@ static void Search_Open(void)
         Menu_SetFocus(it);
         const char *target=UI_MenuLinkTarget(it);
         if (target) {
-            UI_TraceLink((vrect_t){0},target);
+            UI_TraceLink(NULL,target);
             Menu_SelectItem(menu);
-        } else UI_TraceStart((vrect_t){0},it);
+        } else UI_TraceStart(NULL,it);
         return;
     }
 }

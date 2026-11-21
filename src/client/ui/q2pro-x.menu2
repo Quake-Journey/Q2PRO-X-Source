@@ -380,8 +380,8 @@ begin q2prox_lit_hud
     toggle --live --status "Show the short English item code (RL, RG, RA, Q...) under each icon." --status-ru "Показывать короткий английский код предмета (RL, RG, RA, Q...) под каждой иконкой." --name-ru "Подписи под иконками" --items-ru "Нет|Да" "Labels under icons" cl_it_hud_labels
     blank
     section --name-ru "Позиция (общая панель)" "Position (single strip)"
-    range --live --precision 0 --status "Horizontal position in HUD pixels; -1 = auto (right-aligned)." --status-ru "Горизонтальная позиция в пикселях HUD; -1 = авто (выравнивание справа)." --name-ru "Позиция X (-1 = авто)" "Position X (-1 = auto)" cl_it_hud_x -1 1920 2
-    range --live --precision 0 --status "Vertical position in HUD pixels; -1 = auto (Y=80, below the server Frags/Rank/Time block)." --status-ru "Вертикальная позиция в пикселях HUD; -1 = авто (Y=80, ниже серверного блока Frags/Rank/Time)." --name-ru "Позиция Y (-1 = авто)" "Position Y (-1 = auto)" cl_it_hud_y -1 1080 2
+    range --live --precision 0 --status "Set X in HUD pixels. Auto (-1) places timers left of the mod's score column." --status-ru "Координата X в пикселях HUD. При −1 таймеры располагаются левее колонки счёта мода." --name-ru "Позиция X (-1 = авто)" "Position X (-1 = auto)" cl_it_hud_x -1 1920 2
+    range --live --precision 0 --status "Set Y in HUD pixels. Auto (-1) starts at Y=80." --status-ru "Координата Y в пикселях HUD. При −1 панель начинается на Y=80." --name-ru "Позиция Y (-1 = авто)" "Position Y (-1 = auto)" cl_it_hud_y -1 1080 2
     blank
     section --name-ru "Разделение по классам" "Split by class"
     toggle --live --status "Split the strip into four separate HUDs by class (Armor / Powerups / Weapons / Other). Off = one combined strip (default). Scale, opacity and max cells stay common." --status-ru "Разделить панель на четыре отдельных HUD по классам (Броня / Усиления / Оружие / Прочие). Выкл = одна общая панель (по умолчанию). Масштаб, прозрачность и максимум ячеек остаются общими." --name-ru "Разделить по классам" --items-ru "Нет (общий)|Да (4 панели)" "Split by class" cl_it_hud_split
@@ -4219,6 +4219,7 @@ begin g_menu_settings
     title-ru "Настройки меню"
     style --no-compact
     action --q2prox --name-ru "Визуальные инструменты..." "Visual tools..." pushmenu g_menu_visual_tools
+    action --q2prox --name-ru "Анимационные темы..." "Animated themes..." pushmenu g_menu_weather
     section --name-ru "Поведение" "Behavior"
     toggle --q2prox --live --status "Show personal-menu management tools and fixed + buttons. Turning OFF immediately hides the tools and closes child editors. OFF after each game restart; saved menus remain." --status-ru "Показывать управление личными меню и неподвижные кнопки +. Выключение сразу скрывает инструменты и закрывает дочерние редакторы. После запуска выключено; сохранённые меню остаются." --name-ru "Редактировать моё меню" --items-ru "Нет|Да" "Edit My menus" ui_personal_menu_edit
     action --status "Open your saved personal menus. Creating and organizing them is available only while Edit My menus is enabled." --status-ru "Открыть сохранённые личные меню. Создание и изменение состава доступны только при включённом «Редактировать моё меню»." --name-ru "Моё меню..." "My menus..." pushmenu q2prox_personal
@@ -5003,7 +5004,7 @@ begin q2prox_avfx
     values --live --status "Weather strength bias (light/normal/heavy) for density, fall speed, wind and storm chance. Your sliders still apply. --live." --status-ru "Сила погоды (тихо/обычно/сильно): смещает плотность, скорость, ветер и шанс грозы. Ручные ползунки сохраняются. --live." --name-ru "Сила погоды" --items-ru "Тихо|Обычно|Сильно" "Weather strength" cl_avfx_weather_level light normal heavy
     section --name-ru "Форма и ветер" "Shape & Wind"
     range --status "How many particles/beams the preset spawns within the quality budget. --live." --status-ru "Сколько частиц/лучей создаёт пресет в рамках бюджета качества. --live." --live --precision 2 --name-ru "Плотность" "Density" cl_avfx_density 0 1 0.05
-    range --status "Overall opacity of AVFX visuals; lower = more see-through weather. --live." --status-ru "Общая непрозрачность эффектов AVFX; ниже — прозрачнее погода. --live." --live --precision 2 --name-ru "Непрозрачность" "Alpha" cl_avfx_alpha 0.05 1 0.05
+    range --status "Overall opacity of AVFX visuals; lower = more see-through weather. --live." --status-ru "Общая непрозрачность эффектов AVFX; ниже — прозрачнее погода. --live." --live --precision 2 --name-ru "Непрозрачность индикатора" "Alpha" cl_avfx_alpha 0.05 1 0.05
     range --status "Horizontal size (world units) of the weather volume around the camera. --live." --status-ru "Горизонтальный размер (в игр. ед.) погодного объёма вокруг камеры. --live." --live --precision 0 --name-ru "Радиус" "Radius" cl_avfx_radius 128 2048 64
     range --status "Vertical height (world units) of the weather column around the camera. --live." --status-ru "Высота (в игр. ед.) погодного столба вокруг камеры. --live." --live --precision 0 --name-ru "Высота" "Height" cl_avfx_height 128 2048 64
     range --status "Fall/drift speed multiplier for all preset elements (rain streaks, snow/ash drift). --live." --status-ru "Множитель скорости падения/дрейфа всех элементов пресета (штрихи дождя, дрейф снега/пепла). --live." --live --precision 1 --name-ru "Скорость" "Speed" cl_avfx_speed 0.1 4 0.1
@@ -7417,7 +7418,7 @@ begin q2prox_avfx_blackhole_disk
     range --live --precision 2 --status "Vertical thickness." --status-ru "Вертикальная толщина. По умолчанию 0.22." --name-ru "Толщина" "Thickness" cl_avfx_blackhole_disk_thickness 0.01 2.0 0.01
     blank
     section --name-ru "Материал" "Material"
-    range --live --precision 2 --status "Material opacity." --status-ru "Непрозрачность материала. По умолчанию 0.95." --name-ru "Непрозрачность" "Opacity" cl_avfx_blackhole_disk_opacity 0.0 1.0 0.01
+    range --live --precision 2 --status "Material opacity." --status-ru "Непрозрачность материала. По умолчанию 0.95." --name-ru "Непрозрачность индикатора" "Opacity" cl_avfx_blackhole_disk_opacity 0.0 1.0 0.01
     range --live --precision 2 --status "Disk emission (linear HDR)." --status-ru "Яркость свечения диска (линейный HDR). По умолчанию 1.00." --name-ru "Яркость диска" "Disk brightness" cl_avfx_blackhole_disk_brightness 0.0 8.0 0.05
     range --live --precision 2 --status "Density / coverage." --status-ru "Плотность и заполнение. По умолчанию 1.00." --name-ru "Плотность" "Density" cl_avfx_blackhole_disk_density 0.0 4.0 0.05
     range --live --precision 2 --status "Outer fade curve." --status-ru "Кривая затухания к внешнему краю. По умолчанию 1.40." --name-ru "Спад по радиусу" "Radial falloff" cl_avfx_blackhole_disk_radial_falloff 0.1 6.0 0.05
@@ -8221,7 +8222,7 @@ begin q2prox_avfx_volfog_look
     style --no-compact
     section --name-ru "Плотность и рассеяние" "Density & scattering"
     range --live --precision 2 --status "Base density." --status-ru "Базовая плотность." --name-ru "Плотность" "Density" cl_avfx_volfog_density 0.0 2.0 0.05
-    range --live --precision 2 --status "Final opacity." --status-ru "Финальная непрозрачность." --name-ru "Непрозрачность" "Opacity" cl_avfx_volfog_opacity 0.0 1.0 0.05
+    range --live --precision 2 --status "Final opacity." --status-ru "Финальная непрозрачность." --name-ru "Непрозрачность индикатора" "Opacity" cl_avfx_volfog_opacity 0.0 1.0 0.05
     range --live --precision 2 --status "Per-step extinction strength." --status-ru "Сила extinction на шаг." --name-ru "Extinction" "Extinction" cl_avfx_volfog_extinction 0.0 4.0 0.05
     range --live --precision 2 --status "HG anisotropy for sun/moon scatter. 0 = isotropic; positive = forward scatter; negative = backward scatter." --status-ru "Анизотропия HG для рассеяния солнца и луны. 0 — изотропно; положительно — вперёд; отрицательно — назад." --name-ru "Анизотропия" "Anisotropy" cl_avfx_volfog_anisotropy -0.5 0.9 0.05
     blank
@@ -8301,7 +8302,7 @@ begin q2prox_avfx_volclouds_shape
     section --name-ru "Покрытие и плотность" "Coverage & density"
     range --live --precision 2 --status "Sky coverage amount." --status-ru "Покрытие неба облаками." --name-ru "Покрытие" "Coverage" cl_avfx_volclouds_coverage 0.0 1.0 0.05
     range --live --precision 2 --status "Base cloud density." --status-ru "Базовая плотность облаков." --name-ru "Плотность" "Density" cl_avfx_volclouds_density 0.0 2.0 0.05
-    range --live --precision 2 --status "Final opacity over base sky." --status-ru "Финальная непрозрачность поверх неба." --name-ru "Непрозрачность" "Opacity" cl_avfx_volclouds_opacity 0.0 1.0 0.05
+    range --live --precision 2 --status "Final opacity over base sky." --status-ru "Финальная непрозрачность поверх неба." --name-ru "Непрозрачность индикатора" "Opacity" cl_avfx_volclouds_opacity 0.0 1.0 0.05
     section --name-ru "Размер и раскладка" "Size & layout"
     range --live --precision 0 --status "Procedural macro-cell density." --status-ru "Плотность процедурных макро-ячеек." --name-ru "Количество ячеек" "Cell density" cl_avfx_volclouds_count 1 256 1
     range --live --precision 2 --status "Macro cloud feature size multiplier." --status-ru "Множитель размера макро-облаков." --name-ru "Размер облаков" "Cloud size" cl_avfx_volclouds_size 0.10 10.0 0.05
@@ -8387,7 +8388,7 @@ begin q2prox_avfx_volclouds_layer1
     section --name-ru "Покрытие и плотность" "Coverage & density"
     range --live --precision 2 --status "Sky coverage for layer 1. Higher = more cloud and smaller blue gaps." --status-ru "Покрытие неба для слоя 1. Больше — плотнее, меньше синих просветов." --name-ru "Покрытие" "Coverage" cl_avfx_volclouds_l1_coverage 0.0 1.0 0.05
     range --live --precision 2 --status "Cloud-body density for layer 1." --status-ru "Плотность тела облаков для слоя 1." --name-ru "Плотность" "Density" cl_avfx_volclouds_l1_density 0.0 2.0 0.05
-    range --live --precision 2 --status "Opacity over the sky for layer 1." --status-ru "Непрозрачность поверх неба для слоя 1." --name-ru "Непрозрачность" "Opacity" cl_avfx_volclouds_l1_opacity 0.0 2.0 0.05
+    range --live --precision 2 --status "Opacity over the sky for layer 1." --status-ru "Непрозрачность поверх неба для слоя 1." --name-ru "Непрозрачность индикатора" "Opacity" cl_avfx_volclouds_l1_opacity 0.0 2.0 0.05
     section --name-ru "Форма и габариты" "Shape & dimensions"
     range --live --precision 2 --status "Relative height position inside the cloud slab for layer 1." --status-ru "Относительное положение по высоте внутри облачного слоя." --name-ru "Высота" "Height" cl_avfx_volclouds_l1_height 0.0 2.0 0.05
     range --live --precision 2 --status "Relative vertical thickness for layer 1." --status-ru "Относительная вертикальная толщина слоя 1." --name-ru "Толщина" "Thickness" cl_avfx_volclouds_l1_thickness 0.1 2.0 0.05
@@ -8414,7 +8415,7 @@ begin q2prox_avfx_volclouds_layer2
     section --name-ru "Покрытие и плотность" "Coverage & density"
     range --live --precision 2 --status "Sky coverage for layer 2. Higher = more cloud and smaller blue gaps." --status-ru "Покрытие неба для слоя 2. Больше — плотнее, меньше синих просветов." --name-ru "Покрытие" "Coverage" cl_avfx_volclouds_l2_coverage 0.0 1.0 0.05
     range --live --precision 2 --status "Cloud-body density for layer 2." --status-ru "Плотность тела облаков для слоя 2." --name-ru "Плотность" "Density" cl_avfx_volclouds_l2_density 0.0 2.0 0.05
-    range --live --precision 2 --status "Opacity over the sky for layer 2." --status-ru "Непрозрачность поверх неба для слоя 2." --name-ru "Непрозрачность" "Opacity" cl_avfx_volclouds_l2_opacity 0.0 2.0 0.05
+    range --live --precision 2 --status "Opacity over the sky for layer 2." --status-ru "Непрозрачность поверх неба для слоя 2." --name-ru "Непрозрачность индикатора" "Opacity" cl_avfx_volclouds_l2_opacity 0.0 2.0 0.05
     section --name-ru "Форма и габариты" "Shape & dimensions"
     range --live --precision 2 --status "Relative height position inside the cloud slab for layer 2." --status-ru "Относительное положение по высоте внутри облачного слоя." --name-ru "Высота" "Height" cl_avfx_volclouds_l2_height 0.0 2.0 0.05
     range --live --precision 2 --status "Relative vertical thickness for layer 2." --status-ru "Относительная вертикальная толщина слоя 2." --name-ru "Толщина" "Thickness" cl_avfx_volclouds_l2_thickness 0.1 2.0 0.05
@@ -8441,7 +8442,7 @@ begin q2prox_avfx_volclouds_layer3
     section --name-ru "Покрытие и плотность" "Coverage & density"
     range --live --precision 2 --status "Sky coverage for layer 3. Higher = more cloud and smaller blue gaps." --status-ru "Покрытие неба для слоя 3. Больше — плотнее, меньше синих просветов." --name-ru "Покрытие" "Coverage" cl_avfx_volclouds_l3_coverage 0.0 1.0 0.05
     range --live --precision 2 --status "Cloud-body density for layer 3." --status-ru "Плотность тела облаков для слоя 3." --name-ru "Плотность" "Density" cl_avfx_volclouds_l3_density 0.0 2.0 0.05
-    range --live --precision 2 --status "Opacity over the sky for layer 3." --status-ru "Непрозрачность поверх неба для слоя 3." --name-ru "Непрозрачность" "Opacity" cl_avfx_volclouds_l3_opacity 0.0 2.0 0.05
+    range --live --precision 2 --status "Opacity over the sky for layer 3." --status-ru "Непрозрачность поверх неба для слоя 3." --name-ru "Непрозрачность индикатора" "Opacity" cl_avfx_volclouds_l3_opacity 0.0 2.0 0.05
     section --name-ru "Форма и габариты" "Shape & dimensions"
     range --live --precision 2 --status "Relative height position inside the cloud slab for layer 3." --status-ru "Относительное положение по высоте внутри облачного слоя." --name-ru "Высота" "Height" cl_avfx_volclouds_l3_height 0.0 2.0 0.05
     range --live --precision 2 --status "Relative vertical thickness for layer 3." --status-ru "Относительная вертикальная толщина слоя 3." --name-ru "Толщина" "Thickness" cl_avfx_volclouds_l3_thickness 0.1 2.0 0.05
@@ -10240,6 +10241,19 @@ begin g_menu_button_colors
     blank --name-ru "Слева — включены, справа — выключены." "Left: enabled. Right: disabled."
 end
 
+begin g_menu_weather
+    title "Animated themes"
+    title-ru "Анимационные темы"
+    style --compact
+    values --q2prox --live --name-ru "Тема" --items-ru "Выключено|Снег|Дождь|Вьюга|Ураган|Гроза|Луна и звёзды|Море на закате|Лес на рассвете|Озеро с камышом|Северное сияние|Quake II — Кузница|Quake II — Реактор Строггов|Эротика|Романтика|Любовь|Гангстеры|Война|Планеты|Киберпанк|Вулкан|Облёт Луны|Облёт Земли|Солнце|Чёрная дыра|Ледяная планета|Приливная планета" "Theme" cl_menu_weather "Off" "Snow" "Rain" "Blizzard" "Hurricane" "Thunderstorm" "Moon and stars" "Sea at sunset" "Sunlit forest" "Lake and reeds" "Northern lights" "Quake II - Foundry" "Quake II - Strogg reactor" "Erotica" "Romance" "Love" "Gangsters" "War" "Planets" "Cyberpunk" "Volcano" "Moon - orbital flight" "Earth - orbital flight" "Sun" "Black hole" "Ice world" "Tidal world"
+    range --q2prox --live --precision 2 --status "Opacity of the landscape. Increase to make the background more visible." --status-ru "Чем больше значение, тем плотнее фон. В нуле сквозь него видна игра." --name-ru "Прозрачность фона" "Background opacity" cl_menu_weather_visibility_bg 0 1 0.05
+    range --q2prox --live --precision 2 --status "Opacity of weather, moving objects and light cast onto the menu." --status-ru "Чем больше значение, тем ярче атмосфера, движущиеся объекты и свет на меню." --name-ru "Прозрачность эффектов" "Effect opacity" cl_menu_weather_visibility_fx 0 1 0.05
+    toggle --q2prox --live --status "Play the sound of the selected scene while the menu is open." --status-ru "Включает звуки выбранной сцены, пока открыто меню." --name-ru "Звуки темы" --items-ru "Нет|Да" "Scenery sound" cl_menu_weather_sound
+    range --q2prox --live --status "Adjust the volume of the menu scenery." --status-ru "Регулирует громкость звуков анимационной темы." --name-ru "Громкость, %" "Volume, %" cl_menu_weather_volume 0 100 5
+    blank
+    action --name-ru "Назад" "Back" popmenu
+end
+
 begin g_menu_visual_tools
     title "Visual tools"
     title-ru "Визуальные инструменты"
@@ -10560,7 +10574,110 @@ begin q2prox_mods
     action --status "Global and per-mod file profiles." --status-ru "Файловые профили и снимки настроек каждого мода." --name-ru "Профили конфигов модов..." "Mod config profiles..." pushmenu q2prox_modcfg
     action --status "Commands for OpenTDM, OpenTDM-X and OpenFFA." --status-ru "Команды OpenTDM, OpenTDM-X и OpenFFA." --name-ru "Оверлей команд мода..." "Mod command overlay..." pushmenu q2prox_modhelp
     action --status "Optional modern server menus, scoreboard and HUD appearance." --status-ru "Современное меню сервера, шрифты и цвета таблицы счёта и HUD." --name-ru "Профили меню модов..." "Mod menu profiles..." pushmenu q2prox_modui
+    action --q2prox --name-ru "Киберспортивная игра..." "Competitive play..." pushmenu q2prox_esports
 end
+begin q2prox_esports
+    title "Competitive play"
+    title-ru "Киберспортивная игра"
+    action --q2prox --name-ru "BaseQ2" "BaseQ2" pushmenu q2prox_esports_baseq2
+    action --q2prox --name-ru "OpenTDM" "OpenTDM" pushmenu q2prox_esports_opentdm
+    action --q2prox --name-ru "OpenTDM-X" "OpenTDM-X" pushmenu q2prox_esports_opentdm_x
+    action --q2prox --name-ru "OpenFFA" "OpenFFA" pushmenu q2prox_esports_openffa
+    action --name-ru "Назад" "Back" popmenu
+end
+
+begin q2prox_esports_baseq2
+    title "BaseQ2 / Competitive play"
+    title-ru "BaseQ2 / Киберспортивная игра"
+    pairs --q2prox --live --items-ru "Выключено|Баланс|Максимальная отзывчивость" --status "Session profile: balance removes expensive passes; maximum also removes highlights and requests immediate presentation." --status-ru "Профиль на время подключения. Баланс отключает тяжёлые проходы. Максимальная отзывчивость также отключает подсветку и ожидание v-sync." --name-ru "Режим игры" "Session mode" cl_esports_baseq2_mode "Off" 0 "Balanced" 1 "Maximum responsiveness" 2
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Local latency to successful buffer swap. Averages in ms; input gaps indicate idle periods." --status-ru "Средняя задержка до возврата успешного Present, мс. Render — от начала кадра, Input — от принятого игрового ввода. Пропуски означают отсутствие ввода." --name-ru "Индикатор задержки" "Latency indicator" cl_esports_baseq2_meter
+    range --format "%.1f" --q2prox --live --status "Seconds between numeric and graph updates. Default 1." --status-ru "Интервал обновления чисел и графиков в секундах. По умолчанию 1." --name-ru "Интервал обновления, с" "Update interval, s" cl_esports_baseq2_interval 0.1 5 0.1
+    action --q2prox --status "Left-drag the indicator. Enter or Esc returns to this page." --status-ru "Тяни индикатор левой кнопкой мыши. Enter или Esc вернёт в это меню." --name-ru "Переместить индикатор..." "Move indicator..." esports_hud_edit baseq2
+    range --format "%.0f%%" --q2prox --live --status "0% is the left edge; 100% is the right edge." --status-ru "0% — левый край, 100% — правый." --name-ru "По горизонтали" "Horizontal position" cl_esports_baseq2_x 0 100 1
+    range --format "%.0f%%" --q2prox --live --status "0% is the top edge; 100% is the bottom edge." --status-ru "0% — верхний край, 100% — нижний." --name-ru "По вертикали" "Vertical position" cl_esports_baseq2_y 0 100 1
+    range --format "%d%%" --display-scale 100 --q2prox --live --status "0 hides the whole indicator; 1 uses the full theme opacity." --status-ru "0 скрывает весь индикатор, 1 использует полную непрозрачность темы." --name-ru "Непрозрачность индикатора" "Opacity" cl_esports_baseq2_opacity 0 1 0.05
+    action --q2prox --refresh --name-ru "Сбросить положение" "Reset position" esports_hud_reset baseq2
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Use the active menu theme for the graph, labels and panel." --status-ru "Использовать активную цветовую тему для графиков, текста и фона." --name-ru "Цвета из текущей темы" "Use theme colors" cl_esports_baseq2_colors_inherit
+    pairs --palette --q2prox --live --show-if "~cl_esports_baseq2_colors_inherit 0" --status "Render graph and text color." --status-ru "Цвет текста и графика Render." --name-ru "Цвет Render" "Render color" cl_esports_baseq2_color_render
+    pairs --palette --q2prox --live --show-if "~cl_esports_baseq2_colors_inherit 0" --status "Input graph and text color." --status-ru "Цвет текста и графика Input." --name-ru "Цвет Input" "Input color" cl_esports_baseq2_color_input
+    pairs --palette --q2prox --live --show-if "~cl_esports_baseq2_colors_inherit 0" --status "Background color of the latency indicator." --status-ru "Цвет фона индикатора задержки." --name-ru "Цвет фона" "Panel color" cl_esports_baseq2_color_panel
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Use the current HUD font." --status-ru "Использовать текущий шрифт HUD." --name-ru "Шрифт из настроек HUD" "Use HUD font" cl_esports_baseq2_font_inherit
+    pairs --q2prox --live --items-ru "Классический|Iskra Cyrillic|Windows|Файл TTF / OTF" --show-if "~cl_esports_baseq2_font_inherit 0" --status "Independent indicator font." --status-ru "Отдельный шрифт индикатора." --name-ru "Шрифт индикатора" "Indicator font" cl_esports_baseq2_font_mode "Classic" 0 "Iskra Cyrillic" 1 "Windows" 2 "TTF / OTF" 3
+    action --q2prox --show-if "~cl_esports_baseq2_font_inherit 0" --name-ru "Шрифт Windows..." "Windows font..." pushmenu q2prox_esports_baseq2_font_windows_pick
+    action --q2prox --show-if "~cl_esports_baseq2_font_inherit 0" --name-ru "Файл TTF / OTF..." "TTF / OTF file..." pushmenu q2prox_esports_baseq2_font_file_pick
+    toggle --q2prox --live --show-if "~cl_esports_baseq2_font_inherit 0" --items-ru "Нет|Да" --status "Use a bold Windows font." --status-ru "Полужирное начертание шрифта Windows." --name-ru "Полужирный Windows" "Windows bold face" cl_esports_baseq2_font_bold
+    action --name-ru "Назад" "Back" popmenu
+end
+
+begin q2prox_esports_opentdm
+    title "OpenTDM / Competitive play"
+    title-ru "OpenTDM / Киберспортивная игра"
+    pairs --q2prox --live --items-ru "Выключено|Баланс|Максимальная отзывчивость" --status "Session profile: balance removes expensive passes; maximum also removes highlights and requests immediate presentation." --status-ru "Профиль на время подключения. Баланс отключает тяжёлые проходы. Максимальная отзывчивость также отключает подсветку и ожидание v-sync." --name-ru "Режим игры" "Session mode" cl_esports_opentdm_mode "Off" 0 "Balanced" 1 "Maximum responsiveness" 2
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Local latency to successful buffer swap. Averages in ms; input gaps indicate idle periods." --status-ru "Средняя задержка до возврата успешного Present, мс. Render — от начала кадра, Input — от принятого игрового ввода. Пропуски означают отсутствие ввода." --name-ru "Индикатор задержки" "Latency indicator" cl_esports_opentdm_meter
+    range --format "%.1f" --q2prox --live --status "Seconds between numeric and graph updates. Default 1." --status-ru "Интервал обновления чисел и графиков в секундах. По умолчанию 1." --name-ru "Интервал обновления, с" "Update interval, s" cl_esports_opentdm_interval 0.1 5 0.1
+    action --q2prox --status "Left-drag the indicator. Enter or Esc returns to this page." --status-ru "Тяни индикатор левой кнопкой мыши. Enter или Esc вернёт в это меню." --name-ru "Переместить индикатор..." "Move indicator..." esports_hud_edit opentdm
+    range --format "%.0f%%" --q2prox --live --status "0% is the left edge; 100% is the right edge." --status-ru "0% — левый край, 100% — правый." --name-ru "По горизонтали" "Horizontal position" cl_esports_opentdm_x 0 100 1
+    range --format "%.0f%%" --q2prox --live --status "0% is the top edge; 100% is the bottom edge." --status-ru "0% — верхний край, 100% — нижний." --name-ru "По вертикали" "Vertical position" cl_esports_opentdm_y 0 100 1
+    range --format "%d%%" --display-scale 100 --q2prox --live --status "0 hides the whole indicator; 1 uses the full theme opacity." --status-ru "0 скрывает весь индикатор, 1 использует полную непрозрачность темы." --name-ru "Непрозрачность индикатора" "Opacity" cl_esports_opentdm_opacity 0 1 0.05
+    action --q2prox --refresh --name-ru "Сбросить положение" "Reset position" esports_hud_reset opentdm
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Use the active menu theme for the graph, labels and panel." --status-ru "Использовать активную цветовую тему для графиков, текста и фона." --name-ru "Цвета из текущей темы" "Use theme colors" cl_esports_opentdm_colors_inherit
+    pairs --palette --q2prox --live --show-if "~cl_esports_opentdm_colors_inherit 0" --status "Render graph and text color." --status-ru "Цвет текста и графика Render." --name-ru "Цвет Render" "Render color" cl_esports_opentdm_color_render
+    pairs --palette --q2prox --live --show-if "~cl_esports_opentdm_colors_inherit 0" --status "Input graph and text color." --status-ru "Цвет текста и графика Input." --name-ru "Цвет Input" "Input color" cl_esports_opentdm_color_input
+    pairs --palette --q2prox --live --show-if "~cl_esports_opentdm_colors_inherit 0" --status "Background color of the latency indicator." --status-ru "Цвет фона индикатора задержки." --name-ru "Цвет фона" "Panel color" cl_esports_opentdm_color_panel
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Use the current HUD font." --status-ru "Использовать текущий шрифт HUD." --name-ru "Шрифт из настроек HUD" "Use HUD font" cl_esports_opentdm_font_inherit
+    pairs --q2prox --live --items-ru "Классический|Iskra Cyrillic|Windows|Файл TTF / OTF" --show-if "~cl_esports_opentdm_font_inherit 0" --status "Independent indicator font." --status-ru "Отдельный шрифт индикатора." --name-ru "Шрифт индикатора" "Indicator font" cl_esports_opentdm_font_mode "Classic" 0 "Iskra Cyrillic" 1 "Windows" 2 "TTF / OTF" 3
+    action --q2prox --show-if "~cl_esports_opentdm_font_inherit 0" --name-ru "Шрифт Windows..." "Windows font..." pushmenu q2prox_esports_opentdm_font_windows_pick
+    action --q2prox --show-if "~cl_esports_opentdm_font_inherit 0" --name-ru "Файл TTF / OTF..." "TTF / OTF file..." pushmenu q2prox_esports_opentdm_font_file_pick
+    toggle --q2prox --live --show-if "~cl_esports_opentdm_font_inherit 0" --items-ru "Нет|Да" --status "Use a bold Windows font." --status-ru "Полужирное начертание шрифта Windows." --name-ru "Полужирный Windows" "Windows bold face" cl_esports_opentdm_font_bold
+    action --name-ru "Назад" "Back" popmenu
+end
+
+begin q2prox_esports_opentdm_x
+    title "OpenTDM-X / Competitive play"
+    title-ru "OpenTDM-X / Киберспортивная игра"
+    pairs --q2prox --live --items-ru "Выключено|Баланс|Максимальная отзывчивость" --status "Session profile: balance removes expensive passes; maximum also removes highlights and requests immediate presentation." --status-ru "Профиль на время подключения. Баланс отключает тяжёлые проходы. Максимальная отзывчивость также отключает подсветку и ожидание v-sync." --name-ru "Режим игры" "Session mode" cl_esports_opentdm_x_mode "Off" 0 "Balanced" 1 "Maximum responsiveness" 2
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Local latency to successful buffer swap. Averages in ms; input gaps indicate idle periods." --status-ru "Средняя задержка до возврата успешного Present, мс. Render — от начала кадра, Input — от принятого игрового ввода. Пропуски означают отсутствие ввода." --name-ru "Индикатор задержки" "Latency indicator" cl_esports_opentdm_x_meter
+    range --format "%.1f" --q2prox --live --status "Seconds between numeric and graph updates. Default 1." --status-ru "Интервал обновления чисел и графиков в секундах. По умолчанию 1." --name-ru "Интервал обновления, с" "Update interval, s" cl_esports_opentdm_x_interval 0.1 5 0.1
+    action --q2prox --status "Left-drag the indicator. Enter or Esc returns to this page." --status-ru "Тяни индикатор левой кнопкой мыши. Enter или Esc вернёт в это меню." --name-ru "Переместить индикатор..." "Move indicator..." esports_hud_edit opentdm-x
+    range --format "%.0f%%" --q2prox --live --status "0% is the left edge; 100% is the right edge." --status-ru "0% — левый край, 100% — правый." --name-ru "По горизонтали" "Horizontal position" cl_esports_opentdm_x_x 0 100 1
+    range --format "%.0f%%" --q2prox --live --status "0% is the top edge; 100% is the bottom edge." --status-ru "0% — верхний край, 100% — нижний." --name-ru "По вертикали" "Vertical position" cl_esports_opentdm_x_y 0 100 1
+    range --format "%d%%" --display-scale 100 --q2prox --live --status "0 hides the whole indicator; 1 uses the full theme opacity." --status-ru "0 скрывает весь индикатор, 1 использует полную непрозрачность темы." --name-ru "Непрозрачность индикатора" "Opacity" cl_esports_opentdm_x_opacity 0 1 0.05
+    action --q2prox --refresh --name-ru "Сбросить положение" "Reset position" esports_hud_reset opentdm-x
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Use the active menu theme for the graph, labels and panel." --status-ru "Использовать активную цветовую тему для графиков, текста и фона." --name-ru "Цвета из текущей темы" "Use theme colors" cl_esports_opentdm_x_colors_inherit
+    pairs --palette --q2prox --live --show-if "~cl_esports_opentdm_x_colors_inherit 0" --status "Render graph and text color." --status-ru "Цвет текста и графика Render." --name-ru "Цвет Render" "Render color" cl_esports_opentdm_x_color_render
+    pairs --palette --q2prox --live --show-if "~cl_esports_opentdm_x_colors_inherit 0" --status "Input graph and text color." --status-ru "Цвет текста и графика Input." --name-ru "Цвет Input" "Input color" cl_esports_opentdm_x_color_input
+    pairs --palette --q2prox --live --show-if "~cl_esports_opentdm_x_colors_inherit 0" --status "Background color of the latency indicator." --status-ru "Цвет фона индикатора задержки." --name-ru "Цвет фона" "Panel color" cl_esports_opentdm_x_color_panel
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Use the current HUD font." --status-ru "Использовать текущий шрифт HUD." --name-ru "Шрифт из настроек HUD" "Use HUD font" cl_esports_opentdm_x_font_inherit
+    pairs --q2prox --live --items-ru "Классический|Iskra Cyrillic|Windows|Файл TTF / OTF" --show-if "~cl_esports_opentdm_x_font_inherit 0" --status "Independent indicator font." --status-ru "Отдельный шрифт индикатора." --name-ru "Шрифт индикатора" "Indicator font" cl_esports_opentdm_x_font_mode "Classic" 0 "Iskra Cyrillic" 1 "Windows" 2 "TTF / OTF" 3
+    action --q2prox --show-if "~cl_esports_opentdm_x_font_inherit 0" --name-ru "Шрифт Windows..." "Windows font..." pushmenu q2prox_esports_opentdm_x_font_windows_pick
+    action --q2prox --show-if "~cl_esports_opentdm_x_font_inherit 0" --name-ru "Файл TTF / OTF..." "TTF / OTF file..." pushmenu q2prox_esports_opentdm_x_font_file_pick
+    toggle --q2prox --live --show-if "~cl_esports_opentdm_x_font_inherit 0" --items-ru "Нет|Да" --status "Use a bold Windows font." --status-ru "Полужирное начертание шрифта Windows." --name-ru "Полужирный Windows" "Windows bold face" cl_esports_opentdm_x_font_bold
+    action --name-ru "Назад" "Back" popmenu
+end
+
+begin q2prox_esports_openffa
+    title "OpenFFA / Competitive play"
+    title-ru "OpenFFA / Киберспортивная игра"
+    pairs --q2prox --live --items-ru "Выключено|Баланс|Максимальная отзывчивость" --status "Session profile: balance removes expensive passes; maximum also removes highlights and requests immediate presentation." --status-ru "Профиль на время подключения. Баланс отключает тяжёлые проходы. Максимальная отзывчивость также отключает подсветку и ожидание v-sync." --name-ru "Режим игры" "Session mode" cl_esports_openffa_mode "Off" 0 "Balanced" 1 "Maximum responsiveness" 2
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Local latency to successful buffer swap. Averages in ms; input gaps indicate idle periods." --status-ru "Средняя задержка до возврата успешного Present, мс. Render — от начала кадра, Input — от принятого игрового ввода. Пропуски означают отсутствие ввода." --name-ru "Индикатор задержки" "Latency indicator" cl_esports_openffa_meter
+    range --format "%.1f" --q2prox --live --status "Seconds between numeric and graph updates. Default 1." --status-ru "Интервал обновления чисел и графиков в секундах. По умолчанию 1." --name-ru "Интервал обновления, с" "Update interval, s" cl_esports_openffa_interval 0.1 5 0.1
+    action --q2prox --status "Left-drag the indicator. Enter or Esc returns to this page." --status-ru "Тяни индикатор левой кнопкой мыши. Enter или Esc вернёт в это меню." --name-ru "Переместить индикатор..." "Move indicator..." esports_hud_edit openffa
+    range --format "%.0f%%" --q2prox --live --status "0% is the left edge; 100% is the right edge." --status-ru "0% — левый край, 100% — правый." --name-ru "По горизонтали" "Horizontal position" cl_esports_openffa_x 0 100 1
+    range --format "%.0f%%" --q2prox --live --status "0% is the top edge; 100% is the bottom edge." --status-ru "0% — верхний край, 100% — нижний." --name-ru "По вертикали" "Vertical position" cl_esports_openffa_y 0 100 1
+    range --format "%d%%" --display-scale 100 --q2prox --live --status "0 hides the whole indicator; 1 uses the full theme opacity." --status-ru "0 скрывает весь индикатор, 1 использует полную непрозрачность темы." --name-ru "Непрозрачность индикатора" "Opacity" cl_esports_openffa_opacity 0 1 0.05
+    action --q2prox --refresh --name-ru "Сбросить положение" "Reset position" esports_hud_reset openffa
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Use the active menu theme for the graph, labels and panel." --status-ru "Использовать активную цветовую тему для графиков, текста и фона." --name-ru "Цвета из текущей темы" "Use theme colors" cl_esports_openffa_colors_inherit
+    pairs --palette --q2prox --live --show-if "~cl_esports_openffa_colors_inherit 0" --status "Render graph and text color." --status-ru "Цвет текста и графика Render." --name-ru "Цвет Render" "Render color" cl_esports_openffa_color_render
+    pairs --palette --q2prox --live --show-if "~cl_esports_openffa_colors_inherit 0" --status "Input graph and text color." --status-ru "Цвет текста и графика Input." --name-ru "Цвет Input" "Input color" cl_esports_openffa_color_input
+    pairs --palette --q2prox --live --show-if "~cl_esports_openffa_colors_inherit 0" --status "Background color of the latency indicator." --status-ru "Цвет фона индикатора задержки." --name-ru "Цвет фона" "Panel color" cl_esports_openffa_color_panel
+    toggle --q2prox --live --items-ru "Нет|Да" --status "Use the current HUD font." --status-ru "Использовать текущий шрифт HUD." --name-ru "Шрифт из настроек HUD" "Use HUD font" cl_esports_openffa_font_inherit
+    pairs --q2prox --live --items-ru "Классический|Iskra Cyrillic|Windows|Файл TTF / OTF" --show-if "~cl_esports_openffa_font_inherit 0" --status "Independent indicator font." --status-ru "Отдельный шрифт индикатора." --name-ru "Шрифт индикатора" "Indicator font" cl_esports_openffa_font_mode "Classic" 0 "Iskra Cyrillic" 1 "Windows" 2 "TTF / OTF" 3
+    action --q2prox --show-if "~cl_esports_openffa_font_inherit 0" --name-ru "Шрифт Windows..." "Windows font..." pushmenu q2prox_esports_openffa_font_windows_pick
+    action --q2prox --show-if "~cl_esports_openffa_font_inherit 0" --name-ru "Файл TTF / OTF..." "TTF / OTF file..." pushmenu q2prox_esports_openffa_font_file_pick
+    toggle --q2prox --live --show-if "~cl_esports_openffa_font_inherit 0" --items-ru "Нет|Да" --status "Use a bold Windows font." --status-ru "Полужирное начертание шрифта Windows." --name-ru "Полужирный Windows" "Windows bold face" cl_esports_openffa_font_bold
+    action --name-ru "Назад" "Back" popmenu
+end
+
 begin q2prox_modui
     title "Mod menu profiles"
     title-ru "Профили меню модов"

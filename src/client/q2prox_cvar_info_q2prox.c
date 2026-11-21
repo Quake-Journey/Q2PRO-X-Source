@@ -15,6 +15,7 @@
 
 const q2prox_cvar_info_t q2prox_cvar_info_q2prox[] = {
 #include "q2prox_cvar_info_mod_ui.inc"
+#include "q2prox_cvar_info_esports.inc"
     { "win_block_windows_key", "Block Win and Win combinations only while this exact Q2PRO-X window is foreground. Shared WGL/EGL input handling; other applications are unaffected after deactivation. Global setting, immediate effect.", "0=off (default) | 1=on", QX,
       "Блокировать Win и сочетания с Win только при активном окне Q2PRO-X. Общая обработка WGL/EGL; после потери фокуса другие приложения не затрагиваются. Глобальная настройка, применяется сразу.", "0=выкл (по умолчанию) | 1=вкл" },
     { "win_block_alt_tab", "Block Alt+Tab only while this exact Q2PRO-X window is foreground. Shared WGL/EGL input handling; other applications are unaffected after deactivation. Global setting, immediate effect.", "0=off (default) | 1=on", QX,
@@ -3594,6 +3595,16 @@ const q2prox_cvar_info_t q2prox_cvar_info_q2prox[] = {
       "Поиск по всему меню из главного, внутриигрового меню или подменю. При редактировании настройки щёлкни по строке поиска или нажми Ctrl+F.", "0=выкл | 1=вкл (по умолчанию)" },
     { "cl_menu_search_frame_wave", "Move a highlight clockwise around the menu search field. Uses the current menu accent colour.", "0=off | 1=on (default)", QX,
       "Блик цвета текущей темы движется по часовой стрелке вдоль рамки поля поиска.", "0=выкл | 1=вкл (по умолчанию)" },
+    { "cl_menu_weather", "Choose a full-screen animated scene behind the open menu.", "0=off (default), 1..26=scene", QX,
+      "Выбирает полноэкранную анимационную сцену под открытым меню.", "0=выкл (по умолчанию), 1..26=сцена" },
+    { "cl_menu_weather_visibility_bg", "Opacity of the landscape. Increase to make the background more visible.", "0..1, default 1", QX,
+      "Чем больше значение, тем плотнее фон. В нуле сквозь него видна игра.", "0..1, по умолчанию 1" },
+    { "cl_menu_weather_visibility_fx", "Opacity of weather, moving objects and light cast onto the menu.", "0..1, default 1", QX,
+      "Чем больше значение, тем ярче атмосфера, движущиеся объекты и свет на меню.", "0..1, по умолчанию 1" },
+    { "cl_menu_weather_sound", "Play the sound of the selected scene while the menu is open.", "0=off (default), 1=on", QX,
+      "Включает звуки выбранной сцены, пока открыто меню.", "0=выкл (по умолчанию), 1=вкл" },
+    { "cl_menu_weather_volume", "Adjust the volume of the menu scenery.", "0..100%, default 35", QX,
+      "Регулирует громкость звуков анимационной темы.", "0..100%, по умолчанию 35" },
     { "cl_menu_navigation_trace", "Light up the destination from menu links, tabs and favorites. Mark the setting found by search.", "0=off | 1=on (default)", QX,
       "Подсвечивает переход из меню, ленты и избранного, а также строку, найденную поиском.", "0=выкл | 1=вкл (по умолчанию)" },
     { "cl_menu_favorite_guides", "Show edge, center and equal spacing guides while dragging favorites.", "0=off | 1=on (default)", QX,
@@ -5826,11 +5837,11 @@ const q2prox_cvar_info_t q2prox_cvar_info_q2prox[] = {
       "0=всегда стартовать на All | 1=восстанавливать последнюю вкладку (по умолчанию)" },
 
     { "cl_cvar_browser_last_tab",
-      "Internal archived cvar that holds the last opened cvar browser tab as a stable string name (\"all\", \"favorites\", \"demo\", \"visual\", \"audio\", \"input\", \"network\", \"gameplay\", \"ui\", \"server\", \"system\"). Read on browser open when cl_cvar_browser_remember_tab is on, written on every tab switch. Unknown stored values fall back to \"all\".",
-      "all | favorites | demo | visual | audio | input | network | gameplay | ui | server | system  (default \"all\")",
+      "Internal archived cvar that holds the last opened cvar browser tab as a stable string name (\"all\", \"favorites\", \"commands\", \"faq\", \"debug\", \"demo\", \"visual\", \"audio\", \"input\", \"network\", \"gameplay\", \"ui\", \"server\", \"system\"). Read on browser open when cl_cvar_browser_remember_tab is on, written on every tab switch. Unknown stored values fall back to \"all\".",
+      "all | favorites | commands | faq | debug | demo | visual | audio | input | network | gameplay | ui | server | system  (default \"all\")",
       QX,
-      "Внутренний archived cvar — хранит последнюю открытую вкладку cvar browser как стабильное строковое имя (\"all\", \"favorites\", \"demo\", \"visual\", \"audio\", \"input\", \"network\", \"gameplay\", \"ui\", \"server\", \"system\"). Читается при открытии browser'а когда cl_cvar_browser_remember_tab включён, пишется при каждом переключении. Неизвестные значения считаются \"all\".",
-      "all | favorites | demo | visual | audio | input | network | gameplay | ui | server | system  (по умолчанию \"all\")" },
+      "Внутренний archived cvar — хранит последнюю открытую вкладку cvar browser как стабильное строковое имя (\"all\", \"favorites\", \"commands\", \"faq\", \"debug\", \"demo\", \"visual\", \"audio\", \"input\", \"network\", \"gameplay\", \"ui\", \"server\", \"system\"). Читается при открытии browser'а когда cl_cvar_browser_remember_tab включён, пишется при каждом переключении. Неизвестные значения считаются \"all\".",
+      "all | favorites | commands | faq | debug | demo | visual | audio | input | network | gameplay | ui | server | system  (по умолчанию \"all\")" },
 
     /* =============================== Voice Chat =============================== */
 
@@ -13083,14 +13094,14 @@ const q2prox_cvar_info_t q2prox_cvar_info_q2prox[] = {
       "Оставлять HUD-панели живых таймеров отрисованными под открытым меню. Слой таймеров компонуется перед меню, поэтому cl_menu_alpha естественно действует, а полностью непрозрачное меню перекрывает HUD.",
       "0=скрывать в меню | 1=показывать под меню (по умолчанию)" },
     { "cl_it_hud_x",
-      "Horizontal HUD position of the timer strip, in HUD pixels. -1 = auto (right-aligned, 8 px horizontal margin), clamped to the visible HUD rect.",
+      "Horizontal timer position in HUD pixels. Auto (-1) leaves an 8-pixel gap to the OpenFFA, OpenTDM or OpenTDM-X score column, accounting for its HUD scale. In other games the gap is measured from the right edge.",
       "-1=auto (default) | 0..hud_width", QX,
-      "Горизонтальная позиция панели таймеров в пикселях HUD. -1 = авто (выравнивание справа, горизонтальный отступ 8 px), с ограничением по видимой области HUD.",
+      "Координата X панели таймеров в пикселях HUD. При −1 панель оставляет 8 пикселей до колонки счёта OpenFFA, OpenTDM или OpenTDM-X с учётом масштаба HUD мода. В остальных играх отступ отсчитывается от правого края.",
       "-1=авто (по умолчанию) | 0..ширина HUD" },
     { "cl_it_hud_y",
-      "Vertical HUD position of the timer strip, in HUD pixels. -1 = auto (Y=80, below the OpenFFA/OpenTDM Frags/Rank/Time block), clamped to the visible HUD rect.",
+      "Vertical position in HUD pixels. Auto (-1) starts at Y=80, clamped to the visible HUD.",
       "-1=auto (default) | 0..hud_height", QX,
-      "Вертикальная позиция панели таймеров в пикселях HUD. -1 = авто (Y=80, ниже блока Frags/Rank/Time OpenFFA/OpenTDM), с ограничением по видимой области HUD.",
+      "Координата Y панели таймеров в пикселях HUD. При −1 панель начинается на Y=80 с учётом границ экрана.",
       "-1=авто (по умолчанию) | 0..высота HUD" },
     { "cl_it_hud_scale",
       "Live-timer strip size multiplier.",

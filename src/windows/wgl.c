@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 
 #include "client.h"
+#include "client/esports.h"
 
 #include <GL/gl.h>
 #include <GL/wglext.h>
@@ -1143,7 +1144,7 @@ static vid_present_result_t wgl_swap_buffers(void)
          * world/demo frame is active again. */
         wgl_apply_swap_interval_(0);
     } else {
-        wgl_apply_swap_interval_(Cvar_VariableInteger("gl_swapinterval"));
+        wgl_apply_swap_interval_(cl_esports_mode == ESPORTS_MAXIMUM ? 0 : Cvar_VariableInteger("gl_swapinterval"));
     }
 
     wgl_menu_idle_trace_("before_flush");

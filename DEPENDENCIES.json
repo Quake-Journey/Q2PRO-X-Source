@@ -76,18 +76,18 @@
    }
   },
   {
-   "id": "hdr-codecs",
+   "id": "hf8-runtime",
    "kind": "private-release-asset",
-   "tag": "resources-1.6-hf6",
-   "asset": "q2prox-1.6-hf6-hdr-codecs-win64.zip",
-   "sha256": "f9d5a2e67afd67cd9b89fa53658ab2fff50de9a1f5f84ffdf9485931ee815c96",
-   "bytes": 7086190,
-   "description": "Pinned Windows x64 HDR screenshot codecs for HF6, with third-party notices.",
+   "tag": "resources-1.6-hf8",
+   "asset": "q2prox-1.6-hf8-menu-weather-and-hdr.zip",
+   "sha256": "c82d9717d8f11ceeaa8dda89f14604ca002db444265295fb38869cc3abbeadb5",
+   "bytes": 123990019,
+   "description": "HF8 menu scenery and accepted HDR codecs with licenses",
    "extract": {
     "to": "."
    },
    "verify": {
-    "third_party/runtime/q2prox-hdr-codecs.dll": "7e55de2651bc5e3a63992eb9370f0cf33951f0b54a9dbcec696ff428aa4d293e",
+    "third_party/runtime/q2prox-hdr-codecs.dll": "40b95c33011871ff9830a435c81448c17d08d5e71527e6dc90cee5ae5b283f09",
     "licenses/hdr-codecs/aom/LICENSE": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2",
     "licenses/hdr-codecs/aom/PATENTS": "661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61",
     "licenses/hdr-codecs/brotli/LICENSE": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
@@ -102,7 +102,8 @@
     "licenses/hdr-codecs/libjxl/LICENSE": "8405932022a556380c2d8c272eff154a923feb197233f348ce5f7334fb0a5ede",
     "licenses/hdr-codecs/libultrahdr/LICENSE": "c9247b5cb07866938643cc238292434e6f2af8642e1fce10771c0e4cc7909316",
     "licenses/hdr-codecs/libultrahdr/LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "licenses/hdr-codecs/libultrahdr/LICENSE-MIT": "029624bf1488ed7b8c92727d267c95f588c9c12fa6932c207884c2641a7e9d37"
+    "licenses/hdr-codecs/libultrahdr/LICENSE-MIT": "029624bf1488ed7b8c92727d267c95f588c9c12fa6932c207884c2641a7e9d37",
+    "baseq2/zzzz-q2pro-x-menu-weather.pak": "7df7ba209a9819f5b92ec1ccf3875076924bd9eaa5d84247e99b3f3e68ddf499"
    }
   }
  ]
