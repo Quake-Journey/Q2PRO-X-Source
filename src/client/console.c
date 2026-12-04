@@ -411,62 +411,27 @@ static void Con_Dump_f(void)
         }
     }
 
-    // Q2PRO-X 2026-04-27: emit UTF-8 condump output. Console buffer
-    // can hold CP1251 bytes for Cyrillic glyphs; without conversion
-    // a UTF-8 editor opens the .txt as garbled "Ophber, j`j dek`?"
-    // instead of "Привет, как дела?".
-    //
-    // History: Con_Action() used to echo the raw CP1251 prompt via
-    // Con_Printf("]%s\n", cmd), and those bytes landed in the
-    // scrollback with the CON_GLYPH_CP1251 flag clear (Con_Print's
-    // UTF-8 decoder rejects the byte sequence as ill-formed and
-    // stores it raw).  Post-2026-04-28 release-blocker fix,
-    // Con_PrintPromptEcho() now converts CP1251 -> UTF-8 before the
-    // Con_Print call, so prompt-echo lines DO carry CON_GLYPH_CP1251
-    // in modern font mode.  This dump path keeps the byte-level
-    // heuristic anyway because it is also the only safe option for
-    // mixed legacy lines that are still flag-clear by design (server
-    // / plugin Con_Print high-bit text), and because old condumps
-    // produced before the prompt-echo fix are still readable through
-    // it.
-    //
-    // Tradeoff: legacy Quake alt-color text (high-bit ASCII) gets
-    // interpreted as Cyrillic too. That's no worse than the old
-    // behaviour where Q_charascii silently stripped the high bit
-    // and produced plain ASCII — both representations lose the
-    // original alt-color intent in a text dump anyway.
-    //
-    // Buffer sized for worst case all-Cyrillic 2-byte UTF-8 expansion.
     for (; l <= con.current; l++) {
-        char buffer[CON_LINEWIDTH * 2 + 2];
         const consoleLine_t *line = &con.text[l & CON_TOTALLINES_MASK];
-        const char *p = line->text;
+        char buffer[CON_LINEWIDTH * 3 + 1];  // UTF-8 for each atlas cell, then newline
         int out = 0;
 
-        for (int i = 0; i < CON_LINEWIDTH && p[i]; i++) {
-            byte b = (byte)p[i];
-
-            if (b >= 0x80) {
-                /* CP1251 -> Unicode codepoint -> UTF-8. */
-                uint32_t cp;
-                if      (b == 0xA8)                 cp = 0x0401;          /* Ё */
-                else if (b == 0xB8)                 cp = 0x0451;          /* ё */
-                else if (b >= 0xC0 && b <= 0xFF)    cp = 0x0410 + (b - 0xC0);
-                else                                cp = b;               /* unmapped — pass raw */
-
-                if (cp < 0x80) {
-                    buffer[out++] = (char)cp;
-                } else if (cp < 0x800) {
-                    buffer[out++] = (char)(0xC0 | (cp >> 6));
-                    buffer[out++] = (char)(0x80 | (cp & 0x3F));
-                } else {
-                    buffer[out++] = (char)(0xE0 | (cp >> 12));
-                    buffer[out++] = (char)(0x80 | ((cp >> 6) & 0x3F));
-                    buffer[out++] = (char)(0x80 | (cp & 0x3F));
-                }
-            } else {
+        for (int i = 0; i < CON_LINEWIDTH && line->text[i]; i++) {
+            byte b = (byte)line->text[i];
+            if (!(line->char_flags[i] & CON_GLYPH_CP1251)) {
                 buffer[out++] = Q_charascii(b);
+                continue;
             }
+
+            // Only cells decoded from localized UTF-8 use the CP1251 atlas.
+            uint32_t cp = Q2PX_Cp1251Codepoint(b);
+            if (cp < 0x800) {
+                buffer[out++] = (char)(0xC0 | (cp >> 6));
+            } else {
+                buffer[out++] = (char)(0xE0 | (cp >> 12));
+                buffer[out++] = (char)(0x80 | ((cp >> 6) & 0x3F));
+            }
+            buffer[out++] = (char)(0x80 | (cp & 0x3F));
         }
         buffer[out++] = '\n';
 

@@ -55,7 +55,7 @@ unpacked files.
    `tools/runtime_layout.json`; every non-built file is checked against the
    accepted HF5 distribution.
 
-The visible version is `Q2PRO-X 1.6 HF10 by ly, <build date>`; the date is the
+The visible version is `Q2PRO-X 1.6 HF11 by ly, <build date>`; the date is the
 configure date.
 
 ## Running

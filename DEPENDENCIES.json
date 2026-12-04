@@ -123,15 +123,15 @@
    }
   },
   {
-   "id": "hf10-hdr",
+   "id": "hf11-hdr",
    "kind": "private-release-asset",
-   "asset": "q2prox-1.6-hf10-hdr-codec.zip",
-   "tag": "resources-1.6-hf10",
-   "description": "HF10 HDR codec binary",
+   "asset": "q2prox-1.6-hf11-hdr-codec.zip",
+   "tag": "resources-1.6-hf11",
+   "description": "HF11 HDR codec binary",
    "bytes": 7460263,
-   "sha256": "02fba7f783b3d706b800bd90b07f793e74d2a626976eb0e8833fe151470955e2",
+   "sha256": "41864dedfbbbadaeef2a1534179f33919e65dd0603d07fe97e523daa477da6b4",
    "verify": {
-    "third_party/runtime/q2prox-hdr-codecs.dll": "d8ce12e76f30b4090912ce788696a433764e1c3861b44b9190522a457182ca7d"
+    "third_party/runtime/q2prox-hdr-codecs.dll": "0a2a8774b79b40692b4c483c99aa2d05304ce057eaf2910e97cb81c933ccc098"
    },
    "extract": {
     "pick": {

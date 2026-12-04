@@ -3,6 +3,7 @@
 #include "client.h"
 #include "refresh/refresh.h"
 #include "custom_font.h"
+#include "legacy_text.h"
 #include "ui/menu_font_native.h"
 
 typedef struct {
@@ -79,29 +80,12 @@ bool CustomFont_OwnsCvar(const cvar_t *var)
     return false;
 }
 
-static uint32_t codepoint(int b)
-{
-    if (b < 128) return b;
-    if (b >= 192) return 0x410 + b - 192;
-    static const uint16_t extra[64] = {
-        0x402,0x403,0x201a,0x453,0x201e,0x2026,0x2020,0x2021,
-        0x20ac,0x2030,0x409,0x2039,0x40a,0x40c,0x40b,0x40f,
-        0x452,0x2018,0x2019,0x201c,0x201d,0x2022,0x2013,0x2014,
-        '?',0x2122,0x459,0x203a,0x45a,0x45c,0x45b,0x45f,
-        0xa0,0x40e,0x45e,0x408,0xa4,0x490,0xa6,0xa7,
-        0x401,0xa9,0x404,0xab,0xac,0xad,0xae,0x407,
-        0xb0,0xb1,0x406,0x456,0x491,0xb5,0xb6,0xb7,
-        0x451,0x2116,0x454,0xbb,0x458,0x405,0x455,0x457
-    };
-    return extra[b - 128];
-}
-
 static void build(custom_font_role_t role, custom_font_t *f)
 {
     f->dirty = false;
     f->atlas = 0;
     for (int i = 0; i < 256; i++)
-        f->glyphs[i] = (native_menu_glyph_t){.cp = i < 32 || i == 127 ? ' ' : codepoint(i)};
+        f->glyphs[i] = (native_menu_glyph_t){.cp = i < 32 || i == 127 ? ' ' : Q2PX_Cp1251Codepoint(i)};
     byte *pixels = NULL;
     float ascent;
     const char *name = f->mode->integer == 2 ? f->family->string : f->file->string;
