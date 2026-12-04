@@ -1,10 +1,10 @@
 # About this repository
 
-This repository is a clean developer copy of the accepted **Q2PRO-X 1.6 HF9 by
+This repository is a clean developer copy of the accepted **Q2PRO-X 1.6 HF10 by
 ly** client source. It starts a new history; the internal development and
 recovery repositories remain authoritative and are not linked from here.
 
-* Accepted HF9 source commit: `0da657e8b82ad7e0b55f24ffa68ecb5980cf5a42`.
+* Accepted HF10 source commit: `72488b218a5a0c4fc537c76b2455fce64a5780ee`.
 * Every file of this tree is listed in `EXPORT_MANIFEST.json` with size,
   SHA-256, purpose and provenance (the source Git blob, an export transform,
   or an export-authored file).

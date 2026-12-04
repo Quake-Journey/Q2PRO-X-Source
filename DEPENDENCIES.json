@@ -82,12 +82,28 @@
    "asset": "q2prox-1.6-hf9-menu-weather-and-hdr.zip",
    "sha256": "9803ed2ad60d002d12265b875b15ed7d739c4e1414fac86929a60bd139016994",
    "bytes": 295913231,
-   "description": "HF9 menu scenery and HDR codecs with licenses",
+   "description": "HF9 menu scenery and codec licenses",
    "extract": {
-    "to": "."
+    "pick": {
+     "licenses/hdr-codecs/aom/LICENSE": "licenses/hdr-codecs/aom/LICENSE",
+     "licenses/hdr-codecs/aom/PATENTS": "licenses/hdr-codecs/aom/PATENTS",
+     "licenses/hdr-codecs/brotli/LICENSE": "licenses/hdr-codecs/brotli/LICENSE",
+     "licenses/hdr-codecs/highway/LICENSE": "licenses/hdr-codecs/highway/LICENSE",
+     "licenses/hdr-codecs/lcms2/LICENSE": "licenses/hdr-codecs/lcms2/LICENSE",
+     "licenses/hdr-codecs/lcms2/LICENSE-fast_float": "licenses/hdr-codecs/lcms2/LICENSE-fast_float",
+     "licenses/hdr-codecs/libavif/LICENSE": "licenses/hdr-codecs/libavif/LICENSE",
+     "licenses/hdr-codecs/libjpeg-turbo/LICENSE.md": "licenses/hdr-codecs/libjpeg-turbo/LICENSE.md",
+     "licenses/hdr-codecs/libjpeg-turbo/README.ijg": "licenses/hdr-codecs/libjpeg-turbo/README.ijg",
+     "licenses/hdr-codecs/libjpeg-turbo/README.md": "licenses/hdr-codecs/libjpeg-turbo/README.md",
+     "licenses/hdr-codecs/libjpeg-turbo/simd/jsimdext.inc": "licenses/hdr-codecs/libjpeg-turbo/simd/jsimdext.inc",
+     "licenses/hdr-codecs/libjxl/LICENSE": "licenses/hdr-codecs/libjxl/LICENSE",
+     "licenses/hdr-codecs/libultrahdr/LICENSE": "licenses/hdr-codecs/libultrahdr/LICENSE",
+     "licenses/hdr-codecs/libultrahdr/LICENSE-APACHE": "licenses/hdr-codecs/libultrahdr/LICENSE-APACHE",
+     "licenses/hdr-codecs/libultrahdr/LICENSE-MIT": "licenses/hdr-codecs/libultrahdr/LICENSE-MIT",
+     "baseq2/zzzz-q2pro-x-menu-weather.pak": "baseq2/zzzz-q2pro-x-menu-weather.pak"
+    }
    },
    "verify": {
-    "third_party/runtime/q2prox-hdr-codecs.dll": "40b95c33011871ff9830a435c81448c17d08d5e71527e6dc90cee5ae5b283f09",
     "licenses/hdr-codecs/aom/LICENSE": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2",
     "licenses/hdr-codecs/aom/PATENTS": "661fb8e504744e95587b556b94a58343448300606a41bea8c7a9b97125696e61",
     "licenses/hdr-codecs/brotli/LICENSE": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
@@ -104,6 +120,23 @@
     "licenses/hdr-codecs/libultrahdr/LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "licenses/hdr-codecs/libultrahdr/LICENSE-MIT": "029624bf1488ed7b8c92727d267c95f588c9c12fa6932c207884c2641a7e9d37",
     "baseq2/zzzz-q2pro-x-menu-weather.pak": "43005e097de46f12101436268cb4806a396381f9734f2716167e4c753fe7be20"
+   }
+  },
+  {
+   "id": "hf10-hdr",
+   "kind": "private-release-asset",
+   "asset": "q2prox-1.6-hf10-hdr-codec.zip",
+   "tag": "resources-1.6-hf10",
+   "description": "HF10 HDR codec binary",
+   "bytes": 7460263,
+   "sha256": "02fba7f783b3d706b800bd90b07f793e74d2a626976eb0e8833fe151470955e2",
+   "verify": {
+    "third_party/runtime/q2prox-hdr-codecs.dll": "d8ce12e76f30b4090912ce788696a433764e1c3861b44b9190522a457182ca7d"
+   },
+   "extract": {
+    "pick": {
+     "third_party/runtime/q2prox-hdr-codecs.dll": "third_party/runtime/q2prox-hdr-codecs.dll"
+    }
    }
   }
  ]

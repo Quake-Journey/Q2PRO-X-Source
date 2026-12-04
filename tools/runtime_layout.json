@@ -1,7 +1,7 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6 HF9 by ly",
- "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF9 distribution.",
+ "product": "Q2PRO-X 1.6 HF10 by ly",
+ "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF10 distribution.",
  "files": [
   {
    "dist": "Q2PRO-X.exe",
@@ -2238,7 +2238,7 @@
    "dist": "q2prox-hdr-codecs.dll",
    "from": "repo",
    "path": "third_party/runtime/q2prox-hdr-codecs.dll",
-   "sha256": "40b95c33011871ff9830a435c81448c17d08d5e71527e6dc90cee5ae5b283f09"
+   "sha256": "d8ce12e76f30b4090912ce788696a433764e1c3861b44b9190522a457182ca7d"
   },
   {
    "dist": "soft_oal.dll",

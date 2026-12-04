@@ -351,6 +351,23 @@ static unsigned s_last_step_frame;  // for r1q2 mode 1/2 de-duplication
 // The 0.125 threshold is deliberately small (1/8 world unit) so we catch
 // real quantised movement without reacting to noise or sub-pixel drift on
 // static-but-animating bmodels.
+/* Brush supporting the locally predicted player, for presentation only. */
+static int predicted_brush;
+static int predicted_brush_server;
+
+int CL_PredictedGroundBrush(void)
+{
+    return predicted_brush_server == cl.servercount ? predicted_brush : 0;
+}
+
+static void CL_RememberGroundBrush(const struct edict_s *ground, int flags)
+{
+    const centity_t *ent = (const centity_t *)ground;
+    predicted_brush_server = cl.servercount;
+    predicted_brush = (flags & PMF_ON_GROUND) && ent && ent != cl_entities
+        && ent->current.solid == PACKED_BSP ? ent->current.number : 0;
+}
+
 static bool CL_IsVerticalGroundMover(const struct edict_s *groundentity)
 {
     if (!groundentity)
@@ -549,6 +566,7 @@ static void CL_PredictMovement_Modern(unsigned ack, unsigned current)
             // in CL_UpdatePredictedStep can skip the false-positive case.
             .on_vertical_mover = CL_IsVerticalGroundMover(pm.groundentity),
         };
+        CL_RememberGroundBrush(pm.groundentity, pm.s.pm_flags);
         CL_UpdatePredictedStep(&si);
     }
 
@@ -738,6 +756,7 @@ static void CL_PredictMovement_Legacy(unsigned ack, unsigned current)
             // identically across both backends.
             .on_vertical_mover = CL_IsVerticalGroundMover(pm.groundentity),
         };
+        CL_RememberGroundBrush(pm.groundentity, pm.s.pm_flags);
         CL_UpdatePredictedStep(&si);
     }
 

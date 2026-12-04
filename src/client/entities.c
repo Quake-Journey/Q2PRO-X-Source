@@ -309,6 +309,75 @@ static void remote_chase_observe(void)
     remote_chase_epoch = CL_ServerTiming_Epoch();
 }
 
+/* The rider and the visible platform share a presentation clock. Only the
+ * vertical displacement of the supporting brush is delayed. Keep the local
+ * player's own motion, including jumps, on the ordinary prediction path. */
+static struct {
+    rpl_history_t motion;
+    int number, epoch, frame;
+    bool visible;
+    float z;
+} lift_ride;
+
+static void observe_lift_ride(const centity_t *ent, const centity_state_t *s)
+{
+    if (s->solid != PACKED_BSP || s->number != CL_PredictedGroundBrush()
+        || CL_ServerTiming_Div() <= 1 || cls.demo.playback || cl_nolerp->integer)
+        return;
+
+    bool moved = s->origin[2] != ent->current.origin[2];
+    if (!moved && (!lift_ride.motion.poses_count || lift_ride.number != s->number))
+        return;
+
+    float nominal = CL_ServerTiming_NominalIntervalMs();
+    rpl_sample_t sample = { .time = cl.servertime };
+    sample.origin[2] = s->origin[2];
+    bool reset = lift_ride.number != s->number || !lift_ride.motion.poses_count
+        || lift_ride.epoch != CL_ServerTiming_Epoch() || !cl.oldframe.valid
+        || lift_ride.frame != cl.oldframe.number || ent->serverframe != cl.oldframe.number
+        || !CL_ServerTiming_PairOnOneClock() || lift_ride.motion.nominal != nominal
+        || ent->current.modelindex != s->modelindex
+        || fabsf(s->origin[2] - ent->current.origin[2]) > 128;
+    if (reset) {
+        RPL_Reset(&lift_ride.motion, &sample, nominal);
+        lift_ride.number = s->number;
+        lift_ride.epoch = CL_ServerTiming_Epoch();
+    } else {
+        RPL_Push(&lift_ride.motion, &sample);
+    }
+    lift_ride.frame = cl.frame.number;
+}
+
+static void render_lift_ride(const player_state_t *ps)
+{
+    lift_ride.visible = false;
+    int number = CL_PredictedGroundBrush();
+    if (!number || number != lift_ride.number || !lift_ride.motion.poses_count
+        || CL_ServerTiming_Div() <= 1 || cl_nolerp->integer
+        || Q2PROX_DemoVisualActive() || !(ps->pmove.pm_flags & PMF_ON_GROUND)
+        || ps->pmove.pm_type != PM_NORMAL)
+        return;
+
+    const centity_t *ent = &cl_entities[number];
+    if (lift_ride.frame != cl.frame.number || ent->serverframe != cl.frame.number
+        || ent->current.solid != PACKED_BSP
+        || ent->current.origin[0] != ent->prev.origin[0]
+        || ent->current.origin[1] != ent->prev.origin[1]
+        || !VectorCompare(ent->current.angles, ent->prev.angles))
+        return;
+
+    rpl_result_t pose;
+    RPL_Render(&lift_ride.motion, cl.time, cls.realtime, 0, 100,
+               sv_paused->integer != 0, &pose);
+    if (pose.origin[2] == ent->current.origin[2] && ent->current.origin[2] == ent->prev.origin[2]) {
+        lift_ride.motion.poses_count = 0;
+        return;
+    }
+    lift_ride.visible = true;
+    lift_ride.z = pose.origin[2];
+    cl.refdef.vieworg[2] = cl.predicted_origin[2] + lift_ride.z - ent->current.origin[2];
+}
+
 static void g32_debug_bmodel_update(const centity_t *ent, const centity_state_t *state,
                                     const vec_t *origin)
 {
@@ -374,6 +443,7 @@ static void parse_entity_update(const centity_state_t *state)
     CL_AVFX_Contact_NoteEntityUpdate(state->number, state, entity_is_new(ent));
 
     remote_player_observe(ent, state);
+    observe_lift_ride(ent, state);
 
     if (entity_is_new(ent)) {
         // wasn't in last update, so initialize some things
@@ -875,6 +945,8 @@ static void CL_AddPacketEntities(void)
                 frac = Q_clipf(frac, 0.0f, 1.0f);
                 LerpVector(cent->prev.origin, cent->current.origin,
                            frac, ent.origin);
+                if (lift_ride.visible && s1->number == lift_ride.number)
+                    ent.origin[2] = lift_ride.z;
                 if (remote_player_lerp_enabled(s1)) {
                     rpl_history_t *h = &remote_players[s1->number - 1].motion;
                     if (h->poses_count) {
@@ -2390,6 +2462,7 @@ void CL_CalcViewValues(void)
     /* The trace reads the error actually used below. Advancing the laghax
      * filter again for diagnostics changes the camera being measured. */
     VectorCopy(cl.prediction_error, view_prediction_error);
+    lift_ride.visible = false;
 
     // calculate the origin
     if (!cls.demo.playback && cl_predict->integer && !(ps->pmove.pm_flags & PMF_NO_PREDICTION)) {
@@ -2404,6 +2477,7 @@ void CL_CalcViewValues(void)
         if (delta < 100) {
             cl.refdef.vieworg[2] -= cl.predicted_step * (100 - delta) * 0.01f;
         }
+        render_lift_ride(ps);
     } else {
         // just use interpolated values
         for (int i = 0; i < 3; i++) {

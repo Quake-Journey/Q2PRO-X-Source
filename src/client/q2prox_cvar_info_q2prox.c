@@ -3597,6 +3597,8 @@ const q2prox_cvar_info_t q2prox_cvar_info_q2prox[] = {
       "Блик цвета текущей темы движется по часовой стрелке вдоль рамки поля поиска.", "0=выкл | 1=вкл (по умолчанию)" },
     { "cl_menu_weather", "Choose a full-screen animated scene behind the open menu.", "0=off (default), 1..61=scene", QX,
       "Выбирает полноэкранную анимационную сцену под открытым меню.", "0=выкл (по умолчанию), 1..61=сцена" },
+    { "cl_menu_weather_transparency", "Legacy setting for the transparency of both menu scenery layers. For separate control use cl_menu_weather_visibility_bg and cl_menu_weather_visibility_fx.", "0=opaque, 100=transparent", QX,
+      "Прежняя общая прозрачность фона и эффектов меню. Раздельные настройки — cl_menu_weather_visibility_bg и cl_menu_weather_visibility_fx.", "0=непрозрачно, 100=прозрачно" },
     { "cl_menu_weather_visibility_bg", "Opacity of the landscape. Increase to make the background more visible.", "0..1, default 1", QX,
       "Чем больше значение, тем плотнее фон. В нуле сквозь него видна игра.", "0..1, по умолчанию 1" },
     { "cl_menu_weather_visibility_fx", "Opacity of weather, moving objects and light cast onto the menu.", "0..1, default 1", QX,
