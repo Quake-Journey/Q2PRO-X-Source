@@ -1,7 +1,7 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6 HF8 by ly",
- "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF8 distribution.",
+ "product": "Q2PRO-X 1.6 HF9 by ly",
+ "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF9 distribution.",
  "files": [
   {
    "dist": "Q2PRO-X.exe",
@@ -924,7 +924,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x-mp.menu2",
    "text": true,
-   "sha256_lf": "50dc73af839438a86de5d64913d3732f29e32612d386fbee6a521c8b0053b143"
+   "sha256_lf": "fc454caa9b4d1032ece751fb0eb7f6f6bd1408cf5cdfd9b856edbf1997ec2936"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro-x.menu",
@@ -938,14 +938,14 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x.menu.ru",
    "text": true,
-   "sha256_lf": "7ba810ab63e8dbb817b5e7f3a05dc22c0afc188313d2403c4a27b77d7e5b5162"
+   "sha256_lf": "3d76de927ea2dbd4f130dc531b01e1ff5315954e8d0236ddcad10454cbc00a77"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro-x.menu2",
    "from": "repo",
    "path": "src/client/ui/q2pro-x.menu2",
    "text": true,
-   "sha256_lf": "23dd86a75c9d857c0406304c6a859a2bf05c3c48b35f5483f6676ebba3db12d6"
+   "sha256_lf": "eb2b9cedb5a29dba97c93bbac8951a9cc53449bd94493d51117702a709f098ec"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro.modhelp",
@@ -2268,7 +2268,7 @@
    "dist": "baseq2/zzzz-q2pro-x-menu-weather.pak",
    "path": "baseq2/zzzz-q2pro-x-menu-weather.pak",
    "from": "repo",
-   "sha256": "7df7ba209a9819f5b92ec1ccf3875076924bd9eaa5d84247e99b3f3e68ddf499"
+   "sha256": "43005e097de46f12101436268cb4806a396381f9734f2716167e4c753fe7be20"
   }
  ]
 }

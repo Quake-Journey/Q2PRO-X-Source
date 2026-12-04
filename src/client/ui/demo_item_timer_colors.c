@@ -147,47 +147,6 @@ static void ditc_refresh_all(menuFrameWork_t *self)
     }
 }
 
-/* Cycle order: inherit → palette[0..n-1] → inherit. Custom values
- * step into palette[0] forward / palette[n-1] backward. */
-static void ditc_cycle_row(menuAction_t *a, int direction)
-{
-    if (!a || !a->cmd || !a->cmd[0]) return;
-    cvar_t *c = Cvar_FindVar(a->cmd);
-    if (!c) return;
-
-    int n = VI_PlayerModelPresetCount();
-    if (n <= 0) return;
-
-    /* -1 represents "inherit"; 0..n-1 represents palette indices. */
-    int cur = -2;  /* sentinel — custom hex */
-    if (Q_stricmp(c->string, "inherit") == 0) {
-        cur = -1;
-    } else {
-        int pi = VI_PlayerModelPresetIndexByValue(c->string);
-        if (pi >= 0) cur = pi;
-    }
-
-    int new_state;
-    if (cur == -2) {
-        /* custom — step into palette in requested direction */
-        new_state = (direction > 0) ? 0 : (n - 1);
-    } else {
-        /* total positions = n + 1 (inherit + palette) */
-        int pos = cur + 1;                 /* 0 = inherit, 1..n = palette */
-        int total = n + 1;
-        pos = ((pos + direction) % total + total) % total;
-        new_state = pos - 1;
-    }
-
-    const char *val = (new_state < 0)
-        ? "inherit"
-        : VI_PlayerModelPresetValueByIndex(new_state);
-    if (val)
-        Cvar_SetByVar(c, val, FROM_MENU);
-
-    ditc_refresh_item(a);
-}
-
 /* Reset row sets the cvar back to "inherit". */
 static void ditc_reset_row(menuAction_t *a)
 {
@@ -215,7 +174,7 @@ static menuSound_t ditc_toggle_activate(menuCommon_t *self)
 
 static menuSound_t ditc_color_activate(menuCommon_t *self)
 {
-    ditc_cycle_row((menuAction_t *)self, +1);
+    UI_CycleColorChoice((menuAction_t *)self, +1);
     return QMS_MOVE;
 }
 
@@ -235,10 +194,10 @@ static menuSound_t ditc_keydown(menuFrameWork_t *self, int key)
 
     switch (key) {
     case K_LEFTARROW:
-        ditc_cycle_row(a, -1);
+        UI_CycleColorChoice(a, -1);
         return QMS_MOVE;
     case K_RIGHTARROW:
-        ditc_cycle_row(a, +1);
+        UI_CycleColorChoice(a, +1);
         return QMS_MOVE;
     case K_BACKSPACE:
     case K_DEL:
@@ -273,6 +232,8 @@ static bool ditc_push(menuFrameWork_t *self)
         a->generic.name     = ditc_format_toggle_label();
         a->cmd              = NULL;
         a->generic.activate = ditc_toggle_activate;
+        a->choice = ACTION_CHOICE_TOGGLE;
+        a->toggle_cvar = "cl_demo_item_timers_adaptive_colors";
         a->generic.uiFlags  = UI_CENTER;
         a->generic.status   =
             "Adaptive colours: timer text/ring borrow item highlight palette";
@@ -287,6 +248,8 @@ static bool ditc_push(menuFrameWork_t *self)
         a->generic.name     = ditc_format_row_label(&ditc_rows[i]);
         a->cmd              = UI_CopyString(ditc_rows[i].cvar_name);
         a->generic.activate = ditc_color_activate;
+        a->choice = ACTION_CHOICE_INHERIT_COLOR;
+        a->refresh_choice = ditc_refresh_item;
         a->generic.uiFlags  = UI_CENTER;
         a->generic.status   =
             "Enter/Right: next  Left: previous  Backspace: inherit  "

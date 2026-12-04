@@ -118,38 +118,6 @@ static void dac_refresh_item(menuAction_t *a)
     }
 }
 
-/* Cycle the cvar value through the shared palette. `direction` is +1
- * or -1. Non-palette ("custom") values start fresh from index 0 when
- * cycled forward, or index N-1 backward. */
-static void dac_cycle_row(menuAction_t *a, int direction)
-{
-    if (!a || !a->cmd || !a->cmd[0])
-        return;
-    cvar_t *c = Cvar_FindVar(a->cmd);
-    if (!c)
-        return;
-
-    int n = VI_PlayerModelPresetCount();
-    if (n <= 0)
-        return;
-
-    int cur_idx = VI_PlayerModelPresetIndexByValue(c->string);
-    int new_idx;
-    if (cur_idx < 0) {
-        /* Custom value — cycle INTO the palette in the requested
-         * direction so the user can step out of a stale custom hex
-         * without losing rotation coherence. */
-        new_idx = (direction > 0) ? 0 : (n - 1);
-    } else {
-        new_idx = ((cur_idx + direction) % n + n) % n;
-    }
-    const char *val = VI_PlayerModelPresetValueByIndex(new_idx);
-    if (val)
-        Cvar_SetByVar(c, val, FROM_MENU);
-
-    dac_refresh_item(a);
-}
-
 /* Reset: return to the compile-time default hex. Also use FROM_MENU
  * so the global Q2PRO-X config flow (dirty, autosave) behaves like a
  * normal menu edit. */
@@ -170,7 +138,7 @@ static void dac_reset_row(menuAction_t *a)
 
 static menuSound_t dac_activate_row(menuCommon_t *self)
 {
-    dac_cycle_row((menuAction_t *)self, +1);
+    UI_CycleColorChoice((menuAction_t *)self, +1);
     return QMS_MOVE;
 }
 
@@ -217,10 +185,10 @@ static menuSound_t dac_keydown(menuFrameWork_t *self, int key)
 
     switch (key) {
     case K_LEFTARROW:
-        dac_cycle_row(a, -1);
+        UI_CycleColorChoice(a, -1);
         return QMS_MOVE;
     case K_RIGHTARROW:
-        dac_cycle_row(a, +1);
+        UI_CycleColorChoice(a, +1);
         return QMS_MOVE;
     case K_BACKSPACE:
     case K_DEL:
@@ -255,6 +223,8 @@ static bool dac_push(menuFrameWork_t *self)
         a->generic.name     = dac_format_adaptive_label();
         a->cmd              = NULL;
         a->generic.activate = dac_adaptive_activate;
+        a->choice = ACTION_CHOICE_TOGGLE;
+        a->toggle_cvar = "cl_demo_analytics_world_adaptive_colors";
         a->generic.uiFlags  = UI_CENTER;
         a->generic.status   =
             "Adaptive colors: world+HUD pickup dots use item highlight palette, "
@@ -273,6 +243,8 @@ static bool dac_push(menuFrameWork_t *self)
         a->generic.name     = dac_format_row_label(&dac_rows[i]);
         a->cmd              = UI_CopyString(dac_rows[i].cvar_name);
         a->generic.activate = dac_activate_row;
+        a->choice = ACTION_CHOICE_COLOR;
+        a->refresh_choice = dac_refresh_item;
         a->generic.uiFlags  = UI_CENTER;
         Menu_AddItem(&m_dac.menu, a);
     }

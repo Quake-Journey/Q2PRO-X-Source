@@ -70,6 +70,7 @@ void UI_PushMenu(menuFrameWork_t *menu)
 
     UI_MenuSearchReset();
     UI_PersonalBeforePush();
+    UI_ChoiceReset();
     UI_FavoritesCancel();
     const bool closing_page = uis.activeMenu != NULL;
 
@@ -297,6 +298,7 @@ UI_ForceMenuOff
 */
 void UI_ForceMenuOff(void)
 {
+    UI_ChoiceReset();
     CL_EsportsEditorClose();
     menuFrameWork_t *menu;
     int i;
@@ -332,6 +334,7 @@ void UI_PopMenu(void)
 
     Q_assert(uis.menuDepth > 0);
 
+    UI_ChoiceReset();
     UI_FavoritesCancel();
     UI_MenuSearchReset();
     menu = uis.layers[--uis.menuDepth];
@@ -862,11 +865,16 @@ void UI_MouseEvent(int x, int y)
     int cx, cy;
     uis.mouseInside = SCR_WindowToContent(x, y, &cx, &cy);
 
+    int old_x = uis.mouseCoords[0], old_y = uis.mouseCoords[1];
     uis.mouseCoords[0] = Q_rint(cx * uis.scale) - UI_MenuBookViewport().x;
     uis.mouseCoords[1] = Q_rint(cy * uis.scale) - UI_MenuBookViewport().y;
 
     if (CL_EsportsEditing()) { CL_EsportsEditorMouse(cx, cy); return; }
     if (UI_VisualWorldMode()) { UI_VisualMouse(); return; }
+    if (UI_ChoiceOpen()) {
+        if (old_x != uis.mouseCoords[0] || old_y != uis.mouseCoords[1]) UI_ChoiceMouse();
+        return;
+    }
     if (UI_FavoritesMouse()) return;
     UI_MenuSearchMouse();
     UI_DoHitTest();
@@ -887,6 +895,7 @@ void UI_Draw(unsigned realtime)
         return;
     }
 
+    UI_ChoiceTick();
     if (UI_PersonalRefreshMode()) UI_Resize();
     if (!uis.activeMenu) {
         return;
@@ -991,6 +1000,7 @@ void UI_Draw(unsigned realtime)
     UI_PersonalDrawAdd(uis.activeMenu);
     UI_MenuBookDraw();
     UI_FavoritesDraw();
+    UI_ChoiceDraw();
     if (personal_help) drawn_menu->status = saved_status;
 
 draw_cursor:
@@ -1059,6 +1069,7 @@ void UI_KeyEvent(int key, bool down)
         return;
     }
     if (UI_VisualWorldMode() && UI_VisualKey(key, down)) return;
+    if (UI_ChoiceKey(key, down)) return;
 
     if (!down) {
         if (key == K_MOUSE1) {
@@ -1101,6 +1112,7 @@ void UI_KeyEvent(int key, bool down)
     if (UI_PersonalAddKey(uis.activeMenu, key))
         return;
 
+    if (UI_ChoiceStart(key)) return;
     sound = Menu_Keydown(uis.activeMenu, key);
 
     UI_StartSound(sound);
@@ -1113,6 +1125,7 @@ UI_CharEvent
 */
 void UI_CharEvent(int key)
 {
+    if (UI_ChoiceOpen()) return;
     if (UI_VisualWorldMode() || UI_FavoritesOwnInput()) return;
     if (key >= 32 && key < 127 && UI_MenuSearchText((char[]){key,0})) return;
     if (UI_MenuBookTabFocus()) return;
@@ -1138,6 +1151,7 @@ UI_TextEvent
 */
 void UI_TextEvent(const char *utf8)
 {
+    if (UI_ChoiceOpen()) return;
     if (UI_VisualWorldMode() || UI_FavoritesOwnInput()) return;
     if (UI_MenuSearchText(utf8)) return;
     if (UI_MenuBookTabFocus()) return;
@@ -1222,6 +1236,7 @@ static void UI_SetCursor_f(void)
 static void UI_LayoutInfo_f(void)
 {
     UI_MenuBookInfo();
+    UI_ChoiceInfo();
     UI_MenuSearchInfo();
     UI_FavoritesInfo();
     UI_VisualInfo();
@@ -1298,6 +1313,8 @@ static void UI_TestClick_f(void)
         return;
     const char *phase = Cmd_Argc() == 4 ? Cmd_Argv(3) : "";
     if (!strcmp(phase,"right")) button = K_MOUSE2;
+    else if (!strcmp(phase,"wheelup")) button = K_MWHEELUP;
+    else if (!strcmp(phase,"wheeldown")) button = K_MWHEELDOWN;
     else if (*phase && strcmp(phase,"down") && strcmp(phase,"move") && strcmp(phase,"up")) return;
     UI_MouseEvent(Q_atoi(Cmd_Argv(1)), Q_atoi(Cmd_Argv(2)));
     if (strcmp(phase,"move") && strcmp(phase,"up")) UI_KeyEvent(button, true);

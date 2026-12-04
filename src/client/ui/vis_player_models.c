@@ -42,11 +42,6 @@ path directly, not the cached `uis.pmi[]` from Player Setup.
 
 #define MAX_MODEL_ROWS  128
 
-/* Palette + "auto". Index 0 means "no override, use auto palette";
- * indices 1..N map to VI_PlayerModelPresetByIndex(idx-1). */
-#define VPM_AUTO_INDEX      0
-#define VPM_FIRST_PRESET    1
-
 static struct {
     menuFrameWork_t menu;
 } m_vis_player_models;
@@ -133,6 +128,8 @@ static bool VPM_AddRow(const char *model)
     a->generic.name     = vpm_format_row_label(model);
     a->cmd              = UI_CopyString(model);
     a->generic.activate = VPM_ActivateRow;
+    a->choice = ACTION_CHOICE_MODEL_COLOR;
+    a->refresh_choice = vpm_refresh_item;
     a->generic.uiFlags  = UI_CENTER;
 
     Menu_AddItem(&m_vis_player_models.menu, a);
@@ -218,48 +215,6 @@ static void VPM_BuildRows(void)
 
 /* ---- activate / cycle logic ------------------------------------------ */
 
-/* Move to the next/previous palette entry. `direction` is +1 or -1.
- * Index 0 = "auto" (no override); 1..N = preset[N-1]. */
-static void VPM_CyclePreset(menuAction_t *a, int direction)
-{
-    if (!a || !a->cmd || !a->cmd[0])
-        return;
-    const char *model = a->cmd;
-
-    int preset_count = VI_PlayerModelPresetCount();
-    if (preset_count <= 0)
-        return;
-    int total = preset_count + 1;   // +1 for "auto" at slot 0
-
-    // Determine current slot from live effective color.
-    color_t cur;
-    bool has_override = false;
-    VI_GetPlayerModelColor(model, &cur, &has_override);
-
-    int cur_slot;
-    if (!has_override) {
-        cur_slot = VPM_AUTO_INDEX;
-    } else {
-        char hex[16];
-        Q_snprintf(hex, sizeof(hex), "#%02x%02x%02x",
-                   cur.u8[0], cur.u8[1], cur.u8[2]);
-        int pi = VI_PlayerModelPresetIndexByValue(hex);
-        cur_slot = (pi >= 0) ? (VPM_FIRST_PRESET + pi) : VPM_AUTO_INDEX;
-    }
-
-    int new_slot = ((cur_slot + direction) % total + total) % total;
-
-    if (new_slot == VPM_AUTO_INDEX) {
-        VI_ResetPlayerModelColor(model, FROM_MENU);
-    } else {
-        const char *val = VI_PlayerModelPresetValueByIndex(new_slot - VPM_FIRST_PRESET);
-        if (val)
-            VI_SetPlayerModelColor(model, val, FROM_MENU);
-    }
-
-    vpm_refresh_item(a);
-}
-
 static void VPM_ResetRow(menuAction_t *a)
 {
     if (!a || !a->cmd || !a->cmd[0])
@@ -270,7 +225,7 @@ static void VPM_ResetRow(menuAction_t *a)
 
 static menuSound_t VPM_ActivateRow(menuCommon_t *self)
 {
-    VPM_CyclePreset((menuAction_t *)self, +1);
+    UI_CycleColorChoice((menuAction_t *)self, +1);
     return QMS_MOVE;
 }
 
@@ -289,7 +244,7 @@ static menuSound_t VPM_Keydown(menuFrameWork_t *self, int key)
 
     switch (key) {
     case K_LEFTARROW:
-        VPM_CyclePreset(a, -1);
+        UI_CycleColorChoice(a, -1);
         return QMS_MOVE;
     case K_RIGHTARROW:
         /* Match the `pairs`/spin-control convention used everywhere
@@ -298,7 +253,7 @@ static menuSound_t VPM_Keydown(menuFrameWork_t *self, int key)
          * item-cursor movement (no-op here — single column menu)
          * and only Enter cycles forward, which is inconsistent with
          * the usual left/right pairing. */
-        VPM_CyclePreset(a, +1);
+        UI_CycleColorChoice(a, +1);
         return QMS_MOVE;
     case K_BACKSPACE:
     case K_DEL:

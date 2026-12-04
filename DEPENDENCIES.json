@@ -76,13 +76,13 @@
    }
   },
   {
-   "id": "hf8-runtime",
+   "id": "hf9-runtime",
    "kind": "private-release-asset",
-   "tag": "resources-1.6-hf8",
-   "asset": "q2prox-1.6-hf8-menu-weather-and-hdr.zip",
-   "sha256": "c82d9717d8f11ceeaa8dda89f14604ca002db444265295fb38869cc3abbeadb5",
-   "bytes": 123990019,
-   "description": "HF8 menu scenery and accepted HDR codecs with licenses",
+   "tag": "resources-1.6-hf9",
+   "asset": "q2prox-1.6-hf9-menu-weather-and-hdr.zip",
+   "sha256": "9803ed2ad60d002d12265b875b15ed7d739c4e1414fac86929a60bd139016994",
+   "bytes": 295913231,
+   "description": "HF9 menu scenery and HDR codecs with licenses",
    "extract": {
     "to": "."
    },
@@ -103,7 +103,7 @@
     "licenses/hdr-codecs/libultrahdr/LICENSE": "c9247b5cb07866938643cc238292434e6f2af8642e1fce10771c0e4cc7909316",
     "licenses/hdr-codecs/libultrahdr/LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "licenses/hdr-codecs/libultrahdr/LICENSE-MIT": "029624bf1488ed7b8c92727d267c95f588c9c12fa6932c207884c2641a7e9d37",
-    "baseq2/zzzz-q2pro-x-menu-weather.pak": "7df7ba209a9819f5b92ec1ccf3875076924bd9eaa5d84247e99b3f3e68ddf499"
+    "baseq2/zzzz-q2pro-x-menu-weather.pak": "43005e097de46f12101436268cb4806a396381f9734f2716167e4c753fe7be20"
    }
   }
  ]

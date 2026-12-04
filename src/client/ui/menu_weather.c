@@ -6,6 +6,7 @@
 static const struct {
     const char *image, *bed;
     int particles;
+    byte light[3];
 } scenes[SKY_COUNT] = {
     [SKY_SNOW]      = {"snow", "snow_wind_loop", 78},
     [SKY_RAIN]      = {"rain", "rain_loop", 108},
@@ -32,14 +33,49 @@ static const struct {
     [SKY_SUN] = {"planets", "dust_wind_loop"},
     [SKY_BLACK_HOLE] = {"planets", "blackhole_presence_low"},
     [SKY_ICE_WORLD] = {"planets", "snow_wind_loop"},
-    [SKY_TIDAL_WORLD] = {"planets", "storm_wind_loop"}
+    [SKY_TIDAL_WORLD] = {"planets", "storm_wind_loop"},
+    [SKY_SLAG] = {"slag", "dust_wind_loop", 48, {255, 115, 52}},
+    [SKY_GATE] = {"gate", "blackhole_presence_low", 36, {110, 178, 255}},
+    [SKY_OUTPOST] = {"outpost", "snow_wind_loop", 64, {255, 92, 75}},
+    [SKY_BIO] = {"bio", "blackhole_presence_low", 42, {113, 245, 153}},
+    [SKY_POLAR] = {"polar", "wind_loop", 26, {93, 237, 179}},
+    [SKY_DUNES] = {"dunes", "dust_wind_loop", 52, {243, 159, 92}},
+    [SKY_TWISTER] = {"twister", "storm_wind_loop", 64, {161, 174, 199}},
+    [SKY_ERUPTION] = {"eruption", "dust_wind_loop", 76, {255, 119, 51}},
+    [SKY_SURF] = {"surf", "water_murmur_loop", 34, {116, 176, 236}},
+    [SKY_REEF] = {"reef", "underwater_surface_rain_loop", 30, {93, 214, 255}},
+    [SKY_GLACIER] = {"glacier", "snow_wind_loop", 29, {137, 207, 254}},
+    [SKY_FALLS] = {"falls", "water_murmur_loop", 52, {160, 223, 213}},
+    [SKY_CATS] = {"cats", "rain_loop", 0, {255, 184, 106}},
+    [SKY_GEESE] = {"geese", "wind_loop", 0, {243, 186, 131}},
+    [SKY_FIREFLIES] = {"fireflies", "wind_loop", 47, {214, 226, 112}},
+    [SKY_BUTTERFLIES] = {"butterflies", "wind_loop", 0, {255, 222, 140}},
+    [SKY_BOLIDES] = {"bolides", "wind_loop", 44, {167, 196, 255}},
+    [SKY_AUTUMN] = {"autumn", "wind_loop", 0, {246, 168, 94}},
+    [SKY_INVERSION] = {"inversion", "wind_loop", 19, {170, 166, 230}},
+    [SKY_CAVE] = {"cave", "water_murmur_loop", 24, {99, 235, 211}},
+    [SKY_YFOREST] = {"yforest", "yule_celesta", 0, {97, 199, 251}},
+    [SKY_YTOWN] = {"ytown", "wind_loop", 0, {255, 182, 89}},
+    [SKY_YFIR] = {"yfir", "yule_carillon", 0, {251, 196, 73}},
+    [SKY_YARENA] = {"yarena", "blackhole_presence_low", 0, {108, 211, 255}},
+    [SKY_YTRAIN] = {"ytrain", "dust_wind_loop", 0, {246, 178, 98}},
+    [SKY_YWORK] = {"ywork", "yule_celesta", 0, {255, 181, 96}},
+    [SKY_YRINK] = {"yrink", "wind_loop", 0, {170, 199, 255}},
+    [SKY_YSLEIGH] = {"ysleigh", "snow_wind_loop", 0, {182, 198, 255}},
+    [SKY_YGLASS] = {"yglass", "yule_celesta", 0, {243, 202, 143}},
+    [SKY_YHARBOR] = {"yharbor", "water_murmur_loop", 0, {134, 197, 245}},
+    [SKY_YGINGER] = {"yginger", "wind_loop", 0, {247, 175, 112}},
+    [SKY_YBELL] = {"ybell", "yule_carillon", 0, {255, 211, 117}},
+    [SKY_YLAMP] = {"ylamp", "snow_wind_loop", 0, {255, 171, 94}},
+    [SKY_YICE] = {"yice", "snow_wind_loop", 0, {129, 222, 255}},
+    [SKY_YLETTERS] = {"yletters", "wind_loop", 0, {243, 165, 141}},
 };
 
 static cvar_t *theme, *background_alpha, *effect_alpha, *sound, *volume;
 static struct {
     menu_weather_t scene, loaded;
     bool high_resolution;
-    qhandle_t plate, mask, globe, fx, flow, detail, leaves;
+    qhandle_t plate, mask, globe, fx, flow, detail, leaves, wildlife;
     unsigned start, frames, quads;
     uint64_t submit_us;
     bool backdrop, measure, shader;
@@ -159,8 +195,9 @@ void UI_WeatherAudio(void)
 
 static void scene_plate(menu_weather_t scene, int w, int h, float t, int alpha)
 {
-    float uspan = fminf(1, w / (2.f*h)) * .989f;
-    float vspan = fminf(1, 2.f*h / w) * .989f;
+    float aspect = scene >= SKY_SLAG ? 5376.f/2250.f : 2.f;
+    float uspan = fminf(1, w / (aspect*h)) * .989f;
+    float vspan = fminf(1, aspect*h / w) * .989f;
     float u0 = (1-uspan)*.5f, v0 = (1-vspan)*.5f;
     // The moon sits high on the right. Keep it in frame on 4:3 and ultrawide displays.
     if (scene == SKY_MOON) {
@@ -170,7 +207,9 @@ static void scene_plate(menu_weather_t scene, int w, int h, float t, int alpha)
     bool water = scene == SKY_LAKE || scene == SKY_SEA || scene == SKY_HURRICANE ||
                  scene == SKY_CYBERPUNK || scene == SKY_ROMANCE || scene == SKY_GANGSTERS;
     bool canopy = scene == SKY_FOREST || scene == SKY_AURORA;
-    int strips = water || canopy ? min(h, 80) : 1;
+    bool current = scene == SKY_YHARBOR || scene == SKY_SLAG || scene == SKY_SURF || scene == SKY_REEF ||
+                   scene == SKY_FALLS || scene == SKY_POLAR || scene == SKY_CAVE;
+    int strips = water || canopy || current ? min(h, 80) : 1;
     R_SetColor(MakeColor(232, 232, 232, alpha));
     for (int i = 0; i < strips; i++) {
         int y = h*i/strips, next = h*(i+1)/strips;
@@ -182,6 +221,13 @@ static void scene_plate(menu_weather_t scene, int w, int h, float t, int alpha)
         } else if (canopy) {
             float a = scene == SKY_AURORA ? .0042f : .0016f;
             du = a * fmaxf(0, 1-v*1.55f) * sinf(t*.62f+v*10);
+        } else if (current) {
+            // Bend the moving material while keeping the horizon and rock edges steady.
+            float region = v;
+            if (scene == SKY_POLAR) region = fmaxf(0, .71f-v);
+            if (scene == SKY_SURF || scene == SKY_CAVE || scene == SKY_SLAG || scene == SKY_YHARBOR)
+                region = fmaxf(0, v-.49f);
+            du = region * (.009f*sinf(v*35-t*2.6f) + .003f*sinf(v*57+t*1.2f));
         }
         R_DrawStretchPicUV(0,y,w,next-y, u0+du,v0+vspan*y/h,
                            u0+du+uspan,v0+vspan*next/h, weather.plate);
@@ -275,6 +321,191 @@ static void falling_leaves(int w,int h,float t,float opacity)
     }
 }
 
+static void wildlife_sprite(int row, int frame, float x, float y, float size,
+                            bool mirror, int alpha)
+{
+    float u = frame*.25f, v = row*.25f;
+    float left = u + (mirror ? .25f : 0), right = u + (mirror ? 0 : .25f);
+    R_SetColor(MakeColor(255,255,255,alpha));
+    R_DrawStretchPicUV(x-size*.5f,y-size*.5f,size,size,left,v,right,v+.25f,weather.wildlife);
+    weather.quads++;
+}
+
+static void moving_wildlife(menu_weather_t scene, int w, int h, float t, float opacity)
+{
+    if (!weather.wildlife) return;
+    if (scene == SKY_CATS) {
+        for (int i = 0; i < 3; i++) {
+            float path = fraction(t*(.115f+.019f*i) + .31f*i + .15f);
+            float size = h*(.193f-.037f*i);
+            bool mirror = i == 1;
+            float x = (mirror ? 1-path : path)*(w+2*size)-size;
+            float y = h*(.87f-.064f*i+.006f*sinf(t*4+i));
+            wildlife_sprite(0, (int)(t*13+i)%4, x,y,size,mirror,Q_rint(opacity*250));
+        }
+    } else if (scene == SKY_GEESE) {
+        float route = fraction(.18f+t*.052f);
+        for (int i = 0; i < 9; i++) {
+            float x = route*(w+1.04f*h)-.50f*h-i*.056f*h;
+            float y = h*(.27f+.036f*((i & 1) ? (i+1)/2 : -i/2)+.026f*sinf(t*.7f));
+            wildlife_sprite(1, (int)(t*6.8f+i*.73f)%4, x,y,h*.104f,false,Q_rint(opacity*220));
+        }
+    } else {
+        bool fish = scene == SKY_REEF;
+        int count = fish ? 14 : 11;
+        for (int i = 0; i < count; i++) {
+            struct seed s = seeds[i];
+            float size = h*((fish ? .046f : .040f) + s.depth*.059f);
+            float path = fraction(s.x + t*((fish ? .075f : .022f)+s.depth*.03f));
+            float x = i & 1 ? 1-path : path;
+            x = x*(w+2*size)-size;
+            x += (fish ? .016f : .048f)*h*sinf(t*1.7f+s.phase);
+            float y = h*(.30f+s.y*.44f + (fish ? .018f : .046f)*sinf(t*1.4f+s.phase));
+            wildlife_sprite(fish ? 3 : 2,(int)(t*(fish ? 8 : 12)+i)%4,
+                            x,y,size,i & 1,Q_rint(opacity*(180+75*s.depth)));
+        }
+    }
+}
+
+static void new_scene_effects(menu_weather_t scene, int w, int h, float t, float opacity)
+{
+    const byte *light = scenes[scene].light;
+    float unit = h/720.f;
+    for (int i = 0; i < scenes[scene].particles; i++) {
+        struct seed s = seeds[i];
+        float d = .25f+.75f*s.depth;
+        float life = fraction(s.y+t*(.07f+.10f*d));
+        float x = s.x, y = s.y, width = (3+7*d)*unit, height = width;
+        float a = (80+100*d)*sinf(M_PIf*life);
+        int cell = 7;
+        switch (scene) {
+        case SKY_SLAG: case SKY_ERUPTION:
+            x += life*(scene == SKY_ERUPTION ? .15f : .09f)*(s.x-.41f) + .02f*sinf(s.phase+life*4);
+            y = scene == SKY_ERUPTION ? .76f-life*.66f : .95f-life*.48f;
+            height *= 1.9f;
+            break;
+        case SKY_GATE: {
+            float theta = s.phase+t*(.67f+.4f*d);
+            float radius = (.11f+.2f*d)*(1+.09f*sinf(t*2));
+            x = .52f + cosf(theta)*radius*h/w;
+            y = .48f + sinf(theta)*radius;
+            width *= 2.5f; height *= 2.5f;
+            break;
+        }
+        case SKY_OUTPOST:
+            x = fraction(s.x-t*(.22f+.14f*d)*h/w);
+            y = fraction(s.y+t*.15f*d);
+            cell = 0;
+            width *= 1.7f;
+            break;
+        case SKY_BIO:
+            x += .033f*sinf(t*.84f+s.phase);
+            y = .92f-life*.87f;
+            height *= .85f;
+            break;
+        case SKY_POLAR:
+            y *= .55f;
+            a *= .62f;
+            cell = 3;
+            break;
+        case SKY_DUNES:
+            x = fraction(s.x+t*(.24f+.23f*d)*h/w);
+            y = .38f+s.y*.55f+.028f*sinf(t*2+s.phase);
+            width *= 5.5f;
+            height *= .8f;
+            a *= .55f;
+            break;
+        case SKY_TWISTER: {
+            float spin = s.phase+t*(3.3f+2*life);
+            x = .52f + (.014f+.19f*life)*cosf(spin)*h/w + .061f*life;
+            y = .79f-life*.60f+.010f*sinf(spin);
+            width *= 4.7f;
+            height *= 2.1f;
+            a *= .69f;
+            cell = 2;
+            break;
+        }
+        case SKY_SURF:
+            x = fraction(s.x+t*.037f);
+            y = .66f+.33f*s.y+.038f*sinf(s.x*8-t*2);
+            width *= 6.5f;
+            height *= 1.5f;
+            a *= .65f;
+            break;
+        case SKY_REEF: case SKY_GLACIER:
+            x += .017f*sinf(t*1.3f+s.phase);
+            y = .94f-life*.88f;
+            cell = scene == SKY_REEF ? 0 : 5;
+            a *= .70f;
+            break;
+        case SKY_FALLS:
+            x = .49f+(s.x-.50f)*(.10f+.29f*life);
+            y = .15f+.71f*life;
+            width *= 1.6f;
+            height *= 2.7f;
+            cell = 0;
+            break;
+        case SKY_FIREFLIES:
+            x += .039f*sinf(t*.73f+s.phase);
+            y = .40f+.56f*s.y+.027f*cosf(t*.95f+s.phase);
+            a *= a/150.f;
+            width *= 1.8f; height *= 1.8f;
+            break;
+        case SKY_BOLIDES:
+            y *= .63f;
+            cell = 3;
+            break;
+        case SKY_INVERSION:
+            x = fraction(s.x+t*.015f*d)*(1.30f)-.15f;
+            y = .58f+s.y*.34f;
+            width = w*(.18f+.10f*d);
+            height = h*(.038f+.07f*d);
+            a *= .26f;
+            cell = 2;
+            break;
+        case SKY_CAVE:
+            x = fraction(s.x+t*.021f);
+            y = .65f+s.y*.31f + .026f*cosf(t*1.6f+s.phase);
+            width *= 5.8f;
+            a *= .62f;
+            break;
+        default:
+            break;
+        }
+        sprite(cell,x*w,y*h,width,height,MakeColor(light[0],light[1],light[2],
+                                                    Q_rint(opacity*fminf(a,255))));
+    }
+
+    if (scene == SKY_REEF || scene == SKY_CATS || scene == SKY_GEESE || scene == SKY_BUTTERFLIES)
+        moving_wildlife(scene,w,h,t,opacity);
+    if (scene == SKY_AUTUMN)
+        falling_leaves(w,h,t*1.45f,opacity);
+    if (scene == SKY_BOLIDES) {
+        // A broad, fast head followed by a thin chain of fading, closely spaced light.
+        for (int i = 0; i < 3; i++) {
+            float travel = fmodf(t + .8f + i*3.15f, 8.1f+i*.6f);
+            if (travel >= 1.35f) continue;
+            for (int j = 0; j < 29; j++) {
+                float at = travel-j*.0074f;
+                if (at < 0) break;
+                float x = .15f + .23f*i + .40f*at*h/w;
+                float y = .09f + .063f*i + at*.24f;
+                float r = (7.f - j*.15f)*unit;
+                int a = Q_rint(opacity*(239-j*8)*fminf(1,(1.35f-travel)*8));
+                sprite(7,x*w,y*h,r,r,MakeColor(184+i*31,217,255,a));
+            }
+        }
+    }
+    if (scene == SKY_GATE || scene == SKY_OUTPOST || scene == SKY_ERUPTION ||
+        scene == SKY_POLAR || scene == SKY_FALLS || scene == SKY_SURF) {
+        // Broad spill drawn after the detail to illuminate both scenery and panel.
+        float x = .53f+.076f*sinf(t*.61f);
+        float y = scene == SKY_POLAR ? .26f : scene == SKY_GATE ? .48f : .74f;
+        float glow = (scene == SKY_GATE || scene == SKY_POLAR ? 48 : 26) + 15*sinf(t*1.37f);
+        sprite(2,x*w,y*h,h*.86f,h*.43f,MakeColor(light[0],light[1],light[2],Q_rint(glow*opacity)));
+    }
+}
+
 // Cast a soft gradient onto the panel material before painting the labels.
 void UI_WeatherPanelLight(int x,int y,int w,int h)
 {
@@ -322,7 +553,15 @@ void UI_WeatherPanelLight(int x,int y,int w,int h)
         red=Q_rint(66+165*cx);green=Q_rint(218-152*cx);blue=255;break;
     case SKY_VOLCANO:
         cx=.246f;level=47+19*sinf(t*2.8f);red=255;green=135;blue=54;break;
-    default: return;
+    default:
+        if (weather.scene < SKY_SLAG) return;
+        red = scenes[weather.scene].light[0];
+        green = scenes[weather.scene].light[1];
+        blue = scenes[weather.scene].light[2];
+        cx = .52f + .20f*sinf(t*.48f);
+        cy = .47f + .19f*cosf(t*.31f);
+        level = 28 + 16*sinf(t*1.7f);
+        break;
     }
     if (level*alpha<1) return;
     R_SetColor(MakeColor(red,green,blue,Q_rint(level*alpha)));
@@ -364,7 +603,11 @@ void UI_WeatherDraw(unsigned realtime)
                             IT_PIC,IF_PERMANENT|IF_MIPMAP|IF_REPEAT|IF_KEEP_EXTENSION) :
                          scene==SKY_FORGE ? R_RegisterPic("conback") : 0;
         if (scene && !weather.flow) weather.flow=R_RegisterImage("q2prox/menu_weather/flow.png",IT_PIC,IF_PERMANENT|IF_REPEAT);
-        if (scene==SKY_FOREST && !weather.leaves) weather.leaves=R_RegisterPic("q2prox/menu_weather/leaves.png");
+        if ((scene==SKY_FOREST || scene==SKY_AUTUMN) && !weather.leaves)
+            weather.leaves=R_RegisterPic("q2prox/menu_weather/leaves.png");
+        if ((scene==SKY_REEF || scene==SKY_CATS || scene==SKY_GEESE || scene==SKY_BUTTERFLIES) && !weather.wildlife)
+            weather.wildlife=R_RegisterImage("q2prox/menu_weather/wildlife.png",IT_PIC,
+                                             IF_PERMANENT|IF_KEEP_EXTENSION|IF_MIPMAP|IF_OPTIONAL);
         if (scene && !weather.fx) weather.fx = R_RegisterPic("q2prox/menu_weather/fx.png");
     }
     // Keep the selected scenery warm across Esc. Swapping themes or texture tiers
@@ -378,11 +621,15 @@ void UI_WeatherDraw(unsigned realtime)
                                             high_resolution ? "_5k" : ""), IT_PIC, flags | IF_OPTIONAL);
         if (!weather.plate && high_resolution)
             weather.plate = R_RegisterImage(va("q2prox/menu_weather/%s.jpg", name), IT_PIC, flags);
-        weather.mask = R_RegisterImage(va("q2prox/menu_weather/%s_mask.png", name), IT_PIC, flags);
+        if (scene < SKY_SLAG)
+            weather.mask = R_RegisterImage(va("q2prox/menu_weather/%s_mask.png", name), IT_PIC, flags);
         if (scene == SKY_PLANETS)
             weather.globe = R_RegisterImage("q2prox/menu_weather/giant.jpg", IT_PIC, flags | IF_REPEAT);
         if (scene == SKY_LUNAR_ORBIT || scene == SKY_EARTH_ORBIT)
             weather.globe = R_RegisterMenuOrbitSurface(scene);
+        if (scene == SKY_YFOREST || scene == SKY_YTOWN || scene == SKY_YWORK || scene == SKY_YRINK ||
+            scene == SKY_YSLEIGH || scene == SKY_YLAMP || scene == SKY_YLETTERS)
+            weather.globe = R_RegisterImage(va("q2prox/menu_weather/%s_cast.png", name), IT_PIC, flags);
         weather.high_resolution = high_resolution;
         weather.loaded = scene;
     }
@@ -401,7 +648,15 @@ void UI_WeatherDraw(unsigned realtime)
                                      weather.plate,weather.mask,weather.flow,weather.globe ? weather.globe : weather.detail);
     if (weather.shader) weather.quads++;
     else if (bg) scene_plate(scene,r_config.width,r_config.height,t*fx,Q_rint(bg*255));
-    if (weather.fx && fx) scene_air(scene,r_config.width,r_config.height,t,fx,age);
+    if (weather.fx && fx) {
+        if (scene < SKY_SLAG)
+            scene_air(scene,r_config.width,r_config.height,t,fx,age);
+        else if (scene < SKY_YFOREST)
+            new_scene_effects(scene,r_config.width,r_config.height,t,fx);
+        else
+            weather.quads += UI_DrawHolidayScene(scene,r_config.width,r_config.height,t,fx,
+                                                 weather.fx,weather.globe);
+    }
     if (scene==SKY_FOREST && fx) falling_leaves(r_config.width,r_config.height,t,fx);
     R_ClearColor();
     if (has_bars) R_SetPresentationRect(scr_present.x,scr_present.y,scr_present.width,scr_present.height);

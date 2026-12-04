@@ -328,9 +328,17 @@ typedef struct {
     bool color_palette;
 } menuSpinControl_t;
 
-typedef struct {
+typedef enum {
+    ACTION_CHOICE_NONE, ACTION_CHOICE_TOGGLE, ACTION_CHOICE_COLOR,
+    ACTION_CHOICE_INHERIT_COLOR, ACTION_CHOICE_MODEL_COLOR
+} menuActionChoice_t;
+
+typedef struct menuAction_s {
     menuCommon_t generic;
     char *cmd;
+    menuActionChoice_t choice;
+    const char *toggle_cvar;
+    void (*refresh_choice)(struct menuAction_s *);
     bool refresh;   // resync menu values from cvars after activation
     /* Optional live label (font picker). Return false for normal label draw. */
     bool (*draw_label)(menuCommon_t *, int x, int y, int flags);
@@ -534,6 +542,17 @@ void        MenuList_SetValue(menuList_t *l, int value);
 void        MenuList_Sort(menuList_t *l, int offset,
                           int (*cmpfunc)(const void *, const void *));
 void SpinControl_Init(menuSpinControl_t *s);
+bool Menu_HasChoices(menuCommon_t *item);
+void UI_CycleColorChoice(menuAction_t *action,int direction);
+menuSound_t Menu_SetChoiceValue(menuSpinControl_t *s, int index);
+void UI_ChoiceReset(void);
+void UI_ChoiceTick(void);
+bool UI_ChoiceStart(int key);
+bool UI_ChoiceKey(int key, bool down);
+bool UI_ChoiceMouse(void);
+bool UI_ChoiceOpen(void);
+void UI_ChoiceDraw(void);
+void UI_ChoiceInfo(void);
 bool        Menu_Push(menuFrameWork_t *menu);
 void        Menu_Pop(menuFrameWork_t *menu);
 void        Menu_Free(menuFrameWork_t *menu);
@@ -623,6 +642,8 @@ bool UI_FavoritesOwnInput(void);
 void UI_FavoritesDraw(void);
 void UI_VisualInit(void);
 void UI_WeatherInit(void);
+unsigned UI_DrawHolidayScene(menu_weather_t scene, int w, int h, float seconds, float opacity,
+                             qhandle_t fx, qhandle_t actors);
 void UI_WeatherFreeScenery(void);
 bool UI_WeatherBackdrop(void);
 bool UI_WeatherSeeThrough(void);

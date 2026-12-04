@@ -1970,10 +1970,11 @@ static void Localize_Apply(menuFrameWork_t *menu, const char *cmd)
         it->name_ru = UI_CopyString(ru);
         return;
     }
-    if (!strcmp(cmd, "items-ru")) {
+    bool range = !strcmp(cmd, "items-ru-from");
+    if (range || !strcmp(cmd, "items-ru")) {
         if (Cmd_Argc() < 3) return;
         const char *en = Cmd_Argv(1);
-        const char *ru_list = Cmd_Argv(2);
+        const char *ru_list = Cmd_Argv(range ? 3 : 2);
         menuCommon_t *it = find_item_by_name(menu, en);
         if (!it) {
             Com_DPrintf("Q2PRO-X menu: localize %s: items-ru \"%s\" "
@@ -1989,6 +1990,27 @@ static void Localize_Apply(menuFrameWork_t *menu, const char *cmd)
             return;
         }
         menuSpinControl_t *s = (menuSpinControl_t *)it;
+        // A long bilingual selector may span several localization lines.
+        if (range) {
+            char *end;
+            long first = strtol(Cmd_Argv(2), &end, 10);
+            if (Cmd_Argc() != 4 || !*Cmd_Argv(2) || *end || first < 0 ||
+                first >= s->numItems || !*ru_list) return;
+            int count = 1;
+            for (const char *p = ru_list; *p; p++)
+                if (*p == '|') count++;
+            if (count > s->numItems - first) return;
+            char **labels = parse_items_ru_list(ru_list, count, en);
+            if (!labels) return;
+            if (!s->itemnames_ru)
+                s->itemnames_ru = UI_Mallocz((s->numItems + 1) * sizeof(*labels));
+            for (int i = 0; i < count; i++) {
+                Z_Free(s->itemnames_ru[first+i]);
+                s->itemnames_ru[first+i] = labels[i];
+            }
+            Z_Free(labels);
+            return;
+        }
         if (s->itemnames_ru) {
             for (int i = 0; i < s->numItems; i++)
                 Z_Free(s->itemnames_ru[i]);

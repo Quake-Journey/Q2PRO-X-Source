@@ -2041,16 +2041,11 @@ void SpinControl_Init(menuSpinControl_t *s)
 SpinControl_DoEnter
 =================
 */
-static int SpinControl_DoEnter(menuSpinControl_t *s)
+menuSound_t Menu_SetChoiceValue(menuSpinControl_t *s, int index)
 {
-    if (!s->numItems)
+    if (index < 0 || index >= s->numItems)
         return QMS_BEEP;
-
-    s->curvalue++;
-
-    if (s->curvalue >= s->numItems)
-        s->curvalue = 0;
-
+    s->curvalue = index;
     SpinControl_ApplyLive(s);
 
     if (s->generic.change) {
@@ -2058,6 +2053,26 @@ static int SpinControl_DoEnter(menuSpinControl_t *s)
     }
 
     return QMS_MOVE;
+}
+
+static int SpinControl_DoEnter(menuSpinControl_t *s)
+{
+    int next = s->curvalue + 1;
+    return Menu_SetChoiceValue(s, next >= s->numItems ? 0 : next);
+}
+
+bool Menu_HasChoices(menuCommon_t *item)
+{
+    if (!item || !UI_IsItemSelectable(item)) return false;
+    switch (item->type) {
+    case MTYPE_ACTION:
+        return ((menuAction_t *)item)->choice != ACTION_CHOICE_NONE && Menu_SoundItemAvailable(item);
+    case MTYPE_SPINCONTROL: case MTYPE_BITFIELD: case MTYPE_PAIRS:
+    case MTYPE_VALUES: case MTYPE_STRINGS: case MTYPE_TOGGLE:
+        return ((menuSpinControl_t *)item)->numItems > 0 && Menu_SoundItemAvailable(item);
+    default: break;
+    }
+    return false;
 }
 
 /*
@@ -2070,21 +2085,10 @@ static int SpinControl_DoSlide(menuSpinControl_t *s, int dir)
     if (!s->numItems)
         return QMS_BEEP;
 
-    s->curvalue += dir;
-
-    if (s->curvalue < 0) {
-        s->curvalue = s->numItems - 1;
-    } else if (s->curvalue >= s->numItems) {
-        s->curvalue = 0;
-    }
-
-    SpinControl_ApplyLive(s);
-
-    if (s->generic.change) {
-        s->generic.change(&s->generic);
-    }
-
-    return QMS_MOVE;
+    int next = s->curvalue + dir;
+    if (next < 0) next = s->numItems - 1;
+    if (next >= s->numItems) next = 0;
+    return Menu_SetChoiceValue(s, next);
 }
 
 /*

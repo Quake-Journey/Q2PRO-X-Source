@@ -1,12 +1,12 @@
-# Q2PRO-X 1.6 HF8 — source
+# Q2PRO-X 1.6 HF9 — source
 
-Source of the Q2PRO-X Windows x64 client, version **1.6 HF8 by ly**: an
+Source of the Q2PRO-X Windows x64 client, version **1.6 HF9 by ly**: an
 extended Q2PRO-based Quake II client with a GL/GLES renderer (WGL and
 ANGLE/EGL), AVFX visual effects, contact effects, HUD/menu system, OpenAL
 sound with a 32-bit OpenAL bridge, LiveKit voice chat, online music via
 FFmpeg, demo browser/player and game statistics, and the local game module.
 
-This repository is a reviewed developer copy made from the accepted HF8
+This repository is a reviewed developer copy made from the accepted HF9
 source. It has its own history; see [docs/EXPORT.md](docs/EXPORT.md) for what
 it contains, what was left out and how it is updated.
 
