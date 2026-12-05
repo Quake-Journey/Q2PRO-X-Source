@@ -1037,6 +1037,11 @@ Should NOT be called during an interrupt!
 */
 void Key_Event(unsigned key, bool down, unsigned time)
 {
+    Key_EventWithUIKey(key, key, down, time);
+}
+
+void Key_EventWithUIKey(unsigned key, unsigned ui_key, bool down, unsigned time)
+{
     char    *kb;
     char    cmd[MAX_STRING_CHARS];
 
@@ -1157,7 +1162,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
     if ((cls.key_dest & KEY_CONSOLE) && CTO_KeyEvent(key, down))
         return;
 
-    if (ModUI_KeyEvent(key, down))
+    if (ModUI_KeyEvent(ui_key, down))
         return;
 
     // modhelp overlay intercepts all keys when visible,
@@ -1177,7 +1182,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *mhkb = keybindings[key];
             if (mhkb && !Q_stricmp(mhkb, "modhelp_toggle")) {
                 // let this key fall through to normal bind dispatch
-            } else if (MH_KeyEvent(key, down)) {
+            } else if (MH_KeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1197,7 +1202,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *sbkb = keybindings[key];
             if (sbkb && !Q_stricmp(sbkb, "serverbrowser_toggle")) {
                 // let toggle fall through to normal bind dispatch
-            } else if (SB_KeyEvent(key, down)) {
+            } else if (SB_KeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1221,7 +1226,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *cbkb = keybindings[key];
             if (cbkb && !Q_stricmp(cbkb, "cvar_browser_toggle")) {
                 // let toggle fall through to normal bind dispatch
-            } else if (CB_KeyEvent(key, down)) {
+            } else if (CB_KeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1238,7 +1243,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *dbkb = keybindings[key];
             if (dbkb && !Q_stricmp(dbkb, "demo_browser_toggle")) {
                 // let toggle fall through to normal bind dispatch
-            } else if (DB_KeyEvent(key, down)) {
+            } else if (DB_KeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1255,7 +1260,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *gskb = keybindings[key];
             if (gskb && !Q_stricmp(gskb, "game_stats_toggle")) {
                 // let toggle fall through to normal bind dispatch
-            } else if (GS_KeyEvent(key, down)) {
+            } else if (GS_KeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1275,7 +1280,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *drkb = keybindings[key];
             if (drkb && !Q_stricmp(drkb, "avfx_surface_drawing_editor")) {
                 // let toggle fall through to normal bind dispatch
-            } else if (CL_AvfxSurfaceDrawing_KeyEvent(key, down)) {
+            } else if (CL_AvfxSurfaceDrawing_KeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1292,7 +1297,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *svkb = keybindings[key];
             if (svkb && !Q_stricmp(svkb, "avfx_surface_volumes_editor")) {
                 // let the toggle fall through to normal bind dispatch
-            } else if (CL_AvfxSurfaceVolumes_KeyEvent(key, down)) {
+            } else if (CL_AvfxSurfaceVolumes_KeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1312,7 +1317,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *ngkb = keybindings[key];
             if (ngkb && !Q_stricmp(ngkb, "network_god_toggle")) {
                 // let toggle fall through to normal bind dispatch
-            } else if (CL_NetworkGod_OverlayKeyEvent(key, down)) {
+            } else if (CL_NetworkGod_OverlayKeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1332,7 +1337,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
             char *omkb = keybindings[key];
             if (omkb && !Q_stricmp(omkb, "music_online_toggle")) {
                 // let the toggle bind fall through so it can close the overlay
-            } else if (OnlineMusic_OverlayKeyEvent(key, down)) {
+            } else if (OnlineMusic_OverlayKeyEvent(ui_key, down)) {
                 return;
             }
         }
@@ -1399,7 +1404,7 @@ void Key_Event(unsigned key, bool down, unsigned time)
                 }
             }
             if (!fallthrough) {
-                if (DP_KeyEvent(key, down)) {
+                if (DP_KeyEvent(ui_key, down)) {
                     return;
                 }
             }
@@ -1543,16 +1548,16 @@ void Key_Event(unsigned key, bool down, unsigned time)
 
     if (!down) {
         if (cls.key_dest & KEY_MENU)
-            UI_KeyEvent(key, down);
+            UI_KeyEvent(ui_key, down);
         return;     // other subsystems only care about key down events
     }
 
     if (cls.key_dest & KEY_CONSOLE) {
-        Key_Console(key);
+        Key_Console(ui_key);
     } else if (cls.key_dest & KEY_MENU) {
-        UI_KeyEvent(key, down);
+        UI_KeyEvent(ui_key, down);
     } else if (cls.key_dest & KEY_MESSAGE) {
-        Key_Message(key);
+        Key_Message(ui_key);
     }
 
     if (Key_IsDown(K_CTRL) || Key_IsDown(K_ALT)) {
@@ -1727,6 +1732,18 @@ void Key_TextEvent(const char *utf8)
      * active and console isn't owning the keyboard, route to the
      * overlay so Cyrillic typed via the Win32 RU layout reaches the
      * search field instead of being dropped. */
+    // Mirror keyboard ownership. The legacy browsers insert printable keys
+    // inline. Their trailing WM_CHAR must not also edit a background field.
+    if (!(cls.key_dest & KEY_CONSOLE)) {
+        if (ModUI_Interactive() || (!(cls.key_dest & KEY_MENU) && MH_IsActive()) || SB_IsActive())
+            return;
+        if (!(cls.key_dest & KEY_MESSAGE) && CB_IsActive()) {
+            CB_TextEvent(utf8);
+            return;
+        }
+        if (DB_IsActive() || GS_IsActive())
+            return;
+    }
     /* Q2PRO-X 1.5 Drawing: the layer-name field.  It only ever answers while
      * that field is open, and the editor already owns the mouse and keyboard
      * at that point, so it takes precedence over the other overlays. */
@@ -1743,10 +1760,6 @@ void Key_TextEvent(const char *utf8)
     }
     if (OnlineMusic_OverlayIsActive() && !(cls.key_dest & (KEY_CONSOLE | KEY_MESSAGE))) {
         OnlineMusic_OverlayTextEvent(utf8);
-        return;
-    }
-    if (CB_IsActive() && !(cls.key_dest & (KEY_CONSOLE | KEY_MESSAGE))) {
-        CB_TextEvent(utf8);
         return;
     }
     if (cls.key_dest & KEY_CONSOLE) {

@@ -1,7 +1,7 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6.1 by ly",
- "source_commit": "e135677eb1043ab953ce4fd5abf013731a6abe08",
+ "product": "Q2PRO-X 1.6.1 HF1 by ly",
+ "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b",
  "note": "Clean developer export of the accepted client source. Paths, sizes and SHA-256 of every file in this tree; provenance names the source Git blob or marks an export-authored file.",
  "files": [
   {
@@ -22,6 +22,26 @@
    "purpose": "export-authored developer file",
    "provenance": {
     "kind": "export-authored"
+   }
+  },
+  {
+   "path": "CHANGES_1.6.1_TO_HF1_EN.md",
+   "bytes": 404,
+   "sha256": "7a1c34a8094317c7d743358f09fbc0121626c5301db333efe3d4637fa548dd38",
+   "purpose": "Release notes",
+   "provenance": {
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
+   }
+  },
+  {
+   "path": "CHANGES_1.6.1_TO_HF1_RU.md",
+   "bytes": 684,
+   "sha256": "5c5a7df1143d59cd3bae1c2ddd41f12eec05a9ca7c8a25a7bd1e27550ded77af",
+   "purpose": "Release notes",
+   "provenance": {
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
@@ -290,22 +310,22 @@
   },
   {
    "path": "README.md",
-   "bytes": 3317,
-   "sha256": "e2dd6ae049d377b797d2519185d69ee3c64bd3b715704eb42806014c38c38ae8",
+   "bytes": 3329,
+   "sha256": "405a7eb3623ee12bb1b6abde23ef97cfab818907700b053d537666e115a93b54",
    "purpose": "export-authored developer file",
    "provenance": {
-    "kind": "accepted-1.6.1-export",
-    "source_commit": "e135677eb1043ab953ce4fd5abf013731a6abe08"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
    "path": "README_RU.md",
-   "bytes": 1588,
-   "sha256": "405a664e82d59b79c44fde7799ff5e04f359278fc613c927b85bbd43929cf41e",
+   "bytes": 1596,
+   "sha256": "59321a95ce6ba7f246c063a0fdd96df496ade77290d93bf8ec9e6de46cbb8702",
    "purpose": "export-authored developer file",
    "provenance": {
-    "kind": "accepted-1.6.1-export",
-    "source_commit": "e135677eb1043ab953ce4fd5abf013731a6abe08"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
@@ -1857,22 +1877,22 @@
   },
   {
    "path": "docs/BUILD.md",
-   "bytes": 4109,
-   "sha256": "c75d31f5de471a37b3aff5eb4b788272b588b4d6cfd402be080631828db161aa",
+   "bytes": 4117,
+   "sha256": "be68bca97320422e858e2fb5041adf6f1b399af3a5a90cbb9d8a88e72eb1d6a6",
    "purpose": "export-authored developer file",
    "provenance": {
-    "kind": "accepted-1.6.1-export",
-    "source_commit": "e135677eb1043ab953ce4fd5abf013731a6abe08"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
    "path": "docs/EXPORT.md",
-   "bytes": 4131,
-   "sha256": "82d04e7aad5630722c97d225478f05daea3cd16c4ebf19fdca5acc20213a6a9b",
+   "bytes": 4139,
+   "sha256": "fdf1f12b57d6793e77d603f71ad8f621b438e27043d6326c8fa349030d1f61ab",
    "purpose": "Portable HF8 FAQ build input",
    "provenance": {
-    "kind": "accepted-1.6.1-export",
-    "source_commit": "e135677eb1043ab953ce4fd5abf013731a6abe08"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
@@ -1975,12 +1995,12 @@
   },
   {
    "path": "inc/client/keys.h",
-   "bytes": 5487,
-   "sha256": "21fe6b298335a6761636a6ae8957868e613ab2db41cf520cc3fd8457190ab663",
+   "bytes": 5655,
+   "sha256": "a1754928e5d2e37bcdcaee51825a687a669ccd6ad7443a5b4f8cd4dbaffca1a1",
    "purpose": "engine and client headers (inc/common/mapgen*.h is needed by the no-op MAPGEN seam src/client/mapgen_client.c)",
    "provenance": {
-    "kind": "pinned-commit",
-    "blob": "6dd77febee435e2243a44a1d2f3e109325207d8e"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
@@ -3295,12 +3315,12 @@
   },
   {
    "path": "meson.build",
-   "bytes": 35597,
-   "sha256": "00f582d1f5b167606af8f616c63edc3f0aea96154a6855f4162d3ce87b6d1aff",
+   "bytes": 35601,
+   "sha256": "73a38d2f29b349fa387fbd47bd12d3efdcab73757dfe87346b05187704d717b6",
    "purpose": "client build description (export transform T1 applied)",
    "provenance": {
-    "kind": "accepted-1.6.1-export",
-    "source_commit": "e135677eb1043ab953ce4fd5abf013731a6abe08"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
@@ -4646,12 +4666,12 @@
   },
   {
    "path": "src/client/keys.c",
-   "bytes": 54486,
-   "sha256": "e3db721b19ce4235a5e06475a86f60170bb12d35fa68dc7cbe59d5dfa4d4e6c3",
+   "bytes": 55046,
+   "sha256": "5eecce3cfe3c31ed4bef8b494bb07fecc3515510c2bcf9b5040615c4dc8efd14",
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
-    "kind": "pinned-commit",
-    "blob": "538bfddf7d318be64055c3c92b1ead175cc7469f"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
@@ -9276,12 +9296,12 @@
   },
   {
    "path": "src/windows/client.c",
-   "bytes": 179654,
-   "sha256": "748549ea74c2ed1722cc6f0f53052bf3f4af4aeba18d712181a0cea1d324c97a",
+   "bytes": 180587,
+   "sha256": "394d7611dbcd415e59f04234dabaef33fde0ec6dd7869c7de844c878cab0d5c6",
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
-    "kind": "pinned-commit",
-    "blob": "b45c27b5fc13162a2ef118407c31ecf97f63f38d"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
@@ -10004,12 +10024,12 @@
   },
   {
    "path": "tools/assemble_dist.py",
-   "bytes": 3112,
-   "sha256": "ef2efdd2dce0de2a18a0868d2456af2be121c518e5d0aa50fae44c204e3c11d3",
+   "bytes": 3124,
+   "sha256": "9f97eaefc60c2cedb9f759504f009b11c2a833df56eb849f5c9e4298cf2f2e34",
    "purpose": "export-authored developer file",
    "provenance": {
-    "kind": "accepted-1.6.1-export",
-    "source_commit": "e135677eb1043ab953ce4fd5abf013731a6abe08"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {
@@ -11415,12 +11435,12 @@
   },
   {
    "path": "tools/runtime_layout.json",
-   "bytes": 84677,
-   "sha256": "5beceb84c0ff2bcf78d33ac18ffc6c937a412761171f7c71450b6d6dcf1d2ba5",
+   "bytes": 84685,
+   "sha256": "b98603e76c1e961737c1d03b5b1f43f49d84837f621533bfd82b56ef84d6f2a8",
    "purpose": "export-authored developer file",
    "provenance": {
-    "kind": "accepted-1.6.1-export",
-    "source_commit": "e135677eb1043ab953ce4fd5abf013731a6abe08"
+    "kind": "accepted-1.6.1-HF1-export",
+    "source_commit": "f9a01310f45fab44751e535295bb1e58b1288b4b"
    }
   },
   {

@@ -2277,6 +2277,24 @@ static void legacy_key_event(WPARAM wParam, LPARAM lParam, bool down)
         return;
     }
 
+    // The keypad shares scan codes with navigation. Windows has already
+    // resolved Num Lock and Shift in wParam. WM_CHAR supplies the text.
+    if (result >= K_KP_HOME && result <= K_KP_MULTIPLY && result != K_KP_ENTER) {
+        unsigned ui_key;
+        if (wParam >= VK_NUMPAD0 && wParam <= VK_DIVIDE) {
+            // Legacy overlay editors read printable keys directly. In
+            // particular the decimal key can be a comma in this layout.
+            ui_key = MapVirtualKeyW((UINT)wParam, MAPVK_VK_TO_CHAR);
+            if (ui_key < 32 || ui_key > 126)
+                ui_key = wParam == VK_SEPARATOR ? ',' : 0;
+        } else {
+            // The navigation cluster has the same scans with E0 set.
+            // Its vacant centre entry also handles VK_CLEAR (NumPad 5).
+            ui_key = scantokey[1][scancode];
+        }
+        Key_EventWithUIKey(result, ui_key, down, win.lastMsgTime);
+        return;
+    }
     win_printscreen_pair(result, down, win.lastMsgTime);
 }
 

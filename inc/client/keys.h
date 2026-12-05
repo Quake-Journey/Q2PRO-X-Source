@@ -131,6 +131,8 @@ typedef bool (*keywaitcb_t)(void *arg, int key);
 void    Key_Init(void);
 
 void    Key_Event(unsigned key, bool down, unsigned time);
+// Binds use the physical key. Text editors and UI navigation use the logical key.
+void    Key_EventWithUIKey(unsigned key, unsigned ui_key, bool down, unsigned time);
 void    Key_Event2(unsigned key, bool down, unsigned time);
 void    Key_CharEvent(int key);
 /* Q2PRO-X 2026-04-27: Unicode text input. UTF-8-encoded bytes for ONE
