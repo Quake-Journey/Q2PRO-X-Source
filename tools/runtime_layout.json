@@ -1,7 +1,7 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6 HF11 by ly",
- "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted HF11 distribution.",
+ "product": "Q2PRO-X 1.6.1 by ly",
+ "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted 1.6.1 distribution.",
  "files": [
   {
    "dist": "Q2PRO-X.exe",
@@ -924,7 +924,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x-mp.menu2",
    "text": true,
-   "sha256_lf": "fc454caa9b4d1032ece751fb0eb7f6f6bd1408cf5cdfd9b856edbf1997ec2936"
+   "sha256_lf": "69f7fa9c8c152c47050baca3efcc4413c8cba23cadeab14ba360ca2b42a24120"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro-x.menu",
@@ -945,7 +945,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x.menu2",
    "text": true,
-   "sha256_lf": "eb2b9cedb5a29dba97c93bbac8951a9cc53449bd94493d51117702a709f098ec"
+   "sha256_lf": "75429b7e12eef8d13f9b32e4e1f3a7a695f305e3b867f809397be7dac107ad80"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro.modhelp",

@@ -6265,8 +6265,16 @@ static void q2prox_sessionfx_check_registry_(q2prox_cfgfx_state_t *state)
          || (v->flags & (CVAR_ARCHIVE | CVAR_Q2PROXCFG)))
             flags_ok = false;
     }
-    q2prox_scopefx_check_(state, Q2PROX_SessionOnly_Count() == 190,
-                          "runtime registry contains the audited 190 names");
+    static const char *const hud_preferences[] = {
+        "scr_lag_draw", "scr_lag_x", "scr_lag_y", "scr_lag_min", "scr_lag_max", "scr_showturtle",
+        "cl_perf_hud_alpha", "cl_perf_hud_scale", "cl_perf_hud_x", "cl_perf_hud_y",
+        "cl_perf_hud_pillarbox_workspace", "cl_perf_hud_active_only", "cl_perf_hud_show_budget"
+    };
+    for (size_t i = 0; i < q_countof(hud_preferences); i++) {
+        cvar_t *v = Cvar_FindVar(hud_preferences[i]);
+        q2prox_scopefx_check_(state, v && !(v->flags & CVAR_SESSION_ONLY) &&
+                              (v->flags & CVAR_Q2PROXCFG_GLOBAL), hud_preferences[i]);
+    }
     q2prox_scopefx_check_(state, registered >= 150,
                           "release build registers the expected broad inventory");
     q2prox_scopefx_check_(state, flags_ok,

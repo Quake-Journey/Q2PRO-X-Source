@@ -3032,12 +3032,13 @@ void SCR_Init(void)
     zoom_ch_color_changed(cl_zoom_ch_alpha);
 
     scr_draw2d = Cvar_Get("scr_draw2d", "2", 0);
-    scr_showturtle = Cvar_Get("scr_showturtle", "1", 0);
-    scr_lag_x = Cvar_Get("scr_lag_x", "-1", 0);
-    scr_lag_y = Cvar_Get("scr_lag_y", "-1", 0);
-    scr_lag_draw = Cvar_Get("scr_lag_draw", "0", 0);
-    scr_lag_min = Cvar_Get("scr_lag_min", "0", 0);
-    scr_lag_max = Cvar_Get("scr_lag_max", "200", 0);
+    const int net_hud_flags = CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL;
+    scr_showturtle = Cvar_Get("scr_showturtle", "1", net_hud_flags);
+    scr_lag_x = Cvar_Get("scr_lag_x", "-1", net_hud_flags);
+    scr_lag_y = Cvar_Get("scr_lag_y", "-1", net_hud_flags);
+    scr_lag_draw = Cvar_Get("scr_lag_draw", "0", net_hud_flags);
+    scr_lag_min = Cvar_Get("scr_lag_min", "0", net_hud_flags);
+    scr_lag_max = Cvar_Get("scr_lag_max", "200", net_hud_flags);
     scr_alpha = Cvar_Get("scr_alpha", "1", 0);
 #if USE_DEBUG
     scr_showstats = Cvar_Get("scr_showstats", "0", 0);

@@ -2406,7 +2406,7 @@ begin g_interface_size
     range --live --precision 1 --status "con_scale: console scale, manual range 1.0..10.0 (0 = auto)." --status-ru "con_scale: масштаб консоли; 0 = авто, ручной диапазон 1.0..10.0." --name-ru "Масштаб консоли" "Console scale" con_scale 1.0 10.0 0.1
     action --align-label --status "Reset menu scale to auto." --status-ru "Сбросить масштаб меню на «авто»." --name-ru "Масштаб меню: авто" "Menu scale: auto" "set ui_scale 0"
     range --live --precision 1 --status "ui_scale: menu scale, manual range 1.0..10.0 (0 = auto)." --status-ru "ui_scale: масштаб меню; 0 = авто, ручной диапазон 1.0..10.0." --name-ru "Масштаб меню" "Menu scale" ui_scale 1.0 10.0 0.1
-    toggle --status "Show the small network lag/ping graph on screen." --status-ru "Показывать небольшой график сетевого лага/пинга на экране." --live --name-ru "График пинга" --items-ru "Нет|Да" "Ping graph" scr_lag_draw
+    values --status "Choose the background for the ping graph, or turn the graph off." --status-ru "Выбери фон графика пинга или выключи график." --live --name-ru "График пинга" --items-ru "Выкл.|Прозрачный фон|Серый фон" "Ping graph" scr_lag_draw "Off" "Transparent background" "Gray background"
     values --status "scr_demobar: demo playback progress bar with percent (verbose also shows elapsed time)." --status-ru "scr_demobar: полоса прогресса демо с процентом (verbose также показывает время)." --live --name-ru "Демо-панель" --items-ru "Нет|Да|Подробно" "Demo bar" scr_demobar no yes verbose
 end
 

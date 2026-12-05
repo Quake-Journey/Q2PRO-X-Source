@@ -159,7 +159,7 @@ end
 begin screen
     title "Screen Setup"
     range "screen size" viewsize 40 100 10
-    toggle "ping graph" scr_lag_draw
+    values "ping graph" scr_lag_draw off transparent "gray background"
     values "demo bar" scr_demobar no yes verbose
     range "HUD opacity" scr_alpha 0 1
     range "console opacity" con_alpha 0 1

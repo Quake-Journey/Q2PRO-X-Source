@@ -53,9 +53,9 @@ unpacked files.
    as the x64 client;
 5. assembles `dist\` with `tools/assemble_dist.py` from
    `tools/runtime_layout.json`; every non-built file is checked against the
-   accepted HF5 distribution.
+   accepted 1.6.1 distribution.
 
-The visible version is `Q2PRO-X 1.6 HF11 by ly, <build date>`; the date is the
+The visible version is `Q2PRO-X 1.6.1 by ly, <build date>`; the date is the
 configure date.
 
 ## Running

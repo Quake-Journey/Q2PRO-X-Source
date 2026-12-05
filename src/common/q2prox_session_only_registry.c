@@ -37,6 +37,7 @@ static const char *const q2px_session_only_names_[] = {
     "cl_fixedmove_debug",              /* the tester-visible per-frame spam */
     "cl_fixedmove_wait_debug",
     "cl_predict_debug",
+    "cl_player_lerp_debug",
     "cl_input_debug",
     "cl_mouse_debug",                  /* mouse source/grab/acceleration/recentre log */
     "cl_otx_update_source",            /* OpenTDM-X updater test source (loopback fixtures) */
@@ -93,20 +94,14 @@ static const char *const q2px_session_only_names_[] = {
     "cl_network_lab_debug",
 
     /* -- Performance & Budget HUD: instrumentation ------------------------ */
-    /* Enabling the master costs a four-frame CPU sample burst and GPU queries;
-     * the layout/selector companions are only meaningful while it is on. */
+    /* The master, schedule and producer selectors control CPU/GPU sampling.
+     * Placement, appearance, budget bars and the active-row display filter
+     * only affect presentation and use the registered global preferences. */
     "cl_perf_hud",
     "cl_perf_hud_interval",
-    "cl_perf_hud_alpha",
-    "cl_perf_hud_scale",
-    "cl_perf_hud_x",
-    "cl_perf_hud_y",
-    "cl_perf_hud_pillarbox_workspace",
     "cl_perf_hud_ingame_only",
     "cl_perf_hud_show_in_menu",
-    "cl_perf_hud_active_only",
     "cl_perf_hud_show_cost",
-    "cl_perf_hud_show_budget",
     "cl_perf_hud_show_cpu",
     "cl_perf_hud_show_gpu",
     "cl_perf_hud_show_general",
@@ -146,12 +141,6 @@ static const char *const q2px_session_only_names_[] = {
     /* -- screen overlays / graphs (debug builds included) ------------------ */
     "scr_showstats",
     "scr_showpmove",
-    "scr_showturtle",
-    "scr_lag_x",
-    "scr_lag_y",
-    "scr_lag_draw",
-    "scr_lag_min",
-    "scr_lag_max",
     "ui_debug",
     "netgraph",
     "timegraph",
