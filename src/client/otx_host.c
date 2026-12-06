@@ -49,7 +49,7 @@ static bool otx_meta_dirty;
 static bool otx_applying;               // host-driven sets are not "explicit user edits"
 
 static const char *const otx_known_features[] = {
-    "menu.conditions", "menu.group", "menu.host_conditions", NULL
+    "menu.conditions", "menu.group", "menu.host_conditions", "maps.installed", NULL
 };
 
 // ---------------------------------------------------------------- paths
@@ -125,9 +125,12 @@ static bool otx_write_atomic(const char *path, const char *data, size_t len, cha
         return false;
     }
     f = fopen(tmp, "wb");
-    if (!f || fwrite(data, 1, len, f) != len || fflush(f) || fclose(f)) {
-        if (f)
-            fclose(f);
+    if (!f) {
+        Q_snprintf(why, size, "cannot create %s", tmp);
+        return false;
+    }
+    bool written = fwrite(data, 1, len, f) == len;
+    if (fclose(f) || !written) {
         remove(tmp);
         Q_snprintf(why, size, "cannot write %s", path);
         return false;
@@ -1175,6 +1178,36 @@ static bool otx_package_file_ok(const char *rel)
            otx_file_size(path, &sz) && sz == (int64_t)atoll(OJ_GetStr(f, "size", "-1"));
 }
 
+static bool otx_installed_bsp(const oj_node_t *bsp)
+{
+    return !strcmp(OJ_GetStr(bsp, "source", ""), "installed");
+}
+
+static bool otx_valid_bsp_digest(const char *hash)
+{
+    return strlen(hash) == 64 && strspn(hash, "0123456789abcdefABCDEF") == 64;
+}
+
+// Read through the game filesystem so maps in a PAK and loose maps match
+// exactly what this client would load. The caller can request a session copy.
+static int otx_read_installed_bsp(const char *id, const oj_node_t *bsp, void **out)
+{
+    char path[MAX_QPATH], hash[Q2PX_CFG_SHA256_HEX];
+    void *data = NULL;
+    if (Q_snprintf(path, sizeof(path), "maps/%s.bsp", id) >= sizeof(path))
+        return 0;
+    int len = FS_LoadFile(path, &data);
+    if (len < 0)
+        return 0;
+    Q2PROX_CfgSha256Hex(data, len, hash);
+    bool ok = len > 0 && !Q_stricmp(hash, OJ_GetStr(bsp, "sha256", ""));
+    if (ok && out)
+        *out = data;
+    else
+        FS_FreeFile(data);
+    return ok ? len : 0;
+}
+
 static void otx_load_maps(void)
 {
     const oj_node_t *maps = OJ_Get(otx.manifest, "maps");
@@ -1183,14 +1216,8 @@ static void otx_load_maps(void)
     for (int k = 0; k < otx.num_maps; k++) {
         const oj_node_t *m = OJ_At(maps, k);
         otx_map_t *map = &otx.maps[k];
-        const oj_node_t *req = OJ_Get(m, "required");
         map->id = OJ_GetStr(m, "id", "");
         map->name = OJ_GetStr(m, "name", map->id);
-        map->supported = otx_map_token(map->id, strlen(map->id)) &&
-                         otx_package_file_ok(OJ_GetStr(OJ_Get(m, "bsp"), "path", ""));
-        for (int r = 0; r < OJ_Len(req) && map->supported; r++)
-            map->supported = otx_package_file_ok(OJ_Str(OJ_At(req, r), ""));
-        map->client_ready = map->supported;   // refined by OTX_MapEnsureClient before a start
     }
 }
 
@@ -1209,26 +1236,31 @@ bool OTX_MapEnsureClient(int i, char *why, size_t size)
     if (i < 0 || i >= otx.num_maps)
         return false;
     map = &otx.maps[i];
-    if (!map->supported) {
-        // worded in the current language, not the one of the package load
-        Q_strlcpy(map->reason, ru ? "файлы ботов для карты неполные" : "bot files for this map are incomplete",
-                  sizeof(map->reason));
-        Q_strlcpy(why, map->reason, size);
-        return false;
-    }
     bsp = OJ_Get(OJ_At(maps, i), "bsp");
+    const oj_node_t *req = OJ_Get(OJ_At(maps, i), "required");
+    for (int k = 0; k < OJ_Len(req); k++) {
+        if (!otx_package_file_ok(OJ_Str(OJ_At(req, k), ""))) {
+            Q_snprintf(why, size, ru ? "для карты %s не хватает файлов ботов" :
+                                       "bot data missing for %s", map->id);
+            return false;
+        }
+    }
     Q_strlcpy(want, OJ_GetStr(bsp, "sha256", ""), sizeof(want));
     Q_strupr(want);
     Q_snprintf(rel, sizeof(rel), "maps/%s.bsp", map->id);
     len = FS_LoadFile(rel, &data);
-    if (len > 0) {
+    if (len >= 0) {
         Q2PROX_CfgSha256Hex(data, (size_t)len, hex);
         FS_FreeFile(data);
-        if (!strcmp(hex, want))
-            return map->client_ready = true;
+        if (len > 0 && !strcmp(hex, want))
+            return true;
         Q_snprintf(map->reason, sizeof(map->reason), ru ? "у вас другая карта %s.bsp" : "a different %s.bsp is installed", map->id);
         Q_strlcpy(why, map->reason, size);
-        return map->client_ready = false;
+        return false;
+    }
+    if (otx_installed_bsp(bsp)) {
+        Q_snprintf(why, size, ru ? "установи карту %s из Quake II" : "install the %s map from Quake II", map->id);
+        return false;
     }
     // install the package's copy into the writable base maps folder
     {
@@ -1238,13 +1270,13 @@ bool OTX_MapEnsureClient(int i, char *why, size_t size)
         Q_snprintf(dir, sizeof(dir), "%s/" BASEGAME "/maps", base);
         Q_snprintf(dst, sizeof(dst), "%s/%s.bsp", dir, map->id);
         if (otx_refuse_readonly(why, size))
-            return map->client_ready = false;
+            return false;
         _mkdir(dir);
 #ifdef _WIN32
         if (!CopyFileA(src, dst, TRUE)) {
             Q_snprintf(map->reason, sizeof(map->reason), ru ? "не удалось установить %s.bsp" : "cannot install %s.bsp", map->id);
             Q_strlcpy(why, map->reason, size);
-            return map->client_ready = false;
+            return false;
         }
 #endif
         // record ownership so the file is known to come from the package
@@ -1274,16 +1306,79 @@ bool OTX_MapEnsureClient(int i, char *why, size_t size)
             OJW_Free(&w);
             OJ_Free(rec);
         }
-        return map->client_ready = true;
+        return true;
     }
+}
+
+// The private dedicated has its own search path. Include installed maps
+// in its session home so a map vote also works after starting on another map.
+static int otx_session_start_map;
+
+bool OTX_PrepareSessionMaps(const char *home, int start, char *why, size_t size)
+{
+    const oj_node_t *maps = OJ_Get(otx.manifest, "maps");
+    otx_session_start_map = start;
+    for (int i = 0; i < otx.num_maps; i++) {
+        otx_map_t *map = &otx.maps[i];
+        const oj_node_t *bsp = OJ_Get(OJ_At(maps, i), "bsp");
+        map->session_available = false;
+        if (!otx_installed_bsp(bsp)) {
+            map->session_available = otx_package_file_ok(OJ_GetStr(bsp, "path", ""));
+            continue;
+        }
+        char dir[MAX_OSPATH], path[MAX_OSPATH];
+        void *data = NULL;
+        int len = otx_read_installed_bsp(map->id, bsp, &data);
+        if (!len) {
+            if (i != start)
+                continue;
+            Q_snprintf(why, size, "missing or different installed map: %s", map->id);
+            return false;
+        }
+        bool ok = Q_snprintf(dir, sizeof(dir), "%s/" BASEGAME "/maps", home) < sizeof(dir) &&
+                  Q_snprintf(path, sizeof(path), "%s/%s.bsp", dir, map->id) < sizeof(path);
+        if (ok) {
+            otx_mkdirs(dir);
+            ok = otx_write_atomic(path, data, len, why, size);
+        } else {
+            Q_strlcpy(why, "map path too long", size);
+        }
+        FS_FreeFile(data);
+        if (!ok)
+            return false;
+        map->session_available = true;
+    }
+    return true;
 }
 
 // ---------------------------------------------------------------- session snapshot
 
+// Keep the saved rotation intact when a package removes a map or an
+// installed BSP is unavailable. The server requires at least one valid map.
+const char *OTX_SessionParamValue(int i, char rotation[OTX_VALUE_MAX])
+{
+    const char *value = OTX_ParamValue(i);
+    if (otx.params[i].type != OTXT_MAPLIST)
+        return value;
+
+    char list[OTX_VALUE_MAX], *save = NULL;
+    Q_strlcpy(list, value, sizeof(list));
+    rotation[0] = 0;
+    for (char *name = strtok_r(list, " ", &save); name; name = strtok_r(NULL, " ", &save)) {
+        int index = OTX_MapIndex(name);
+        if (index < 0 || !otx.maps[index].session_available)
+            continue;
+        if (*rotation)
+            Q_strlcat(rotation, " ", OTX_VALUE_MAX);
+        Q_strlcat(rotation, otx.maps[index].id, OTX_VALUE_MAX);
+    }
+    return *rotation ? rotation : otx.maps[otx_session_start_map].id;
+}
+
 bool OTX_WriteSnapshot(const char *ospath, const char *session, char *why, size_t size)
 {
     oj_writer_t w = { 0 };
-    char first[160];
+    char first[160], rotation[OTX_VALUE_MAX];
     bool ok;
     if (OTX_InvalidParams(first, sizeof(first))) {
         Q_snprintf(why, size, "%s", first);
@@ -1298,7 +1393,7 @@ bool OTX_WriteSnapshot(const char *ospath, const char *session, char *why, size_
     OJW_Open(&w, '{');
     for (int i = 0; i < otx.num_params; i++)
         if (otx.params[i].server_cvar)
-            OJW_KeyStr(&w, otx.params[i].id, OTX_ParamValue(i));
+            OJW_KeyStr(&w, otx.params[i].id, OTX_SessionParamValue(i, rotation));
     OJW_Close(&w, '}');
     OJW_Close(&w, '}');
     ok = !w.bad && otx_write_atomic(ospath, w.buf, w.len, why, size);
@@ -1620,12 +1715,16 @@ static bool otx_check_semantics(char *why, size_t size)
         Q_snprintf(why, size, "manifest: the runtime is not part of the package");
         return false;
     }
-    for (int k = 0; k < otx.num_maps; k++)
-        if (!otx_map_token(otx.maps[k].id, strlen(otx.maps[k].id)) ||
-            !otx_manifest_file(OJ_GetStr(OJ_Get(OJ_At(OJ_Get(otx.manifest, "maps"), k), "bsp"), "path", ""))) {
-            Q_snprintf(why, size, "manifest: map %s has no BSP in the package", otx.maps[k].id);
+    for (int k = 0; k < otx.num_maps; k++) {
+        const oj_node_t *bsp = OJ_Get(OJ_At(OJ_Get(otx.manifest, "maps"), k), "bsp");
+        const char *path = OJ_GetStr(bsp, "path", "");
+        bool valid = otx_installed_bsp(bsp) ? !*path && otx_valid_bsp_digest(OJ_GetStr(bsp, "sha256", ""))
+                                            : otx_manifest_file(path) != NULL;
+        if (!otx_map_token(otx.maps[k].id, strlen(otx.maps[k].id)) || !valid) {
+            Q_snprintf(why, size, "manifest: invalid BSP for map %s", otx.maps[k].id);
             return false;
         }
+    }
     if (!otx_check_menu(why, size))
         return false;
     // factory presets: same schema, known settings, valid as one snapshot

@@ -55,9 +55,8 @@ typedef struct {
 
 typedef struct {
     const char *id, *name;
-    bool supported;             // package files present and hashes valid
-    bool client_ready;          // the client can load this BSP (matching or installable)
     char reason[96];
+    bool session_available;
 } otx_map_t;
 
 typedef struct {
@@ -119,6 +118,8 @@ void OTX_ReloadUserPresets(void);
 // maps
 int OTX_MapIndex(const char *id);
 bool OTX_MapEnsureClient(int i, char *why, size_t size);
+bool OTX_PrepareSessionMaps(const char *home, int start, char *why, size_t size);
+const char *OTX_SessionParamValue(int i, char rotation[OTX_VALUE_MAX]);
 // snapshot of every native value for a session
 bool OTX_WriteSnapshot(const char *ospath, const char *session, char *why, size_t size);
 

@@ -483,7 +483,8 @@ bool OTX_SessionStart(char *why, size_t size)
     Q_snprintf(snapshot, sizeof(snapshot), "%s/%s", ss.home, OJ_GetStr(OJ_Get(otx.manifest, "runtime"), "game", ""));
     CreateDirectoryA(snapshot, NULL);
     Q_strlcat(snapshot, "/otx_session.json", sizeof(snapshot));
-    if (!OTX_WriteSnapshot(snapshot, ss.id, why, size))
+    if (!OTX_PrepareSessionMaps(ss.home, map_index, why, size) ||
+        !OTX_WriteSnapshot(snapshot, ss.id, why, size))
         return false;
     if (!session_launch(map, maxclients, snapshot, why, size)) {
         session_close_handles();
@@ -655,6 +656,7 @@ void OTX_SessionApplyNow(void)
 static char *session_changes(int *count)
 {
     oj_writer_t w = { 0 };
+    char rotation[OTX_VALUE_MAX];
     const oj_node_t *values = OJ_Get(OJ_Get(ss.base, "result"), "values");
     *count = 0;
     OJW_Open(&w, '{');
@@ -663,9 +665,10 @@ static char *session_changes(int *count)
         if (!otx.params[i].server_cvar)
             continue;
         base = OJ_GetStr(values, otx.params[i].id, NULL);
-        if (base && !strcmp(base, OTX_ParamValue(i)))
+        const char *value = OTX_SessionParamValue(i, rotation);
+        if (base && !strcmp(base, value))
             continue;
-        OJW_KeyStr(&w, otx.params[i].id, OTX_ParamValue(i));
+        OJW_KeyStr(&w, otx.params[i].id, value);
         (*count)++;
     }
     OJW_Close(&w, '}');

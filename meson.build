@@ -945,7 +945,7 @@ brand_build_date = run_command(
   '-c', 'import datetime; print(datetime.date.today().isoformat())',
   check: true,
 ).stdout().strip()
-config.set_quoted('BRAND_VERSION',   '1.6.1 HF1 by ly, ' + brand_build_date)
+config.set_quoted('BRAND_VERSION',   '1.6.1 HF2 by ly, ' + brand_build_date)
 config.set_quoted('BRAND_COMPANY',   'QuakeJourney')
 config.set_quoted('BRAND_COPYRIGHT', 'Copyright © ' + brand_build_date.substring(0, 4) + ' QuakeJourney')
 config.set_quoted('CPUSTRING',    cpu)

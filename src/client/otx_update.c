@@ -353,7 +353,7 @@ static bool up_verify_tree(const char *dir, const oj_node_t *manifest, const vol
 
 static bool up_known_feature(const char *f)
 {
-    return !strcmp(f, "menu.conditions") || !strcmp(f, "menu.group") || !strcmp(f, "menu.host_conditions");
+    return !strcmp(f, "menu.conditions") || !strcmp(f, "menu.group") || !strcmp(f, "menu.host_conditions") || !strcmp(f, "maps.installed");
 }
 
 static bool up_range(const oj_node_t *host, const char *key, int mine)

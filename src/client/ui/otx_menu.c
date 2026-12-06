@@ -112,7 +112,7 @@ static otx_page_t *page_new(pg_kind_t kind)
             otx_page_t *p = &otx_pool[k];
             page_clear(p);
             p->kind = kind;
-            p->m.book_page = kind != PG_CONFIRM && kind != PG_NAME;
+            p->m.book_page = kind != PG_CONFIRM && kind != PG_NAME && kind != PG_TEXT;
             p->doc = NULL;
             p->entry = p->param = p->preset = -1;
             p->page = 0;
@@ -401,8 +401,7 @@ static void add_param(otx_page_t *p, int i, const oj_node_t *item)
         bool have = false;
         if (par->type == OTXT_MAP) {
             for (int k = 0; k < otx.num_maps; k++) {
-                if (!otx.maps[k].supported)
-                    continue;
+
                 n[count] = UI_CopyString(otx.maps[k].name);
                 r[count] = UI_CopyString(otx.maps[k].name);
                 v[count++] = UI_CopyString(otx.maps[k].id);
@@ -883,9 +882,15 @@ static menuSound_t act_host(menuCommon_t *it)
     const char *action = row ? row->label_en : "";
     char why[256];
     if (!strcmp(action, "play_start")) {
-        if (!OTX_SessionStart(why, sizeof(why)))
+        if (!OTX_SessionStart(why, sizeof(why))) {
             Q_strlcpy(p->message, why, sizeof(p->message));
-        else
+            otx_page_t *notice = page_new(PG_TEXT);
+            if (notice) {
+                Q_strlcpy(notice->ask_en, why, sizeof(notice->ask_en));
+                push_page(notice);
+            }
+            return QMS_BEEP;
+        } else
             Q_strlcpy(p->message, ru() ? "Запуск сервера ботов..." : "Starting the bot server...", sizeof(p->message));
     } else if (!strcmp(action, "play_return")) {
         OTX_SessionReturn();
@@ -1280,8 +1285,7 @@ static otx_row_t *add_map_spin(otx_page_t *p, const char *current, int index)
     char **n = strv_new(otx.num_maps + 1), **r = strv_new(otx.num_maps + 1), **v = strv_new(otx.num_maps + 1);
     int cur = -1;
     for (int k = 0; k < otx.num_maps; k++) {
-        if (!otx.maps[k].supported)
-            continue;
+
         if (!Q_stricmp(otx.maps[k].id, current))
             cur = count;
         n[count] = UI_CopyString(otx.maps[k].name);
@@ -1427,8 +1431,7 @@ static menuSound_t table_action(menuCommon_t *it)
         const char *pick = NULL;
         for (int m = 0; m < otx.num_maps && !pick; m++) {
             bool used = false;
-            if (!otx.maps[m].supported)
-                continue;
+
             for (int r = 0; r < n; r++)
                 used |= !Q_stricmp(rows[r].map, otx.maps[m].id);
             if (!used || !styles)
@@ -1638,6 +1641,11 @@ static void build_page(otx_page_t *p)
         case PG_PRESET: build_preset_admin(p); break;
         case PG_NAME: build_name(p); break;
         case PG_CONFIRM: build_confirm(p); break;
+        case PG_TEXT:
+            Q_strlcpy(p->title, "Cannot start the game", sizeof(p->title));
+            Q_strlcpy(p->title_ru, "Не удалось начать игру", sizeof(p->title_ru));
+            add_note(p, p->ask_en, p->ask_en); // The host localizes the reason at launch.
+            break;
         default: break;
         }
     }
