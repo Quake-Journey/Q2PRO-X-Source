@@ -44,7 +44,9 @@ unsigned Cmd_RegistryGeneration(void);
 '''
 PROBE = r'''#include <stdio.h>
 #include <fcntl.h>
+#ifdef _WIN32
 #include <io.h>
+#endif
 #include "shared/shared.h"
 #include "common/q2prox_cmd_catalog.h"
 bool Cmd_Exists(const char *name) { (void)name; return true; }
@@ -52,7 +54,9 @@ unsigned Cmd_RegistryGeneration(void) { return 0; }
 int main(void)
 {
     char line[512];
+#ifdef _WIN32
     _setmode(_fileno(stdout), _O_BINARY);
+#endif
     while (fgets(line, sizeof(line), stdin)) {
         const char *en = NULL, *ru = NULL, *u1 = NULL, *u2 = NULL;
         line[strcspn(line, "\r\n")] = 0;

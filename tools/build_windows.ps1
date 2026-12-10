@@ -131,6 +131,8 @@ if (-not $helperLine.StartsWith('q2pro-x-openal32 protocol ') -or $helperLine -n
 }
 Write-Host "OpenAL32 helper: $helperLine"
 
+& (Join-Path $Root 'tools/client_update/build.ps1') -Output (Join-Path $BuildDir 'Q2PRO-X-Update.exe')
+
 if ($NoDist) { Write-Host 'Build complete (no dist).'; return }
 
 # 6. dist/ -----------------------------------------------------------------------

@@ -71,6 +71,7 @@ static AVFrame           *oms_in;
 static AVFrame           *oms_out;
 static struct SwrContext *oms_swr;
 static bool               oms_swr_draining;
+static bool               oms_waiting_for_output;
 static bool               oms_decode_open;
 static bool               oms_paused;
 static bool               oms_inited;
@@ -213,6 +214,7 @@ static void oms_decode_close(void)
     }
     oms_stream_index = -1;
     oms_read_pos = 0;
+    oms_waiting_for_output = false;
     oms_swr_draining = false;
     oms_decode_open = false;
     oms_pos_ms = 0;
@@ -633,6 +635,7 @@ void OnlineMusic_StreamSeekMs(int ms)
     if (oms_swr)
         swr_close(oms_swr);
     oms_swr_draining = false;
+    oms_waiting_for_output = false;
     oms_pos_ms = ms;
     if (s_api)
         HA_MusicDrop(HA_BUS_ONLINE);
@@ -670,10 +673,14 @@ void OnlineMusic_StreamPump(void)
     if (st != OMS_PLAYING || oms_paused || !oms_decode_open)
         return;
 
-    oms_pump_result_t pr = oms_pump_once();
+    oms_pump_result_t pr = oms_waiting_for_output ? OMS_PUMP_ENDED : oms_pump_once();
+    if (pr == OMS_PUMP_ENDED && HA_MusicHave(HA_BUS_ONLINE) > 0) {
+        oms_waiting_for_output = true;
+        return;
+    }
     if (pr != OMS_PUMP_OK) {
         oms_decode_close();
-        if (s_api)
+        if (pr == OMS_PUMP_ERROR && s_api)
             HA_MusicDrop(HA_BUS_ONLINE);
         atomic_store(&oms_state, pr == OMS_PUMP_ERROR ? OMS_ERROR : OMS_ENDED);
         if (OM_DBG(OM_DBG_LIFECYCLE))

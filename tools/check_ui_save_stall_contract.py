@@ -29,6 +29,26 @@ def function_body(text: str, signature: str, next_signature: str) -> str:
         return ""
 
 
+def probes_names_in_loop(source: str) -> bool:
+    exclusive = re.compile(r'FS_FLAG_EXCL|Q_fopen\s*\([^,]+,\s*"wxb?"')
+    if not exclusive.search(source):
+        return False
+    loops = re.compile(r"for\s*\(\s*(?:int\s+)?\w+\s*=\s*0\s*;[^)]*\)\s*\{")
+    tokens = re.compile(r'''//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{}]''', re.S)
+    for loop in loops.finditer(source):
+        depth = 1
+        for token in tokens.finditer(source, loop.end()):
+            if token.group() == "{":
+                depth += 1
+            elif token.group() == "}":
+                depth -= 1
+                if depth == 0:
+                    if exclusive.search(source, loop.end(), token.start()):
+                        return True
+                    break
+    return False
+
+
 def main() -> int:
     errors: list[str] = []
     files = FILES_C.read_text(encoding="utf-8", errors="ignore")
@@ -124,12 +144,7 @@ def main() -> int:
 
         # General form of the screenshot/scoreshot defect: automatic names
         # probed from zero with one exclusive-create syscall per occupied slot.
-        if re.search(
-            r"for\s*\(\s*([A-Za-z_]\w*)\s*=\s*0\s*;[^)]*\)\s*\{"
-            r".{0,1600}?(?:FS_FLAG_EXCL|Q_fopen\s*\([^,]+,\s*\"wx[b]?\")",
-            body,
-            flags=re.S,
-        ):
+        if probes_names_in_loop(body):
             errors.append(f"{source.relative_to(ROOT)}: linear exclusive-create auto-name probe")
     # What actually keeps the store's flush off the game thread: nothing in the
     # client calls it. A text ban on the word would pass a client that called

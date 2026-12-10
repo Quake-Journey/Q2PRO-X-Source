@@ -1956,6 +1956,8 @@ typedef enum {
                                     // when the owning client map exits
     IF_MENU_SCENERY      = BIT(15),  // private landscape and mask of the selected menu scene
 
+    IF_CROSSHAIR        = BIT(18),  // independent filtered HUD sprite
+
     // these flags only affect R_RegisterImage() behavior,
     // and are not stored in image
     IF_OPTIONAL         = BIT(16),  // don't warn if not found
@@ -2019,6 +2021,10 @@ void    R_AvfxMapRuntimeActivate(void);
  * uses the conservative fallback and counts in diagnostics).  Either
  * out pointer may be NULL if the caller doesn't need that side. */
 bool    R_GetModelBounds(qhandle_t handle, vec3_t out_mins, vec3_t out_maxs);
+struct crosshair_raster_s;
+bool    R_CrosshairModelMightCover(const entity_t *ent, const struct crosshair_raster_s *raster);
+void    R_RasterCrosshairModel(entity_t *ent, struct crosshair_raster_s *raster, bool enemy);
+
 bool    R_PickMenuModel(entity_t *ent,const vec3_t eye,const vec3_t direction,
                         float *distance,vec3_t mins,vec3_t maxs);
 bool    R_MenuViewWeaponHit(const refdef_t *fd,float x,float y,vec3_t axis[3]);

@@ -189,6 +189,11 @@ void OTX_Sha256Hex(const unsigned char d[32], char out[65])
     out[64] = 0;
 }
 
+static bool otx_cancelled(const volatile long *flag)
+{
+    return flag && __atomic_load_n(flag, __ATOMIC_ACQUIRE);
+}
+
 bool OTX_Sha256File(const char *path, char out_hex[65], int64_t *out_size)
 {
     return OTX_Sha256FileCancel(path, out_hex, out_size, NULL, NULL);
@@ -217,7 +222,7 @@ bool OTX_Sha256FileCancel(const char *path, char out_hex[65], int64_t *out_size,
     size_t n;
     OTX_Sha256Init(&s);
     bool stop = false;
-    while (!(stop = cancel && *cancel) && (n = fread(buf, 1, OTX_SHA_FILE_CHUNK, f)) > 0) {
+    while (!(stop = otx_cancelled(cancel)) && (n = fread(buf, 1, OTX_SHA_FILE_CHUNK, f)) > 0) {
         OTX_Sha256Update(&s, buf, n);
         total += (int64_t)n;
     }
@@ -758,7 +763,7 @@ static bool otx_zip_copy_(otx_zip_t *z, const otx_zip_entry_t *e, int fd,
             size_t n = left < OTX_ZIP_BUF ? (size_t)left : OTX_ZIP_BUF;
             if (z->tick)
                 z->tick(z->tick_ctx);
-            if (z->cancel && *z->cancel)
+            if (otx_cancelled(z->cancel))
                 return otx_fail_(z, "cancelled");
             if (fread(in, 1, n, z->f) != n)
                 return otx_fail_(z, "entry \"%s\": read error", show);
@@ -779,7 +784,7 @@ static bool otx_zip_copy_(otx_zip_t *z, const otx_zip_entry_t *e, int fd,
         while (ok && ret != Z_STREAM_END) {
             if (z->tick)
                 z->tick(z->tick_ctx);
-            if (z->cancel && *z->cancel) {
+            if (otx_cancelled(z->cancel)) {
                 ok = otx_fail_(z, "cancelled");
                 break;
             }

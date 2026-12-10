@@ -450,6 +450,7 @@ extern  game_import_t   gi;
  * an older engine).  Every user must NULL-check it; the whole Snake combat
  * feature is then a hard no-op. */
 extern  const game_import_ex_t *gi_ex;
+extern  const filesystem_api_v1_t *gi_fs;
 extern  game_export_t   globals;
 extern  spawn_temp_t    st;
 

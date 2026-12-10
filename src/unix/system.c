@@ -110,6 +110,21 @@ int Sys_GetLogicalProcessorCount(void)
     return n > 0 ? (int)n : 0;
 }
 
+#if USE_CLIENT
+#include "../client/voicechat_lk.h"
+#endif
+
+static q_noreturn void Sys_Exit(int status)
+{
+#if USE_CLIENT
+    if (vc_lk_exit_handlers_unsafe()) {
+        fflush(NULL);
+        _exit(status);
+    }
+#endif
+    exit(status);
+}
+
 /*
 =================
 Sys_Quit
@@ -123,7 +138,7 @@ void Sys_Quit(void)
 #if USE_SDL
     SDL_Quit();
 #endif
-    exit(EXIT_SUCCESS);
+    Sys_Exit(EXIT_SUCCESS);
 }
 
 // Open an http/https URL in the OS default browser via xdg-open (fork+exec,
@@ -278,7 +293,7 @@ void Sys_Error(const char *error, ...)
             "%s********************\n"
             "%sFATAL: %s\n"
             "%s********************\n", pre, pre, text, pre);
-    exit(EXIT_FAILURE);
+    Sys_Exit(EXIT_FAILURE);
 }
 
 /*

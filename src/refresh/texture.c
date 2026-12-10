@@ -702,7 +702,9 @@ static void GL_SetFilterAndRepeat(imagetype_t type, imageflags_t flags)
     } else {
         bool    nearest;
 
-        if (flags & IF_NEAREST) {
+        if (flags & IF_CROSSHAIR) {
+            nearest = false;
+        } else if (flags & IF_NEAREST) {
             nearest = true;
         } else if (type == IT_FONT) {
             nearest = (gl_bilerp_chars->integer == 0);
@@ -934,8 +936,14 @@ void IMG_Load(image_t *image, byte *pic)
     width = image->upload_width;
     height = image->upload_height;
 
+    if (image->flags & IF_CROSSHAIR) {
+        image->crosshair = Z_Malloc(sizeof(*image->crosshair));
+        qglGenTextures(1, &image->crosshair->inverse);
+        GL_UploadInverseReticle(image->crosshair->inverse, pic, width, height, image->crosshair->weights, true);
+    }
+
     // load small pics onto the scrap
-    if (image->type == IT_PIC && width < 64 && height < 64 &&
+    if (image->type == IT_PIC && !(image->flags & IF_CROSSHAIR) && width < 64 && height < 64 &&
         gl_noscrap->integer == 0 && Scrap_AllocBlock(width, height, &s, &t)) {
         src = pic;
         dst = &scrap_data[(t * SCRAP_BLOCK_WIDTH + s) * 4];
@@ -991,6 +999,14 @@ void IMG_ReloadFont(image_t *image, byte *pic)
 
 void IMG_Unload(image_t *image)
 {
+    if (image->crosshair) {
+        GLuint texture = image->crosshair->inverse;
+        for (int i = 0; i < MAX_TMUS; i++)
+            if (gls.texnums[i] == texture) gls.texnums[i] = 0;
+        qglDeleteTextures(1, &texture);
+        Z_Free(image->crosshair);
+        image->crosshair = NULL;
+    }
     if (image->texnum && !(image->flags & IF_SCRAP)) {
         GLuint tex[2] = { image->texnum, image->texnum2 };
 
@@ -2111,6 +2127,7 @@ void GL_InitImages(void)
     lightscale = !(gl_gamma->value == 1.0f && (gl_static.use_shaders || gl_intensity->value == 1.0f));
 
     qglGenTextures(NUM_AUTO_TEXTURES, gl_static.texnums);
+    GL_ResetCrosshairCache();
     qglGenTextures(LM_MAX_LIGHTMAPS, lm.texnums);
 
     if (gl_static.use_shaders) {

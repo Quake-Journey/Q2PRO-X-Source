@@ -328,21 +328,8 @@ static void lk_on_speaking_changed(const char *identity, bool speaking)
 static void lk_on_audio_frame(const char *identity, const float *pcm, int frames)
 {
     vc_participant_t *p = vc_find_participant(identity);
-    if (!p) {
-        /* Track/audio delivery can outrun the participant callback (and the
-         * initial snapshot import).  Lazily register instead of dropping the
-         * stream forever; the display name is corrected when the proper
-         * join callback arrives (registration is idempotent by identity). */
-        static int warn_missing = 0;
-        if (warn_missing < 3) {
-            Com_Printf("VC: audio frame before participant entry for '%s' — lazy-registering\n", identity);
-            warn_missing++;
-        }
-        lk_on_participant_join(identity, identity);
-        p = vc_find_participant(identity);
-        if (!p)
-            return;     /* participant limit reached */
-    }
+    if (!p || !pcm || frames <= 0)
+        return;
     if (!p->al_source || s_started != SS_OAL) {
         static int warn_nosrc = 0;
         if (warn_nosrc < 3) {
@@ -374,25 +361,48 @@ static void lk_on_audio_frame(const char *identity, const float *pcm, int frames
         tmp[i] = (int16_t)(s * 32767.0f);
     }
 
-    ALuint buf;
-    qalGenBuffers(1, &buf);
-    qalBufferData(buf, AL_FORMAT_MONO16, tmp, frames * 2, VC_CAPTURE_RATE);
+    // A stalled output device must not accumulate old speech. Each buffer
+    // contains at most 20 ms. Resume with fresh audio after an overrun.
+    ALint queued = 0, processed = 0;
+    qalGetSourcei(p->al_source, AL_BUFFERS_QUEUED, &queued);
+    qalGetSourcei(p->al_source, AL_BUFFERS_PROCESSED, &processed);
+    if (queued - processed >= 10) {
+        qalSourceStop(p->al_source);
+        qalGetSourcei(p->al_source, AL_BUFFERS_PROCESSED, &processed);
+    }
+    while (processed-- > 0) {
+        ALuint old = 0;
+        qalSourceUnqueueBuffers(p->al_source, 1, &old);
+        if (!old)
+            return;
+        qalDeleteBuffers(1, &old);
+        queued--;
+    }
+    if (queued >= 10)
+        return;
 
-    qalSourceQueueBuffers(p->al_source, 1, &buf);
+    ALuint buf = 0;
+    qalGetError();
+    qalGenBuffers(1, &buf);
+    if (!buf)
+        return;
+    qalBufferData(buf, AL_FORMAT_MONO16, tmp, frames * sizeof(tmp[0]), VC_CAPTURE_RATE);
+    if (qalGetError() == AL_NO_ERROR) {
+        qalSourceQueueBuffers(p->al_source, 1, &buf);
+        if (qalGetError() == AL_NO_ERROR)
+            buf = 0; // the source now owns this buffer
+    }
+    if (buf) {
+        qalDeleteBuffers(1, &buf);
+        return;
+    }
 
     ALint state;
     qalGetSourcei(p->al_source, AL_SOURCE_STATE, &state);
     if (state != AL_PLAYING)
         qalSourcePlay(p->al_source);
 
-    // reclaim processed buffers to avoid unbounded queue growth
-    ALint processed = 0;
-    qalGetSourcei(p->al_source, AL_BUFFERS_PROCESSED, &processed);
-    while (processed-- > 0) {
-        ALuint old;
-        qalSourceUnqueueBuffers(p->al_source, 1, &old);
-        qalDeleteBuffers(1, &old);
-    }
+
 }
 
 static void vc_destroy_participant_audio(vc_participant_t *p)

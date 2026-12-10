@@ -52,7 +52,7 @@ static int desired=-1;
 static float target_volume=.5f, fade_seconds=2.5f;
 static float online_gain=1;
 bool HA_OnlineSilent(void) { return mixing && online_gain<=0; }
-static struct { float data[MAX_RAW_SAMPLES*2]; int count; bool paused; } bus[HA_BUS_COUNT];
+static struct { float data[MAX_RAW_SAMPLES*2]; int count, frames_after_tail; bool paused; } bus[HA_BUS_COUNT];
 
 static int ha_read(void *opaque, uint8_t *data, int size)
 {
@@ -248,7 +248,10 @@ int HA_MusicNeed(int b)
 }
 int HA_MusicHave(int b)
 {
-    return mixing?bus[b].count+(s_api?s_api->have_raw_samples():0):s_api?s_api->have_raw_samples():0;
+    if (!s_api)
+        return 0;
+    int delay = s_api->raw_playback_delay ? s_api->raw_playback_delay() : s_api->have_raw_samples();
+    return mixing ? bus[b].count + max(0, delay - bus[b].frames_after_tail) : delay;
 }
 bool HA_MusicRaw(int b,int samples,int rate,int width,int channels,const void *data,float volume)
 {
@@ -267,6 +270,7 @@ void HA_MusicDrop(int b)
 {
     if(b==HA_BUS_ONLINE) MusicViz_Reset();
     bus[b].count=0;
+    bus[b].frames_after_tail=INT_MAX;
     if(!mixing && s_api)s_api->drop_raw_samples();
 }
 void HA_MusicPause(int b,bool paused)
@@ -367,10 +371,6 @@ void HealthAmbient_Pump(void)
                 output[j*2]+=bus[b].data[j*2]*gain;output[j*2+1]+=bus[b].data[j*2+1]*gain;audio=true;
             }
         }
-        for(int b=0;b<HA_BUS_COUNT;b++) {
-            int taken=bus[b].paused?0:min(n,bus[b].count);bus[b].count-=taken;
-            memmove(bus[b].data,bus[b].data+taken*2,bus[b].count*2*sizeof(float));
-        }
         if(!audio)break;
         bool submitted;
         if(s_supports_float)submitted=s_api->raw_samples(n,rate,4,2,output,1);
@@ -379,7 +379,19 @@ void HealthAmbient_Pump(void)
             for(int j=0;j<n*2;j++)pcm[j]=(int16_t)(Q_clipf(output[j],-1,1)*32767);
             submitted=s_api->raw_samples(n,rate,2,2,pcm,1);
         }
-        if(submitted) MusicViz_Submit(n,rate,4,2,online,1);
+        if (!submitted)
+            break;
+        for (int b = 0; b < HA_BUS_COUNT; b++) {
+            int taken = bus[b].paused ? 0 : min(n, bus[b].count);
+            if (taken) {
+                bus[b].count -= taken;
+                memmove(bus[b].data, bus[b].data + taken * 2, bus[b].count * 2 * sizeof(float));
+                bus[b].frames_after_tail = n - taken;
+            } else {
+                bus[b].frames_after_tail = min(bus[b].frames_after_tail, INT_MAX - n) + n;
+            }
+        }
+        MusicViz_Submit(n,rate,4,2,online,1);
         need-=n;
     }
     if(!HealthAmbient_InhibitOnline() && !ha_any() && !bus[0].count && !bus[1].count && !s_api->have_raw_samples()) {
@@ -402,7 +414,7 @@ void HA_AudioTarget(int target,float gain,float seconds) {(void)target;(void)gai
 void HealthAmbient_Pump(void) {}
 void HealthAmbient_SoundShutdown(void) {}
 int HA_MusicNeed(int b) {(void)b;return s_api?s_api->need_raw_samples():0;}
-int HA_MusicHave(int b) {(void)b;return s_api?s_api->have_raw_samples():0;}
+int HA_MusicHave(int b) {(void)b;return !s_api?0:s_api->raw_playback_delay?s_api->raw_playback_delay():s_api->have_raw_samples();}
 void HA_MusicDrop(int b) {(void)b;if(s_api)s_api->drop_raw_samples();}
 bool HA_MusicRaw(int b,int n,int r,int w,int c,const void*d,float v) {(void)b;return s_api&&s_api->raw_samples(n,r,w,c,d,v);}
 #endif

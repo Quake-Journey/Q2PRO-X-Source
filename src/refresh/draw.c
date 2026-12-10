@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 
 #include "gl.h"
+#include "refresh/crosshair.h"
 #include <float.h>
 
 drawStatic_t draw;
@@ -130,7 +131,7 @@ static inline void GL_StretchPic_(
     dst_indices[5] = tess.numverts + 2;
 
     if (flags & IF_TRANSPARENT) {
-        if ((flags & IF_PALETTED) && draw.scale == 1)
+        if ((flags & IF_PALETTED) && !(flags & IF_CROSSHAIR) && draw.scale == 1)
             tess.flags |= GLS_ALPHATEST_ENABLE;
         else
             tess.flags |= GLS_BLEND_BLEND;
@@ -493,11 +494,30 @@ void R_GetPresentationRect(int *x, int *y, int *w, int *h)
     if (h) *h = draw.present_active ? draw.present_h : r_config.height;
 }
 
+static const crosshair_mask_t *active_crosshair_mask;
+static float crosshair_dx, crosshair_dy;
+void R_SetCrosshairMotion(float x, float y)
+{
+    crosshair_dx=x; crosshair_dy=y;
+}
+static void draw_masked_crosshair(float x, float y, float w, float h, GLuint normal, GLuint inverse, uint32_t color);
+
+void R_SetCrosshairMask(const crosshair_mask_t *mask)
+{
+    static crosshair_mask_t saved;
+    if (mask) saved=*mask;
+    active_crosshair_mask = mask ? &saved : NULL;
+}
+
 void R_DrawStretchPic(int x, int y, int w, int h, qhandle_t pic)
 {
     const image_t *image = IMG_ForHandle(pic);
 
-    GL_StretchPic(x, y, w, h, image->sl, image->tl, image->sh, image->th,
+    if (active_crosshair_mask && image->crosshair) {
+        draw_masked_crosshair(x+crosshair_dx, y+crosshair_dy, w, h, image->texnum, image->crosshair->inverse, draw.colors[0].u32);
+        return;
+    }
+    GL_StretchPic(x+crosshair_dx, y+crosshair_dy, w, h, image->sl, image->tl, image->sh, image->th,
                   draw.colors[0].u32, image);
 }
 
@@ -581,6 +601,125 @@ void R_DrawFill32(int x, int y, int w, int h, uint32_t color)
         return;
     GL_StretchPic_(x, y, w, h, 0, 0, 1, 1, color, TEXNUM_WHITE, 0);
 }
+
+// Signed distances to the visible strokes, in unscaled design coordinates.
+// The same contour supplies both the ink and its outward black outline.
+static float reticle_box(float x, float y, float half_w, float half_h)
+{
+    x = fabsf(x) - half_w;
+    y = fabsf(y) - half_h;
+    return min(x,y) > 0 ? sqrtf(x*x + y*y) : max(x,y);
+}
+
+static float reticle_stroke_distance(const crosshair_design_t *d, float x, float y, float radius)
+{
+    float dist = FLT_MAX;
+    if (d->ring) {
+        float outer = d->ring + .5f, inner = outer - d->thickness;
+        dist = radius - outer;
+        if (inner > 0) dist = max(dist, inner - radius);
+    }
+    if (d->arms == ARMS_NONE || !d->length) return dist;
+    float len = d->length * .5f, width = d->thickness * .5f;
+    float mid = d->gap + .5f + len;
+    float ax = fabsf(x), ay = fabsf(y);
+    if (d->arms == ARMS_CORNERS) {
+        width = min(width, len);
+        float edge = mid + len - width;
+        dist = min(dist, reticle_box(ax - mid, ay - edge, len, width));
+        return min(dist, reticle_box(ax - edge, ay - mid, width, len));
+    }
+    dist = min(dist, reticle_box(ax - mid, y, len, width));
+    if (d->arms != ARMS_HORIZONTAL)
+        dist = min(dist, reticle_box(x, (d->arms == ARMS_T ? y : ay) - mid, width, len));
+    return dist;
+}
+
+typedef struct {
+    crosshair_design_t design;
+    int pixels;
+    bool has_inverse;
+} reticle_cache_t;
+static reticle_cache_t reticles[CROSSHAIR_TEXTURES];
+static unsigned next_reticle;
+
+void GL_ResetCrosshairCache(void)
+{
+    memset(reticles, 0, sizeof(reticles));
+    next_reticle = 0;
+}
+
+static void upload_reticle(int slot, const crosshair_design_t *d, int pixels, int extent)
+{
+    // Power-of-two textures also work on the legacy GL path. Coverage is measured
+    // across a screen pixel, independently of the texture's power-of-two padding.
+    int size = min((int)Q_npot32(max(4, pixels)), gl_config.max_texture_size);
+    float step = (float)extent / size;
+    float density = (float)pixels / extent;
+    // Both edges of a hairline can cross the same screen pixel.
+    float stroke_limit = d->thickness < 1.f ? min(1.f, d->thickness * density) : 1.f;
+    uint32_t *rgba = Z_Malloc(size * size * sizeof(*rgba));
+    for (int j = 0; j < size; j++) {
+        float y = (j + .5f - size * .5f) * step;
+        for (int i = 0; i < size; i++) {
+            float x = (i + .5f - size * .5f) * step;
+            float radius = d->ring || d->dot ? sqrtf(x*x + y*y) : 0.f;
+            float distance = reticle_stroke_distance(d, x, y, radius);
+            float ink = Q_clipf(.5f - distance * density, 0, stroke_limit);
+            if (d->dot) {
+                float dot_distance = radius - d->dot * .5f;
+                distance = min(distance, dot_distance);
+                ink = max(ink, Q_clipf(.5f - dot_distance * density, 0, 1));
+            }
+            float cover = d->outline ? Q_clipf(.5f + (d->outline - distance) * density, 0, 1) : ink;
+            // Straight alpha: tint the white ink while keeping the outline black.
+            int shade = cover > 0 ? Q_rint(255 * ink / cover) : (d->outline ? 0 : 255);
+            rgba[j*size+i] = MakeColor(shade, shade, shade, Q_rint(255 * cover));
+        }
+    }
+    GL_Flush2D();
+    if (active_crosshair_mask)
+        GL_UploadInverseReticle(TEXNUM_CROSSHAIR_INVERT(slot), (byte *)rgba, size, size, NULL, false);
+    GL_ForceTexture(TMU_TEXTURE, TEXNUM_CROSSHAIR(slot));
+    qglTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, size, size, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    Z_Free(rgba);
+    qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    if (gl_config.caps & QGL_CAP_TEXTURE_CLAMP_TO_EDGE) {
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    }
+}
+
+void R_DrawCrosshairDesign(const crosshair_design_t *d, int x, int y, float scale, uint32_t color)
+{
+    if (!(draw.scale > 0 && scale > 0) || !(color & U32_ALPHA) ||
+        (!d->dot && !d->ring && (d->arms == ARMS_NONE || !d->length))) return;
+    int extent = 2 * CH_DesignReach(d) + 3;
+    float width = extent * scale;
+    int pixels = Q_clip(Q_rint(width / draw.scale), 1, min(1024, gl_config.max_texture_size));
+    int slot;
+    for (slot = 0; slot < CROSSHAIR_TEXTURES; slot++)
+        if (reticles[slot].pixels == pixels && !memcmp(&reticles[slot].design, d, sizeof(*d))) break;
+    if (slot == CROSSHAIR_TEXTURES || (active_crosshair_mask && !reticles[slot].has_inverse)) {
+        if (slot == CROSSHAIR_TEXTURES)
+            slot = next_reticle++ % CROSSHAIR_TEXTURES;
+        upload_reticle(slot, d, pixels, extent);
+        reticles[slot] = (reticle_cache_t){ *d, pixels, active_crosshair_mask != NULL };
+    }
+    // Keep a fine dot centered on a physical pixel even at fractional HUD scales.
+    float cx = (floorf(x / draw.scale) + .5f) * draw.scale;
+    float cy = (floorf(y / draw.scale) + .5f) * draw.scale;
+    cx+=crosshair_dx; cy+=crosshair_dy;
+    if (active_crosshair_mask) {
+        draw_masked_crosshair(cx-width*.5f, cy-width*.5f, width, width, TEXNUM_CROSSHAIR(slot), TEXNUM_CROSSHAIR_INVERT(slot), color);
+        return;
+    }
+    GL_StretchPic_(cx-width*.5f, cy-width*.5f, width, width, 0, 0, 1, 1,
+                   color, TEXNUM_CROSSHAIR(slot), IF_TRANSPARENT);
+}
+
+#include "crosshair_target_draw.inc"
 
 void R_DrawCheckMark(float x, float y, float size, uint32_t color)
 {

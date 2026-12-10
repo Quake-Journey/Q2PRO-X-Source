@@ -51,11 +51,12 @@ unpacked files.
    `q2pro-x-openal32.exe` (32-bit OpenAL bridge) and checks that both are i386,
    that the OpenAL helper imports only system DLLs and speaks the same protocol
    as the x64 client;
-5. assembles `dist\` with `tools/assemble_dist.py` from
+5. builds the optional client updater with the Windows .NET Framework 4.x C# compiler;
+6. assembles `dist\` with `tools/assemble_dist.py` from
    `tools/runtime_layout.json`; every non-built file is checked against the
-   accepted 1.6.1 HF2 distribution.
+   accepted 1.6.1 HF3 distribution.
 
-The visible version is `Q2PRO-X 1.6.1 HF2 by ly, <build date>`; the date is the
+The visible version is `Q2PRO-X 1.6.1 HF3 by ly, <build date>`; the date is the
 configure date.
 
 ## Running

@@ -50,6 +50,7 @@ MP_MAIN = '''begin main
     action --q2prox --status "Open the online music player (PROMODJ): search, play, overlay." --status-ru "Открывает плеер онлайн-музыки (PROMODJ): поиск, воспроизведение и overlay." --name-ru "Онлайн музыка..." "Online music..." pushmenu q2prox_online_music
     action --q2prox --status "Full Q2PRO-X Config menu, including the menu-profile selector and global AVFX disable." --status-ru "Полное меню конфигов Q2PRO-X, включая выбор профиля меню и глобальное отключение AVFX." --name-ru "Конфиг и файлы..." "Config & files..." pushmenu g_config
     action --q2prox --status "Menu behavior, language, font, scale, opacity, badges and hints." --status-ru "Поведение меню, язык, шрифт, масштаб, прозрачность, метки и хинты." --name-ru "Настройки меню..." "Menu settings..." pushmenu g_menu_settings
+    action --q2prox --name-ru "Обновление Q2PRO-X..." --status "Check for client updates and read release notes." --status-ru "Проверить обновления клиента и прочитать изменения." "Q2PRO-X updates..." pushmenu q2prox_client_updates
     action --status "Cvar reference and diagnostic information." --status-ru "Справочник cvar и диагностическая информация." --name-ru "Помощь / о Q2PRO-X..." "Help / about Q2PRO-X..." pushmenu g_help
 
     section --name-ru "Система" "System"
@@ -81,6 +82,7 @@ MP_GAME = '''begin game
     action --q2prox --status "Open the online music player (PROMODJ): search, play, overlay." --status-ru "Открывает плеер онлайн-музыки (PROMODJ): поиск, воспроизведение и overlay." --name-ru "Онлайн музыка..." "Online music..." pushmenu q2prox_online_music
     action --q2prox --status "Full Q2PRO-X Config menu, including the menu-profile selector and global AVFX disable." --status-ru "Полное меню конфигов Q2PRO-X, включая выбор профиля меню и глобальное отключение AVFX." --name-ru "Конфиг и файлы..." "Config & files..." pushmenu g_config
     action --q2prox --status "Menu behavior, language, font, scale, opacity, badges and hints." --status-ru "Поведение меню, язык, шрифт, масштаб, прозрачность, метки и хинты." --name-ru "Настройки меню..." "Menu settings..." pushmenu g_menu_settings
+    action --q2prox --name-ru "Обновление Q2PRO-X..." --status "Check for client updates and read release notes." --status-ru "Проверить обновления клиента и прочитать изменения." "Q2PRO-X updates..." pushmenu q2prox_client_updates
     action --status "Cvar reference and diagnostic information." --status-ru "Справочник cvar и диагностическая информация." --name-ru "Помощь / о Q2PRO-X..." "Help / about Q2PRO-X..." pushmenu g_help
 
     section --name-ru "Сеанс" "Session"

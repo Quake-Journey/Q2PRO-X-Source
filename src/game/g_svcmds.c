@@ -17,6 +17,16 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 
 #include "g_local.h"
+#include "shared/files.h"
+#ifdef _WIN32
+#include <windows.h>
+#include <process.h>
+#include <io.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#else
+#include <unistd.h>
+#endif
 #include "q2prox_sp_free_world.h"
 #include "q2prox_sp_snake_combat.h"
 #include "q2prox_sp_mutator.h"
@@ -225,6 +235,24 @@ static void SVCmd_ListIP_f(void)
     }
 }
 
+// The Windows CRT used by older Quake II engines does not implement fopen("wbx").
+static FILE *OpenExclusiveIPList(const char *path)
+{
+#ifdef _WIN32
+    int fd = _open(path, _O_BINARY | _O_WRONLY | _O_CREAT | _O_EXCL, _S_IREAD | _S_IWRITE);
+    if (fd < 0)
+        return NULL;
+    FILE *f = _fdopen(fd, "wb");
+    if (!f) {
+        _close(fd);
+        remove(path);
+    }
+    return f;
+#else
+    return fopen(path, "wbx");
+#endif
+}
+
 /*
 =================
 SV_WriteIP_f
@@ -232,44 +260,72 @@ SV_WriteIP_f
 */
 static void SVCmd_WriteIP_f(void)
 {
-    FILE    *f;
-    char    name[MAX_OSPATH];
-    size_t  len;
-    union {
-        byte    b[4];
-        unsigned u32;
-    } b;
-    int     i;
-    cvar_t  *game;
+    static const char name[] = "listip.cfg";
+    char target[MAX_OSPATH], temp[MAX_OSPATH], leaf[64], line[64];
+    qhandle_t handle = 0;
+    FILE *stream = NULL;
+    const char *root = gi.cvar("fs_gamedir", "", 0)->string;
+    char fallback[MAX_OSPATH];
+    if (!*root) {
+        const char *home = gi.cvar("homedir", "", 0)->string;
+        const char *game = gi.cvar("game", "", 0)->string;
+        if (Q_snprintf(fallback, sizeof(fallback), "%s%s%s", home, *home ? "/" : "",
+                       *game ? game : GAMEVERSION) >= sizeof(fallback))
+            goto too_long;
+        root = fallback;
+    }
+#ifdef _WIN32
+    unsigned pid = (unsigned)_getpid();
+#else
+    unsigned pid = (unsigned)getpid();
+#endif
+    static unsigned serial;
+    Q_snprintf(leaf, sizeof(leaf), "listip.cfg.%u.%u.tmp", pid, ++serial);
+    if (Q_snprintf(temp, sizeof(temp), "%s/%s", root, leaf) >= sizeof(temp) ||
+        Q_snprintf(target, sizeof(target), "%s/%s", root, name) >= sizeof(target))
+        goto too_long;
 
-    game = gi.cvar("game", "", 0);
-
-    if (!*game->string)
-        len = Q_snprintf(name, sizeof(name), "%s/listip.cfg", GAMEVERSION);
-    else
-        len = Q_snprintf(name, sizeof(name), "%s/listip.cfg", game->string);
-
-    if (len >= sizeof(name)) {
-        gi.cprintf(NULL, PRINT_HIGH, "File name too long\n");
+    if (gi_fs) {
+        int64_t result = gi_fs->OpenFile(leaf, &handle, FS_MODE_WRITE | FS_FLAG_EXCL);
+        if (result < 0) {
+            gi.cprintf(NULL, PRINT_HIGH, "Couldn't open %s: %s\n", temp, gi_fs->ErrorString(result));
+            return;
+        }
+    } else if (!(stream = OpenExclusiveIPList(temp))) {
+        gi.cprintf(NULL, PRINT_HIGH, "Couldn't create %s\n", temp);
         return;
     }
-
-    gi.cprintf(NULL, PRINT_HIGH, "Writing %s.\n", name);
-
-    f = fopen(name, "wb");
-    if (!f) {
-        gi.cprintf(NULL, PRINT_HIGH, "Couldn't open %s\n", name);
-        return;
+    bool ok = true;
+    for (int i = -1; ok && i < numipfilters; i++) {
+        int len;
+        if (i < 0)
+            len = Q_snprintf(line, sizeof(line), "set filterban %d\n", (int)filterban->value);
+        else {
+            const byte *ip = (const byte *)&ipfilters[i].compare;
+            len = Q_snprintf(line, sizeof(line), "sv addip %u.%u.%u.%u\n", ip[0], ip[1], ip[2], ip[3]);
+        }
+        ok = stream ? fwrite(line, 1, len, stream) == (size_t)len :
+                      gi_fs->WriteFile(line, len, handle) == len;
     }
-
-    fprintf(f, "set filterban %d\n", (int)filterban->value);
-
-    for (i = 0; i < numipfilters; i++) {
-        b.u32 = ipfilters[i].compare;
-        fprintf(f, "sv addip %i.%i.%i.%i\n", b.b[0], b.b[1], b.b[2], b.b[3]);
+    int closed = stream ? fclose(stream) : gi_fs->CloseFile(handle);
+    if (ok && closed == 0) {
+#ifdef _WIN32
+        ok = MoveFileExA(temp, target, MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+        ok = rename(temp, target) == 0;
+#endif
+    } else {
+        ok = false;
     }
-
-    fclose(f);
+    if (!ok) {
+        remove(temp);
+        gi.cprintf(NULL, PRINT_HIGH, "Couldn't replace %s\n", target);
+    } else {
+        gi.cprintf(NULL, PRINT_HIGH, "Wrote %s.\n", target);
+    }
+    return;
+too_long:
+    gi.cprintf(NULL, PRINT_HIGH, "File name too long\n");
 }
 
 /*

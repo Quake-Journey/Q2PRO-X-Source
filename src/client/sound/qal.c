@@ -471,6 +471,92 @@ static void qal_describe_module(void *mod)
 }
 #endif
 
+#ifdef _WIN32
+static bool qal_config_file_info(const char *path, BY_HANDLE_FILE_INFORMATION *info)
+{
+    HANDLE file = CreateFileA(path, FILE_READ_ATTRIBUTES,
+                              FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                              NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) {
+        Com_WPrintf("al_binaural: cannot verify %s: CreateFileA error %u; config kept\n",
+                    path, (unsigned)GetLastError());
+        return false;
+    }
+    bool ok = GetFileInformationByHandle(file, info);
+    DWORD error = ok ? ERROR_SUCCESS : GetLastError();
+    CloseHandle(file);
+    if (!ok)
+        Com_WPrintf("al_binaural: cannot verify %s: GetFileInformationByHandle error %u; config kept\n",
+                    path, (unsigned)error);
+    return ok;
+}
+
+// A managed override is process-local. Leave an operator's explicit value
+// alone, including one that happens to refer to the profile file.
+static WCHAR qal_owned_config[MAX_OSPATH];
+
+static void qal_select_profile_config(void)
+{
+    WCHAR current[MAX_OSPATH];
+    DWORD n = GetEnvironmentVariableW(L"ALSOFT_CONF", current, q_countof(current));
+    if (n && (n >= q_countof(current) || !*qal_owned_config || wcscmp(current, qal_owned_config)))
+        return;
+    if (!sys_homedir || !*sys_homedir->string)
+        return;
+    char path[MAX_OSPATH];
+    WCHAR wide[MAX_OSPATH], full[MAX_OSPATH];
+    if (Q_concat(path, sizeof(path), sys_homedir->string, "/alsoft.ini") >= sizeof(path) ||
+        !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, q_countof(wide)))
+        return;
+    DWORD len = GetFullPathNameW(wide, q_countof(full), full, NULL);
+    if (len && len < q_countof(full) && SetEnvironmentVariableW(L"ALSOFT_CONF", full))
+        wcscpy(qal_owned_config, full);
+}
+
+qal_config_match_t QAL_CompareUserConfig(const char *path)
+{
+    char config[MAX_OSPATH];
+    SetLastError(ERROR_SUCCESS);
+    WCHAR current[MAX_OSPATH];
+    DWORD wc = GetEnvironmentVariableW(L"ALSOFT_CONF", current, q_countof(current));
+    if (*qal_owned_config && wc && wc < q_countof(current) && !wcscmp(current, qal_owned_config))
+        return QAL_CONFIG_DISTINCT;
+    DWORD len = GetEnvironmentVariableA("ALSOFT_CONF", config, sizeof(config));
+    if (!len) {
+        DWORD error = GetLastError();
+        if (error == ERROR_SUCCESS || error == ERROR_ENVVAR_NOT_FOUND)
+            return QAL_CONFIG_DISTINCT;
+        Com_WPrintf("al_binaural: cannot read ALSOFT_CONF: error %u; config kept\n",
+                    (unsigned)error);
+        return QAL_CONFIG_UNKNOWN;
+    }
+    if (len >= sizeof(config)) {
+        Com_WPrintf("al_binaural: ALSOFT_CONF path is too long; config kept\n");
+        return QAL_CONFIG_UNKNOWN;
+    }
+    const char *name = !strncmp(config, "\\\\?\\", 4) ? config + 4 : config;
+    for (; *name; name++) {
+        // The ANSI environment may substitute '?' for an unrepresentable character.
+        if ((unsigned char)*name >= 0x80 || *name == '?') {
+            Com_WPrintf("al_binaural: cannot verify a non-ASCII ALSOFT_CONF path; config kept\n");
+            return QAL_CONFIG_UNKNOWN;
+        }
+    }
+    if (!strcmp(path, config))
+        return QAL_CONFIG_SAME;
+
+    BY_HANDLE_FILE_INFORMATION target, user;
+    if (!qal_config_file_info(path, &target) || !qal_config_file_info(config, &user))
+        return QAL_CONFIG_UNKNOWN;
+
+    if (target.dwVolumeSerialNumber == user.dwVolumeSerialNumber
+        && target.nFileIndexHigh == user.nFileIndexHigh
+        && target.nFileIndexLow == user.nFileIndexLow)
+        return QAL_CONFIG_SAME;
+    return QAL_CONFIG_DISTINCT;
+}
+#endif
+
 /* ---------------------------------------------------------------------
    Cvars
    --------------------------------------------------------------------- */
@@ -1137,6 +1223,9 @@ int QAL_Init(qal_accept_t accept)
     char err[256];
     int provider, n;
 
+#ifdef _WIN32
+    qal_select_profile_config();
+#endif
     QAL_RegisterCvars();
     al_hrtf = Cvar_Get("al_hrtf", "0", CVAR_Q2PROXCFG_GLOBAL);
     al_binaural = Cvar_Get("al_binaural", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);

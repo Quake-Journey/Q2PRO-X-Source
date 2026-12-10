@@ -180,6 +180,10 @@ void lk_event(uint64_t gen, EventType type, const std::string &id,
 {
     if (!lk_gen_live(gen)) return;
     std::lock_guard<std::mutex> lock(s_events_mutex);
+    if (type == EventType::Leave) {
+        s_audio_events.erase(std::remove_if(s_audio_events.begin(), s_audio_events.end(),
+            [&](const VoiceEvent &e) { return e.gen == gen && e.id == id; }), s_audio_events.end());
+    }
     auto &queue = type == EventType::Audio ? s_audio_events : s_events;
     if (queue.size() >= 256) queue.pop_front();
     queue.push_back({gen, type, id, text, speaking, std::move(pcm)});
@@ -221,6 +225,7 @@ public:
         std::fprintf(stderr, "VC_LK: onTrackSubscribed id=%s kind=%d\n",
                      id.c_str(), (int)k);
         if (k != livekit::TrackKind::KIND_AUDIO) return;
+        lk_event(gen, EventType::Join, id, e.participant->name());
 
         auto counter = std::make_shared<int>(0);
         room.setOnAudioFrameCallback(
@@ -540,6 +545,13 @@ void vc_lk_set_mic_muted(bool muted)
     (void)muted;
 }
 
+static bool skip_exit_handlers;
+
+bool vc_lk_exit_handlers_unsafe(void)
+{
+    return skip_exit_handlers || s_jobs.load() != 0;
+}
+
 void vc_lk_shutdown(void)
 {
     vc_lk_disconnect();
@@ -549,6 +561,7 @@ void vc_lk_shutdown(void)
      * must not hang the exit: after the bound we skip the SDK dispose
      * (process exit tears the transport down, as before the fix). */
     if (!lk_attempt_shutdown_wait(VC_CONNECT_JOIN_MS) || s_jobs.load() != 0) {
+        skip_exit_handlers = true;
         std::fprintf(stderr,
                      "Q2PRO-X Voice: connect attempt still busy at exit; "
                      "skipping SDK dispose\n");

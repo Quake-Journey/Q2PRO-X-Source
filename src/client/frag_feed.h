@@ -1,6 +1,7 @@
 /* Local presentation of server-confirmed personal obituaries. */
 #pragma once
 
+bool CL_PresentationOpponents(int me, int other);
 void FragFeed_Init(void);
 void FragFeed_Shutdown(void);
 void FragFeed_Clear(void);

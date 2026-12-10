@@ -1362,7 +1362,7 @@ fail:
 // Finds the file in the search path.
 // Fills file_t and returns file length.
 // Used for streaming data out of either a pak file or a separate file.
-static int64_t open_file_read(file_t *file, const char *normalized, size_t namelen)
+static int64_t open_file_read(file_t *file, const char *normalized, size_t namelen, searchpath_t *paths)
 {
     char            fullpath[MAX_OSPATH];
     searchpath_t    *search;
@@ -1382,7 +1382,7 @@ static int64_t open_file_read(file_t *file, const char *normalized, size_t namel
     valid = PATH_NOT_CHECKED;
 
 // search through the path, one element at a time
-    for (search = fs_searchpaths; search; search = search->next) {
+    for (search = paths; search; search = search->next) {
         if ((file->mode & search->mode & FS_PATH_MASK) == 0 ||
             (file->mode & search->mode & FS_DIR_MASK ) == 0) {
             continue;
@@ -1456,7 +1456,7 @@ fail:
 }
 
 // Normalizes quake path, expands symlinks
-static int64_t expand_open_file_read(file_t *file, const char *name)
+static int64_t expand_open_file_read(file_t *file, const char *name, searchpath_t *paths)
 {
     char        normalized[MAX_OSPATH];
     int64_t     ret;
@@ -1473,14 +1473,14 @@ static int64_t expand_open_file_read(file_t *file, const char *name)
         return Q_ERR(ENAMETOOLONG);
     }
 
-    ret = open_file_read(file, normalized, namelen);
+    ret = open_file_read(file, normalized, namelen, paths);
     if (ret == Q_ERR(ENOENT)) {
 // expand soft symlinks
         if (expand_links(&fs_soft_links, normalized, &namelen)) {
             if (namelen >= MAX_OSPATH) {
                 return Q_ERR(ENAMETOOLONG);
             }
-            ret = open_file_read(file, normalized, namelen);
+            ret = open_file_read(file, normalized, namelen, paths);
         }
     }
 
@@ -1770,7 +1770,7 @@ int64_t FS_OpenFile(const char *name, qhandle_t *f, unsigned mode)
     file->mode = default_lookup_flags(mode);
 
     if ((mode & FS_MODE_MASK) == FS_MODE_READ) {
-        ret = expand_open_file_read(file, name);
+        ret = expand_open_file_read(file, name, fs_searchpaths);
     } else {
         ret = open_file_write(file, name);
     }
@@ -2554,7 +2554,7 @@ opens non-unique file handle as an optimization
 a NULL buffer will just return the file length without loading
 ============
 */
-int FS_LoadFileEx(const char *path, void **buffer, unsigned flags, memtag_t tag)
+static int load_file_from(const char *path, void **buffer, unsigned flags, memtag_t tag, searchpath_t *paths)
 {
     file_t *file;
     qhandle_t f;
@@ -2568,7 +2568,7 @@ int FS_LoadFileEx(const char *path, void **buffer, unsigned flags, memtag_t tag)
         *buffer = NULL;
     }
 
-    if (!fs_searchpaths) {
+    if (!paths) {
         return Q_ERR(EAGAIN); // not yet initialized
     }
 
@@ -2585,7 +2585,7 @@ int FS_LoadFileEx(const char *path, void **buffer, unsigned flags, memtag_t tag)
     file->mode = default_lookup_flags(flags) | FS_MODE_READ | FS_FLAG_LOADFILE;
 
     // look for it in the filesystem or pack files
-    len = expand_open_file_read(file, path);
+    len = expand_open_file_read(file, path, paths);
     if (len < 0) {
         return len;
     }
@@ -2622,6 +2622,11 @@ int FS_LoadFileEx(const char *path, void **buffer, unsigned flags, memtag_t tag)
 done:
     FS_CloseFile(f);
     return len;
+}
+
+int FS_LoadFileEx(const char *path, void **buffer, unsigned flags, memtag_t tag)
+{
+    return load_file_from(path, buffer, flags, tag, fs_searchpaths);
 }
 
 static int write_and_close(const void *data, size_t len, qhandle_t f)
@@ -3807,7 +3812,8 @@ alphacmp:
 
 // sets fs_gamedir, adds the directory to the head of the path,
 // then loads and adds pak*.pak, then anything else in alphabethical order.
-static void add_game_dir(unsigned mode, const char *base, const char *game, bool skip_if_not_exist)
+static void mount_game_dir(unsigned mode, const char *base, const char *game, bool skip_if_not_exist,
+                           char directory[MAX_OSPATH], searchpath_t **paths)
 {
     searchpath_t    *search;
     pack_t          *pack;
@@ -3816,28 +3822,28 @@ static void add_game_dir(unsigned mode, const char *base, const char *game, bool
     char            path[MAX_OSPATH];
     size_t          len;
 
-    len = Q_concat(fs_gamedir, sizeof(fs_gamedir), base, "/", game);
-    if (len >= sizeof(fs_gamedir)) {
+    len = Q_concat(directory, MAX_OSPATH, base, "/", game);
+    if (len >= MAX_OSPATH) {
         Com_EPrintf("%s: refusing oversize path\n", __func__);
         return;
     }
 
-    if (skip_if_not_exist && os_access(fs_gamedir, F_OK) == -1) {
-        Com_DPrintf("%s does not exist, skipping\n", fs_gamedir);
+    if (skip_if_not_exist && os_access(directory, F_OK) == -1) {
+        Com_DPrintf("%s does not exist, skipping\n", directory);
         return;
     }
 
 #ifdef _WIN32
-    FS_ReplaceSeparators(fs_gamedir, '/');
+    FS_ReplaceSeparators(directory, '/');
 #endif
 
     // add the directory to the search path
     search = FS_Malloc(sizeof(*search) + len);
     search->mode = mode;
     search->pack = NULL;
-    memcpy(search->filename, fs_gamedir, len + 1);
-    search->next = fs_searchpaths;
-    fs_searchpaths = search;
+    memcpy(search->filename, directory, len + 1);
+    search->next = *paths;
+    *paths = search;
 
     // add any pack files
     memset(&list, 0, sizeof(list));
@@ -3847,7 +3853,7 @@ static void add_game_dir(unsigned mode, const char *base, const char *game, bool
     list.filter = ".pak";
 #endif
     list.baselen = len + 1;
-    Sys_ListFiles_r(&list, fs_gamedir, 0);
+    Sys_ListFiles_r(&list, directory, 0);
     if (!list.count) {
         return;
     }
@@ -3855,7 +3861,7 @@ static void add_game_dir(unsigned mode, const char *base, const char *game, bool
     qsort(list.files, list.count, sizeof(list.files[0]), pakcmp);
 
     for (i = 0; i < list.count; i++) {
-        len = Q_concat(path, sizeof(path), fs_gamedir, "/", list.files[i]);
+        len = Q_concat(path, sizeof(path), directory, "/", list.files[i]);
         if (len >= sizeof(path)) {
             Com_EPrintf("%s: refusing oversize path\n", __func__);
             continue;
@@ -3875,14 +3881,19 @@ static void add_game_dir(unsigned mode, const char *base, const char *game, bool
         search->mode = mode;
         search->filename[0] = 0;
         search->pack = pack_get(pack);
-        search->next = fs_searchpaths;
-        fs_searchpaths = search;
+        search->next = *paths;
+        *paths = search;
     }
 
     for (i = 0; i < list.count; i++) {
         Z_Free(list.files[i]);
     }
     Z_Free(list.files);
+}
+
+static void add_game_dir(unsigned mode, const char *base, const char *game, bool skip_if_not_exist)
+{
+    mount_game_dir(mode, base, game, skip_if_not_exist, fs_gamedir, &fs_searchpaths);
 }
 
 /*
@@ -4744,6 +4755,31 @@ static void free_search_path(searchpath_t *path)
 {
     pack_put(path->pack);
     Z_Free(path);
+}
+
+// Main-thread preview of the same PAK/PKZ and loose-file ordering as a mod
+// switch. The installed game's search paths and console variables stay live.
+int FS_LoadFileForGame(const char *game, const char *path, void **out)
+{
+    if (!game || !*game || !strcmp(game, BASEGAME))
+        return load_file_from(path, out, FS_PATH_BASE, TAG_FILESYSTEM, fs_base_searchpaths);
+    if (!strcmp(game, FS_ActiveGame()))
+        return FS_LoadFile(path, out);
+    if (strspn(game, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-") != strlen(game))
+        return Q_ERR_INVALID_PATH;
+    searchpath_t *paths = fs_base_searchpaths;
+    char directory[MAX_OSPATH];
+    const char *home = sys_homedir->string;
+    mount_game_dir(FS_PATH_GAME | FS_DIR_BASE, sys_basedir->string, game, *home, directory, &paths);
+    if (*home)
+        mount_game_dir(FS_PATH_GAME | FS_DIR_HOME, home, game, false, directory, &paths);
+    int len = load_file_from(path, out, 0, TAG_FILESYSTEM, paths);
+    while (paths != fs_base_searchpaths) {
+        searchpath_t *next = paths->next;
+        free_search_path(paths);
+        paths = next;
+    }
+    return len;
 }
 
 static void free_all_paths(void)

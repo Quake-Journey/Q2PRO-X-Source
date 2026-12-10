@@ -3881,6 +3881,10 @@ void Win_ShutdownMouse(void)
     win_mouse_legacy.ref_valid = false;
     Win_DeAcquireMouse();
 
+    for (int i = 0; i < MOUSE_BUTTONS; i++) {
+        if (Key_IsDown(K_MOUSE1 + i))
+            Key_Event(K_MOUSE1 + i, false, win.lastMsgTime);
+    }
     register_raw_mouse(false);
 
     memset(&win.mouse, 0, sizeof(win.mouse));

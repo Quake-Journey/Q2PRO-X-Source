@@ -8728,8 +8728,10 @@ static void pick_mesh(menu_pick_ray_t *ray,int nv,const uint16_t *indices,int co
     }
 }
 
+#include "crosshair_target_mesh.inc"
+
 static int visit_world_meshes(entity_t *ent,const model_t *model,
-                              avfx_flashlight_shadow_caster_resources_t *res,menu_pick_ray_t *ray)
+                              avfx_flashlight_shadow_caster_resources_t *res,menu_pick_ray_t *ray, crosshair_raster_t *raster, bool enemy)
 {
     if (model->type != MOD_ALIAS || model->numframes<=0 || !model->frames) return 0;
 
@@ -8789,7 +8791,8 @@ static int visit_world_meshes(entity_t *ent,const model_t *model,
             if (nv <= 0) continue;
             const uint16_t *indices = mesh->cpu_indices ? mesh->cpu_indices : mesh->indices;
             if (!indices) continue;
-            if (ray) pick_mesh(ray,nv,indices,mesh->num_indices);
+            if (raster) raster_crosshair_mesh(raster, nv, indices, mesh->num_indices, enemy);
+            else if (ray) pick_mesh(ray,nv,indices,mesh->num_indices);
             else avfx_caster_upload_and_draw(res, nv, indices, mesh->num_indices);
             meshes++;
         }
@@ -8802,7 +8805,8 @@ static int visit_world_meshes(entity_t *ent,const model_t *model,
             if (nv <= 0) continue;
             const uint16_t *indices = mesh->cpu_indices ? mesh->cpu_indices : mesh->indices;
             if (!indices) continue;
-            if (ray) pick_mesh(ray,nv,indices,mesh->numindices);
+            if (raster) raster_crosshair_mesh(raster, nv, indices, mesh->numindices, enemy);
+            else if (ray) pick_mesh(ray,nv,indices,mesh->numindices);
             else avfx_caster_upload_and_draw(res, nv, indices, mesh->numindices);
             meshes++;
         }
@@ -8818,7 +8822,7 @@ bool R_AvfxFlashlightShadowDrawCaster(entity_t *ent,const model_t *model,const f
     (void)flashlight_vp_mat;
     int meshes=0;
     if (ent && model && res && res->program && res->vbo && res->ebo)
-        meshes=visit_world_meshes(ent,model,res,NULL);
+        meshes=visit_world_meshes(ent,model,res,NULL,NULL,false);
     if (out_meshes) *out_meshes=meshes;
     return meshes > 0;
 }
@@ -8844,12 +8848,56 @@ static bool pick_alias_surface(entity_t *ent,const vec3_t eye,const vec3_t direc
     VectorCopy(eye,ray.eye);
     VectorCopy(direction,ray.direction);
     ClearBounds(ray.mins,ray.maxs);
-    visit_world_meshes(ent,model,NULL,&ray);
+    visit_world_meshes(ent,model,NULL,&ray,NULL,false);
     if (ray.distance>=*distance) return false;
     *distance=ray.distance;
     VectorCopy(ray.mins,mins);
     VectorCopy(ray.maxs,maxs);
     return true;
+}
+
+static bool model_near_reticle(const entity_t *ent,const model_t *m,const crosshair_raster_t *r)
+{
+    float radius = 2 * max(m->frames[ent->frame % m->numframes].radius, m->frames[ent->oldframe % m->numframes].radius);
+    radius = radius * (ent->scale ? fabsf(ent->scale) : 1) + Distance(ent->origin, ent->oldorigin) * ent->backlerp + 8;
+    vec3_t d;
+    VectorSubtract(ent->origin, r->eye, d);
+    float z = DotProduct(d, r->axis[0]);
+    if (z + radius <= .01f) return false;
+    for (int i=0; i<2; i++) {
+        float origin = i ? r->cy : r->cx, focal = i ? r->fy : r->fx;
+        float start = i ? r->mask.top : r->mask.left, size = i ? r->mask.h : r->mask.w;
+        float lo = (start-origin)/focal, hi = (start+size-origin)/focal;
+        float side = DotProduct(d, r->axis[i+1]) * (i ? -1 : 1);
+        if (side-z*lo < -radius*sqrtf(1+lo*lo) || z*hi-side < -radius*sqrtf(1+hi*hi)) return false;
+    }
+    return true;
+}
+
+bool R_CrosshairModelMightCover(const entity_t *ent,const crosshair_raster_t *r)
+{
+    if (!ent->model || (ent->model & BIT(31))) return false;
+    const model_t *m=MOD_ForHandle(ent->model);
+    return m && m->type==MOD_ALIAS && m->numframes && model_near_reticle(ent,m,r);
+}
+
+void R_RasterCrosshairModel(entity_t *ent, crosshair_raster_t *r, bool enemy)
+{
+    if (!ent->model || (ent->model & BIT(31)) || (ent->flags & (RF_VIEWERMODEL | RF_BEAM | RF_FLARE)) ||
+        ((ent->flags & RF_TRANSLUCENT) && ent->alpha <= 0)) return;
+    const model_t *m = MOD_ForHandle(ent->model);
+    if (!m || m->type != MOD_ALIAS || !m->numframes) return;
+    if (ent->flags & RF_WEAPONMODEL) {
+        crosshair_raster_t gun=*r;
+        float fov_x,fov_y;
+        float mirror=weapon_projection(&fov_x,&fov_y);
+        gun.fx=mirror*glr.fd.width/(2*tanf(DEG2RAD(fov_x)*.5f));
+        gun.fy=glr.fd.height/(2*tanf(DEG2RAD(fov_y)*.5f));
+        visit_world_meshes(ent,m,NULL,NULL,&gun,false);
+        return;
+    }
+    if (!model_near_reticle(ent,m,r)) return;
+    visit_world_meshes(ent,m,NULL,NULL,r,enemy);
 }
 
 bool R_PickMenuModel(entity_t *ent,const vec3_t eye,const vec3_t direction,

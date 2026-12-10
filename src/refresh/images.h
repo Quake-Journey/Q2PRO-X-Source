@@ -65,11 +65,12 @@ typedef struct image_s {
     char            name[MAX_QPATH]; // game path
     uint8_t         baselen; // without extension
     uint8_t         type;
-    uint16_t        flags;
+    uint32_t        flags;
     uint16_t        width, height; // source image
     uint16_t        upload_width, upload_height; // after power of two and picmip
     unsigned        registration_sequence;
     unsigned        texnum, texnum2; // gl texture binding
+    struct crosshair_image_s *crosshair;
     float           sl, sh, tl, th;
     float           aspect;
 } image_t;

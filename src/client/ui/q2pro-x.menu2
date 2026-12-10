@@ -128,6 +128,7 @@ begin options
     action --status "Menu behavior, language, font, scale, opacity, badges and hints." --status-ru "Поведение меню, язык, шрифт, масштаб, прозрачность, метки и хинты." --q2prox --name-ru "Настройки меню..." "Menu settings..." pushmenu g_menu_settings
     action --q2prox --status "Block accidental system shortcuts only while this game window is active." --status-ru "Блокировка случайных системных сочетаний только при активном окне игры." --name-ru "Поведение системных клавиш..." "System key behavior..." pushmenu g_system_keys
     action --status "Cvar reference browser plus diagnostic prints (version, render scale, reverb, etc.)." --status-ru "Браузер справки по cvar и диагностические выводы (версия, масштаб рендера, реверб и т. д.)." --q2prox --name-ru "Помощь / о Q2PRO-X..." "Help / about Q2PRO-X..." pushmenu g_help
+    action --q2prox --name-ru "Обновление Q2PRO-X..." --status "Check for client updates and read release notes." --status-ru "Проверить обновления клиента и прочитать изменения." "Q2PRO-X updates..." pushmenu q2prox_client_updates
     blank
     blank "Green (X) = Q2PRO-X feature"
 end
@@ -135,6 +136,13 @@ end
 // ===========================================================================
 // SECTION 5A — Play Offline
 // ===========================================================================
+
+begin q2prox_client_updates
+    title "Q2PRO-X updates"
+    title-ru "Обновление Q2PRO-X"
+    toggle --live --name-ru "Автообновление клиента" --items-ru "Нет|Да" --status "At startup, download a newer Q2PRO-X and install it after the game closes." --status-ru "При запуске скачать новое обновление и установить его после выхода из игры." "Automatic client updates" cl_client_autoupdate
+    action --name-ru "Проверить и прочитать изменения..." --status "Open the updater and read release notes in the menu language." --status-ru "Открыть обновлятор и прочитать изменения на языке меню." "Check and read release notes..." client_update
+end
 
 begin play_offline
     banner m_banner_game
@@ -2427,10 +2435,69 @@ begin g_interface_pickup_notify
     toggle --q2prox --live --status "Print pickup identity classification decisions to the console. Diagnostic only." --status-ru "Печатать решения классификатора pickup identity в консоль. Только диагностика." --name-ru "Отладка классификатора" --items-ru "Нет|Да" "Classifier debug" cl_pickup_icon_debug
 end
 
+begin g_crosshair_design
+    title "Crosshair designer"
+    title-ru "Редактор прицела"
+    style --no-compact
+    section --name-ru "Предпросмотр" "Preview"
+    blank " "
+    blank " "
+    blank " "
+    blank " "
+    pairs --q2prox --live --status "Select a preset or edit your custom design. Classic uses your existing settings." --status-ru "Выбери пресет или настрой свой рисунок. Штатный режим использует прежние настройки." --name-ru "Источник прицела" --items-ru "Штатный|Точный крест|Точка|Т-прицел|Кольцо с точкой|Уголки|Рельса|Свой" "Reticle source" ch_design "Classic" 0 "Precision cross" 1 "Dot" 2 "T-sight" 3 "Ring dot" 4 "Corners" 5 "Rail" 6 "Custom" 7
+    pairs --q2prox --live --show-if "ch_design 7" --status "Choose the arrangement of the lines. A dot and ring can be used on their own." --status-ru "Выбери расположение линий. Точку и кольцо можно использовать отдельно." --name-ru "Линии" --items-ru "Крест|Т-прицел|Горизонтальные|Уголки|Без линий" "Arms" ch_design_arms "Cross" 0 "T-sight" 1 "Horizontal" 2 "Corners" 3 "None" 4
+    range --q2prox --live --show-if "ch_design 7" --precision 0 --status "Length of each arm in HUD pixels before scaling. Zero hides the arms." --status-ru "Длина каждой линии в пикселях HUD до масштабирования. Ноль скрывает линии." --name-ru "Длина линий" "Arm length" ch_design_length 0 16 1
+    range --q2prox --live --show-if "ch_design 7" --precision 0 --status "Distance from the center to the arms." --status-ru "Расстояние от центра до начала линий." --name-ru "Зазор от центра" "Center gap" ch_design_gap 0 12 1
+    range --q2prox --live --show-if "ch_design 7" --precision 1 --status "Width of the arms and ring." --status-ru "Толщина линий и кольца." --name-ru "Толщина линий" "Stroke width" ch_design_thickness 0.1 5 0.1
+    range --q2prox --live --show-if "ch_design 7" --precision 0 --status "Diameter of the center dot. Zero hides it." --status-ru "Диаметр центральной точки. Ноль скрывает её." --name-ru "Размер точки" "Center dot size" ch_design_dot 0 9 1
+    range --q2prox --live --show-if "ch_design 7" --precision 0 --status "Outer ring radius. Zero hides the ring." --status-ru "Внешний радиус кольца. Ноль скрывает кольцо." --name-ru "Радиус кольца" "Ring radius" ch_design_ring 0 16 1
+    range --q2prox --live --show-if "ch_design 7" --precision 0 --status "Black outline width in HUD pixels. Zero turns it off." --status-ru "Ширина чёрной обводки в пикселях HUD. Ноль выключает обводку." --name-ru "Тёмная обводка" "Dark outline" ch_design_outline 0 2 1
+    pairs --q2prox --live --show-if "ch_design 1 2 3 4 5 6 7" --status "Use the existing RGB or health color, or pick a design-only color. Opacity follows the crosshair settings." --status-ru "Используй прежний цвет RGB или по здоровью либо выбери отдельный цвет рисунка. Прозрачность берётся из настроек прицела." --name-ru "Цвет рисунка" --items-ru "Из настроек прицела|Белый|Зелёный|Голубой|Жёлтый|Пурпурный|Красный|Оранжевый" "Design color" ch_design_color "Use crosshair color" 0 "White" 1 "Green" 2 "Cyan" 3 "Yellow" 4 "Magenta" 5 "Red" 6 "Orange" 7
+    action --q2prox --show-if "cl_menu_crosshair_compare 1" --status "Compare with the reticle at entry to this editor." --status-ru "Сравнить с прицелом при входе в настройки." --name-ru "Сравнить до / после" "Compare before / after" menu_compare_crosshair
+    blank
+    section --name-ru "Реакция на противника" "Enemy contact"
+    range --q2prox --live --precision 1 --name-ru "Интенсивность дрожания" --status "Maximum HUD displacement at full hitbox overlap. Zero turns shaking off." --status-ru "Максимальное смещение при полном перекрытии хитбокса. Ноль выключает дрожание." "Shake intensity" ch_target_shake 0 8 0.1
+    toggle --q2prox --live --name-ru "Инверсия цвета на модели" --items-ru "Нет|Да" --status "Invert the visible opponent color under each part of the reticle." --status-ru "Каждый участок прицела принимает цвет, обратный видимой части модели под ним." "Invert model color" ch_target_invert
+    blank
+    section --name-ru "Другой прицел" "Other crosshair"
+    action --q2prox --name-ru "Настройки зум-прицела..." --status "Adjust the sight used while holding zoom." --status-ru "Настроить прицел, который виден во время удержания зума." "Zoom crosshair settings..." pushmenu g_zoom_crosshair_design
+end
+
+begin g_zoom_crosshair_design
+    title "Zoom crosshair designer"
+    title-ru "Редактор зум-прицела"
+    style --no-compact
+    section --name-ru "Предпросмотр" "Preview"
+    blank " "
+    blank " "
+    blank " "
+    blank " "
+    pairs --q2prox --live --status "Select a preset or edit your custom design. Classic uses your existing settings." --status-ru "Выбери пресет или настрой свой рисунок. Штатный режим использует прежние настройки." --name-ru "Источник прицела" --items-ru "Штатный|Точный крест|Точка|Т-прицел|Кольцо с точкой|Уголки|Рельса|Свой" "Reticle source" cl_zoom_ch_design "Classic" 0 "Precision cross" 1 "Dot" 2 "T-sight" 3 "Ring dot" 4 "Corners" 5 "Rail" 6 "Custom" 7
+    range --live --precision 2 --status "Scale the classic, preset or custom zoom crosshair. Hold zoom with Zoom crosshair enabled to see it in play." --status-ru "Размер штатного зум-прицела, пресета или своего рисунка. В игре удерживай зум при включённом зум-прицеле." --name-ru "Размер зум-прицела" "Zoom crosshair size" cl_zoom_ch_scale 0.25 10.0 0.1
+    toggle --live --status "Swap to the zoom crosshair below while zoomed; off keeps your normal crosshair." --status-ru "При зуме переключаться на зум-прицел ниже; выкл — остаётся обычный прицел." --name-ru "Зум-прицел" --items-ru "Нет|Да" "Zoom crosshair" cl_zoom_crosshair_enable
+    pairs --q2prox --live --show-if "cl_zoom_ch_design 7" --status "Choose the arrangement of the lines. A dot and ring can be used on their own." --status-ru "Выбери расположение линий. Точку и кольцо можно использовать отдельно." --name-ru "Линии" --items-ru "Крест|Т-прицел|Горизонтальные|Уголки|Без линий" "Arms" cl_zoom_ch_design_arms "Cross" 0 "T-sight" 1 "Horizontal" 2 "Corners" 3 "None" 4
+    range --q2prox --live --show-if "cl_zoom_ch_design 7" --precision 0 --status "Length of each arm in HUD pixels before scaling. Zero hides the arms." --status-ru "Длина каждой линии в пикселях HUD до масштабирования. Ноль скрывает линии." --name-ru "Длина линий" "Arm length" cl_zoom_ch_design_length 0 16 1
+    range --q2prox --live --show-if "cl_zoom_ch_design 7" --precision 0 --status "Distance from the center to the arms." --status-ru "Расстояние от центра до начала линий." --name-ru "Зазор от центра" "Center gap" cl_zoom_ch_design_gap 0 12 1
+    range --q2prox --live --show-if "cl_zoom_ch_design 7" --precision 1 --status "Width of the arms and ring." --status-ru "Толщина линий и кольца." --name-ru "Толщина линий" "Stroke width" cl_zoom_ch_design_thickness 0.1 5 0.1
+    range --q2prox --live --show-if "cl_zoom_ch_design 7" --precision 0 --status "Diameter of the center dot. Zero hides it." --status-ru "Диаметр центральной точки. Ноль скрывает её." --name-ru "Размер точки" "Center dot size" cl_zoom_ch_design_dot 0 9 1
+    range --q2prox --live --show-if "cl_zoom_ch_design 7" --precision 0 --status "Outer ring radius. Zero hides the ring." --status-ru "Внешний радиус кольца. Ноль скрывает кольцо." --name-ru "Радиус кольца" "Ring radius" cl_zoom_ch_design_ring 0 16 1
+    range --q2prox --live --show-if "cl_zoom_ch_design 7" --precision 0 --status "Black outline width in HUD pixels. Zero turns it off." --status-ru "Ширина чёрной обводки в пикселях HUD. Ноль выключает обводку." --name-ru "Тёмная обводка" "Dark outline" cl_zoom_ch_design_outline 0 2 1
+    pairs --q2prox --live --show-if "cl_zoom_ch_design 1 2 3 4 5 6 7" --status "Use the existing RGB or health color, or pick a design-only color. Opacity follows the crosshair settings." --status-ru "Используй прежний цвет RGB или по здоровью либо выбери отдельный цвет рисунка. Прозрачность берётся из настроек прицела." --name-ru "Цвет рисунка" --items-ru "Из настроек прицела|Белый|Зелёный|Голубой|Жёлтый|Пурпурный|Красный|Оранжевый" "Design color" cl_zoom_ch_design_color "Use crosshair color" 0 "White" 1 "Green" 2 "Cyan" 3 "Yellow" 4 "Magenta" 5 "Red" 6 "Orange" 7
+    action --q2prox --show-if "cl_menu_crosshair_compare 1" --status "Compare with the reticle at entry to this editor." --status-ru "Сравнить с прицелом при входе в настройки." --name-ru "Сравнить до / после" "Compare before / after" menu_compare_crosshair
+    blank
+    section --name-ru "Реакция на противника" "Enemy contact"
+    range --q2prox --live --precision 1 --name-ru "Интенсивность дрожания" --status "Maximum HUD displacement at full hitbox overlap. Zero turns shaking off." --status-ru "Максимальное смещение при полном перекрытии хитбокса. Ноль выключает дрожание." "Shake intensity" cl_zoom_ch_target_shake 0 8 0.1
+    toggle --q2prox --live --name-ru "Инверсия цвета на модели" --items-ru "Нет|Да" --status "Invert the visible opponent color under each part of the reticle." --status-ru "Каждый участок прицела принимает цвет, обратный видимой части модели под ним." "Invert model color" cl_zoom_ch_target_invert
+    blank
+    section --name-ru "Другой прицел" "Other crosshair"
+    action --q2prox --name-ru "Настройки обычного прицела..." --status "Adjust the sight used outside zoom." --status-ru "Настроить прицел, который виден без зума." "Normal crosshair settings..." pushmenu g_interface_crosshair
+end
+
 begin g_interface_crosshair
     title "Crosshair / Aim Cursor"
     title-ru "Прицел"
     style --no-compact
+    action --q2prox --name-ru "Редактор прицела..." --status "Presets and your custom reticle with live preview." --status-ru "Пресеты и свой прицел с предпросмотром." "Crosshair designer..." pushmenu g_crosshair_design
     action --q2prox --show-if "cl_menu_crosshair_compare 1" --status "Hold the mouse button and move left or right. Enter opens comparison; arrows move the divider, Esc returns." --status-ru "Удерживай левую кнопку и двигай мышь в стороны. С клавиатуры — Enter, стрелки и Esc для возврата." --name-ru "Сравнить до / после" "Compare before / after" menu_compare_crosshair
     values --live --status "crosshair: aim cursor style (none/cross/dot/angle)." --status-ru "crosshair: стиль прицела-курсора (нет/крест/точка/угол)." --name-ru "Стиль прицела" --items-ru "Нет|Крест|Точка|Угол" "Crosshair style" crosshair none cross dot angle
     range --live --precision 1 --status "ch_scale: crosshair scale, 0.25..10.0 step 0.1." --status-ru "ch_scale: размер прицела, 0.25..10.0, шаг 0.1." --name-ru "Размер прицела" "Crosshair scale" ch_scale 0.25 10.0 0.1
@@ -2439,6 +2506,13 @@ begin g_interface_crosshair
     range --status "ch_green: crosshair green channel (ignored when Color by health is on)." --status-ru "ch_green: зелёный канал прицела (игнорируется при «цвет по здоровью»)." --live --name-ru "Зелёный канал" "Green channel" ch_green 0 1
     range --status "ch_blue: crosshair blue channel (ignored when Color by health is on)." --status-ru "ch_blue: синий канал прицела (игнорируется при «цвет по здоровью»)." --live --name-ru "Синий канал" "Blue channel" ch_blue 0 1
     range --status "ch_alpha: crosshair opacity (0..1)." --status-ru "ch_alpha: прозрачность прицела (0..1)." --live --name-ru "Альфа-канал" "Alpha channel" ch_alpha 0 1
+    blank
+    section --name-ru "Реакция на противника" "Enemy contact"
+    range --q2prox --live --precision 1 --name-ru "Интенсивность дрожания" --status "Maximum HUD displacement at full hitbox overlap. Zero turns shaking off." --status-ru "Максимальное смещение при полном перекрытии хитбокса. Ноль выключает дрожание." "Shake intensity" ch_target_shake 0 8 0.1
+    toggle --q2prox --live --name-ru "Инверсия цвета на модели" --items-ru "Нет|Да" --status "Invert the visible opponent color under each part of the reticle." --status-ru "Каждый участок прицела принимает цвет, обратный видимой части модели под ним." "Invert model color" ch_target_invert
+    blank
+    section --name-ru "Другой прицел" "Other crosshair"
+    action --q2prox --name-ru "Настройки зум-прицела..." --status "Adjust the sight used while holding zoom." --status-ru "Настроить прицел, который виден во время удержания зума." "Zoom crosshair settings..." pushmenu g_zoom_crosshair_design
 end
 
 // ===========================================================================
@@ -2605,8 +2679,9 @@ begin q2prox_mouse
     blank
     section --name-ru "Зум-прицел" "Zoom crosshair"
     toggle --live --status "Swap to the zoom crosshair below while zoomed; off keeps your normal crosshair." --status-ru "При зуме переключаться на зум-прицел ниже; выкл — остаётся обычный прицел." --name-ru "Зум-прицел" --items-ru "Нет|Да" "Zoom crosshair" cl_zoom_crosshair_enable
+    action --q2prox --name-ru "Редактор зум-прицела..." --status "Design an independent sight for use while holding zoom with Zoom crosshair enabled." --status-ru "Отдельный рисунок на время удержания зума при включённом зум-прицеле." "Zoom crosshair designer..." pushmenu g_zoom_crosshair_design
     values --live --status "Crosshair shape while zoomed (needs Zoom crosshair on)." --status-ru "Форма прицела при зуме (нужен включённый зум-прицел)." --name-ru "Стиль зума" --items-ru "Нет|Крест|Точка|Угол" "Zoom style" cl_zoom_crosshair none cross dot angle
-    range --live --precision 1 --status "Size of the zoom crosshair (0.25..10.0)." --status-ru "Размер зум-прицела (0.25..10.0)." --name-ru "Масштаб зума" "Zoom scale" cl_zoom_ch_scale 0.25 10.0 0.1
+    range --live --precision 2 --status "Scale the classic, preset or custom zoom crosshair. Hold zoom with Zoom crosshair enabled to see it in play." --status-ru "Размер штатного зум-прицела, пресета или своего рисунка. В игре удерживай зум при включённом зум-прицеле." --name-ru "Размер зум-прицела" "Zoom crosshair size" cl_zoom_ch_scale 0.25 10.0 0.1
     toggle --live --status "Tint the zoom crosshair by your current health (overrides the RGB below)." --status-ru "Красит зум-прицел по текущему здоровью (заменяет RGB ниже)." --name-ru "Цвет зума по здоровью" --items-ru "Нет|Да" "Zoom color by health" cl_zoom_ch_health
     range --live --precision 2 --status "Zoom crosshair red level (ignored if color-by-health is on)." --status-ru "Уровень красного зум-прицела (игнорируется при «цвет по здоровью»)." --name-ru "Красный зум" "Zoom red" cl_zoom_ch_red 0 1 0.05
     range --live --precision 2 --status "Zoom crosshair green level (ignored if color-by-health is on)." --status-ru "Уровень зелёного зум-прицела (игнорируется при «цвет по здоровью»)." --name-ru "Зелёный зум" "Zoom green" cl_zoom_ch_green 0 1 0.05
@@ -2615,6 +2690,9 @@ begin q2prox_mouse
     blank
     section --name-ru "Привязка" "Bind"
     bind --status "Hold to zoom in to cl_zoom_fov; release to return to your base FOV." --status-ru "Удерживать для приближения до cl_zoom_fov; отпустить — возврат к базовому FOV." --name-ru "Удерживать: зум" "Hold: zoom" +zoom
+    blank
+    section --name-ru "Другой прицел" "Other crosshair"
+    action --q2prox --name-ru "Настройки обычного прицела..." --status "Adjust the sight used outside zoom." --status-ru "Настроить прицел, который виден без зума." "Normal crosshair settings..." pushmenu g_interface_crosshair
 end
 
 // ===========================================================================

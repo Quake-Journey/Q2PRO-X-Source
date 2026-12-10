@@ -33,6 +33,8 @@ void SCR_DebugGraph(float value, int color);
 
 #if USE_CLIENT
 
+#include "refresh/crosshair.h"
+
 /* Snapshot of the rendered camera, formatted like viewpos. */
 bool CL_ScreenshotCoordinates(char *out, size_t size);
 
@@ -331,8 +333,19 @@ typedef struct {
     int width, height, x, y, style;
     uint32_t color;
     float hud_scale;
+    float design_scale;
+    crosshair_design_t design;
 } crosshair_sample_t;
 void SCR_GetMenuCrosshair(crosshair_sample_t *sample);
+void SCR_GetCrosshairSample(bool zoom, crosshair_sample_t *sample);
+void CH_InitDesigns(void);
+void CH_InitTargets(void);
+void CH_ShutdownTargets(void);
+bool CH_TargetEnabled(bool zoom);
+void CH_BeginTarget(bool zoom, const crosshair_sample_t *sample, int center_x, int center_y);
+bool CH_DesignEnabled(bool zoom);
+void CH_SetDesignSample(bool zoom, float scale, crosshair_sample_t *sample);
+void CH_DrawDesign(const crosshair_sample_t *sample, int x, int y, float scale);
 
 // Map a raw window-pixel coordinate to a content-local pixel coordinate.
 // Coordinates outside the content rect are clamped to the nearest edge.

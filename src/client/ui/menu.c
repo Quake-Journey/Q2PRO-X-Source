@@ -6171,6 +6171,37 @@ static void Menu_DrawButtonPreview(menuFrameWork_t *menu)
     Q2PX_MusicButtons_DrawPreview(uis.width/2,anchor->y);
 }
 
+static void Menu_DrawCrosshairPreview(menuFrameWork_t *menu)
+{
+    if (!menu->name || menu->nitems < 6) return;
+    bool zoom = !strcmp(menu->name, "g_zoom_crosshair_design");
+    if (!zoom && strcmp(menu->name, "g_crosshair_design")) return;
+    // Both editor pages reserve the four blank rows just above the source selector.
+    const menuCommon_t *first = menu->items[1], *selector = menu->items[5];
+    int top = first->y, height = selector->y - top - 2;
+    int mid = uis.width / 2, half = min(90, uis.width / 4);
+    if (height < 4 || top < 0 || top + height > uis.height) return;
+    R_DrawFill32(mid-half, top, half, height, MakeColor(43,49,54,255));
+    R_DrawFill32(mid, top, half, height, MakeColor(146,153,158,255));
+    crosshair_sample_t s;
+    SCR_GetCrosshairSample(zoom, &s);
+    int cy = top + height/2;
+    float k = min(uis.scale / s.hud_scale, (height-2.f) / max(1,s.height));
+    if (s.design_scale) {
+        CH_DrawDesign(&s, mid, cy, k);
+    } else if (s.style && s.pic) {
+        int w = max(1,Q_rint(s.width*k)), h = max(1,Q_rint(s.height*k));
+        R_SetColor(s.color);
+        R_DrawStretchPic(mid-w/2,cy-h/2,w,h,s.pic);
+        R_ClearColor();
+    } else {
+        R_SetColor(U32_WHITE);
+        UI_DrawMenuText(mid, cy-UI_MenuRowHeight()/2, UI_CENTER,
+                        CL_MenuRussianDisplayEnabled() ? "Выключен" : "Off");
+        R_ClearColor();
+    }
+}
+
 /* Title text — same UI_DrawMenuText path the legacy renderer used,
  * so it picks up the active menu font (Jost/conchars) and the RU
  * resolver.  Drawn slightly above the panel top in modern style so
@@ -6303,6 +6334,7 @@ static void Menu_DrawModern(menuFrameWork_t *menu)
     Menu_DrawLogoPreview(menu);
     Menu_DrawVersionPreview(menu);
     Menu_DrawButtonPreview(menu);
+    Menu_DrawCrosshairPreview(menu);
     MenuModern_DrawFocusStrip(menu);
 
     /* Items — legacy draws gated by s_ui_drawing_modern, which
@@ -6406,6 +6438,7 @@ static void Menu_DrawLegacy(menuFrameWork_t *menu)
     Menu_DrawLogoPreview(menu);
     Menu_DrawVersionPreview(menu);
     Menu_DrawButtonPreview(menu);
+    Menu_DrawCrosshairPreview(menu);
     {
         const char *title = Menu_ResolveTitle(menu);
         if (title && menu->personal_style) {

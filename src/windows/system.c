@@ -786,6 +786,21 @@ MISC
 ===============================================================================
 */
 
+#if USE_CLIENT
+#include "../client/voicechat_lk.h"
+#endif
+
+static q_noreturn void Sys_Exit(int status)
+{
+#if USE_CLIENT
+    if (vc_lk_exit_handlers_unsafe()) {
+        fflush(NULL);
+        TerminateProcess(GetCurrentProcess(), status);
+    }
+#endif
+    exit(status);
+}
+
 /*
 ================
 Sys_Error
@@ -820,13 +835,13 @@ void Sys_Error(const char *error, ...)
     atomic_store(&errorEntered, TRUE);
 
     if (atomic_load(&shouldExit) || (sys_exitonerror && sys_exitonerror->integer))
-        exit(1);
+        Sys_Exit(1);
 
 #if USE_SYSCON
     if (gotConsole) {
         DWORD list;
         if (GetConsoleProcessList(&list, 1) > 1)
-            exit(1);
+            Sys_Exit(1);
         hide_console_input();
         SetConsoleMode(hinput, ENABLE_PROCESSED_INPUT);
         Sys_Printf("Press Ctrl+C to exit.\n");
@@ -835,7 +850,7 @@ void Sys_Error(const char *error, ...)
 #endif
 
     MessageBoxA(NULL, text, PRODUCT " Fatal Error", MB_ICONERROR | MB_OK);
-    exit(1);
+    Sys_Exit(1);
 }
 
 /*
@@ -852,7 +867,7 @@ void Sys_Quit(void)
         longjmp(exitBuf, 1);
 #endif
 
-    exit(0);
+    Sys_Exit(0);
 }
 
 void Sys_DebugBreak(void)
@@ -877,6 +892,45 @@ void Sys_OpenURL(const char *url)
         fn(NULL, "open", url, NULL, NULL, 1 /* SW_SHOWNORMAL */);
     FreeLibrary(shell);
 }
+
+#if USE_CLIENT
+void Sys_ClientUpdate(bool manual, bool automatic, bool russian)
+{
+    static const WCHAR helper[] = L"baseq2\\q2pro-x\\utils\\Q2PRO-X-Update.exe";
+    static const WCHAR pending[] = L".q2prox-update\\transaction\\pending.json";
+    WCHAR path[MAX_OSPATH], cmd[MAX_OSPATH + 128];
+    DWORD n = GetModuleFileNameW(NULL, path, q_countof(path));
+    if (!n || n >= q_countof(path))
+        return;
+    WCHAR *leaf = wcsrchr(path, L'\\');
+    if (!leaf)
+        return;
+    size_t available = q_countof(path) - (leaf + 1 - path);
+    if (available < q_countof(pending) || available < q_countof(helper))
+        return;
+    wcscpy(leaf + 1, pending);
+    bool recovery = GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
+    if (!manual && !automatic && !recovery)
+        return;
+    wcscpy(leaf + 1, helper);
+    int major, minor, patch, hf = 0;
+    if (sscanf(BRAND_VERSION, "%d.%d.%d HF%d", &major, &minor, &patch, &hf) < 3)
+        return;
+    if (swprintf(cmd, q_countof(cmd), L"\"%ls\" %ls %ls %d.%d.%d-hf%d", path,
+                 recovery ? L"recover" : manual ? L"manual" : L"auto",
+                 russian ? L"ru" : L"en", major, minor, patch, hf) < 0)
+        return;
+    STARTUPINFOW si = { sizeof(si) };
+    PROCESS_INFORMATION pi;
+    if (!CreateProcessW(path, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
+        Com_WPrintf(russian ? "Не удалось запустить обновление Q2PRO-X (%lu).\n" :
+                              "Cannot start Q2PRO-X updater (%lu).\n", GetLastError());
+        return;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+}
+#endif
 
 bool Sys_IsMainThread(void)
 {

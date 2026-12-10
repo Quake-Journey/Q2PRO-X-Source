@@ -7,6 +7,7 @@ WORLD-space points, so their snapshot and receiver matrix must be P*V, not P*V*M
 """
 import argparse
 from pathlib import Path
+import os
 import subprocess
 from check_avfx_mover_snapshot import generate, ROOT
 from check_avfx_static_snapshot_order_contract import strip_comments, function_body
@@ -153,14 +154,14 @@ def main():
     args.out.mkdir(parents=True,exist_ok=True)
     c=args.out/'reflection-camera.c'; exe=args.out/'reflection-camera.exe'
     c.write_text(camera_code(src),encoding='utf-8')
-    subprocess.run(['gcc','-std=c11','-O0',str(c),'-o',str(exe)],check=True)
+    subprocess.run([os.environ.get('CC', 'gcc'),'-std=c11','-O0',str(c),'-lm','-o',str(exe)],check=True)
     result=subprocess.run([str(exe)],capture_output=True,text=True)
     (args.out/'result.txt').write_text(result.stdout+result.stderr,encoding='utf-8')
     print(result.stdout,end='')
     if result.returncode: return result.returncode
     qc=args.out/'reflection-quality.c'; qe=args.out/'reflection-quality.exe'
     qc.write_text(quality_code(),encoding='utf-8')
-    subprocess.run(['gcc','-std=c11','-O0',str(qc),'-o',str(qe)],check=True)
+    subprocess.run([os.environ.get('CC', 'gcc'),'-std=c11','-O0',str(qc),'-lm','-o',str(qe)],check=True)
     qr=subprocess.run([str(qe)],capture_output=True,text=True)
     (args.out/'quality-result.txt').write_text(qr.stdout+qr.stderr,encoding='utf-8')
     print(qr.stdout,end='')

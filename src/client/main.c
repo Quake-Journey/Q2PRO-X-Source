@@ -1920,6 +1920,28 @@ static void CL_Name_g(genctx_t *ctx)
 }
 
 
+static int CL_ProtocolMask(const char *s)
+{
+    int mask = 0;
+    while (*s) {
+        while (Q_isspace(*s))
+            s++;
+        char *end;
+        uint64_t version = strtoull(s, &end, 10);
+        if (*s != '-') {
+            if (version == PROTOCOL_VERSION_R1Q2)
+                mask |= 1;
+            else if (version == PROTOCOL_VERSION_Q2PRO)
+                mask |= 2;
+        }
+        s = strchr(end, ',');
+        if (!s)
+            break;
+        s++;
+    }
+    return mask;
+}
+
 /*
 =================
 CL_ConnectionlessPacket
@@ -1931,7 +1953,7 @@ static void CL_ConnectionlessPacket(void)
 {
     char    string[MAX_STRING_CHARS];
     char    *s, *c;
-    int     i, j, k;
+    int     i, j;
 
     MSG_BeginReading();
     MSG_ReadLong(); // skip the -1
@@ -1978,22 +2000,8 @@ static void CL_ConnectionlessPacket(void)
         j = Cmd_Argc();
         for (i = 2; i < j; i++) {
             s = Cmd_Argv(i);
-            if (!strncmp(s, "p=", 2)) {
-                s += 2;
-                while (*s) {
-                    k = strtoul(s, &s, 10);
-                    if (k == PROTOCOL_VERSION_R1Q2) {
-                        mask |= 1;
-                    } else if (k == PROTOCOL_VERSION_Q2PRO) {
-                        mask |= 2;
-                    }
-                    s = strchr(s, ',');
-                    if (s == NULL) {
-                        break;
-                    }
-                    s++;
-                }
-            }
+            if (!strncmp(s, "p=", 2))
+                mask |= CL_ProtocolMask(s + 2);
         }
 
         if (!cls.serverProtocol) {
@@ -7690,6 +7698,16 @@ CL_InitLocal
 =================
 */
 static void CL_SyncInfo_f(void);   /* defined with CL_UpdateFrameTimes below */
+#ifdef _WIN32
+static cvar_t *cl_client_autoupdate;
+
+static void CL_ClientUpdate_f(void)
+{
+    if (!Cmd_FromRemote())
+        Sys_ClientUpdate(true, false, CL_MenuRussianDisplayEnabled());
+}
+#endif
+
 static void CL_InitLocal(void)
 {
     cvar_t *var;
@@ -7744,6 +7762,10 @@ static void CL_InitLocal(void)
     /* Q2PRO-X mod discovery scanner + cache (feeds the guided "Mods..." menu). */
     CL_ModScan_Init();
     CL_OTX_Init();
+#ifdef _WIN32
+    cl_client_autoupdate = Cvar_Get("cl_client_autoupdate", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    Cmd_AddCommand("client_update", CL_ClientUpdate_f);
+#endif
     /* OpenTDM-X integration host: activates a prepared package first, then
      * loads the installed generation (pages, settings, presets, maps). */
     OTX_HostInit();
@@ -8846,6 +8868,14 @@ unsigned CL_Frame(unsigned msec)
         return UINT_MAX;
     }
 
+#ifdef _WIN32
+    static bool updater_started;
+    if (!updater_started && cl_client_autoupdate && cls.realtime >= 3000) {
+        updater_started = true;
+        if (!Com_ConfigWriteProtected())
+            Sys_ClientUpdate(false, cl_client_autoupdate->integer != 0, CL_MenuRussianDisplayEnabled());
+    }
+#endif
     main_extra += msec;
     cls.realtime += msec;
 

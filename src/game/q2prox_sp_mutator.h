@@ -79,6 +79,7 @@ int Q2PX_SpMutator_ExpandLiquidTraceMaskForSwap(int mask);
  * 0)` to get a handle to the shared in-process cvar table.  Safe to
  * call twice — Cvar_Get is idempotent. */
 void Q2PX_SpMutator_Init(void);
+void Q2PX_SpMutator_Shutdown(void);
 
 /* Called once at the start of `SpawnEntities` (before the
  * ED_CallSpawn loop) to derive a per-map seed from

@@ -45,6 +45,9 @@ void    *Sys_GetProcAddress(void *handle, const char *sym);
 unsigned    Sys_GetPEMachine(const char *path);
 
 unsigned    Sys_Milliseconds(void);
+#ifdef _WIN32
+void Sys_ClientUpdate(bool manual, bool automatic, bool russian);
+#endif
 void        Sys_OpenURL(const char *url);   // open an http/https URL in the OS default browser
 uint64_t    Sys_Microseconds(void);     /* Q2PRO-X 2026-05-05 — high-res monotonic
                                          * timer for AVFX perf telemetry; QueryPerformanceCounter

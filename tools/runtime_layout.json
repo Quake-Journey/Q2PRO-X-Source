@@ -1,7 +1,7 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6.1 HF2 by ly",
- "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted 1.6.1 HF2 distribution.",
+ "product": "Q2PRO-X 1.6.1 HF3 by ly",
+ "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted 1.6.1 HF3 distribution.",
  "files": [
   {
    "dist": "Q2PRO-X.exe",
@@ -924,7 +924,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x-mp.menu2",
    "text": true,
-   "sha256_lf": "69f7fa9c8c152c47050baca3efcc4413c8cba23cadeab14ba360ca2b42a24120"
+   "sha256_lf": "2d1564af814ff9ec8f87a492cbf19cb0008b108f96460e7c8c9546cc2c01373f"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro-x.menu",
@@ -945,7 +945,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x.menu2",
    "text": true,
-   "sha256_lf": "75429b7e12eef8d13f9b32e4e1f3a7a695f305e3b867f809397be7dac107ad80"
+   "sha256_lf": "b3ee1976c02683d2b9655cbfe1df81fc31117d01f4f254a2243f2608c4ea243b"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro.modhelp",
@@ -959,6 +959,11 @@
    "from": "repo",
    "path": "baseq2/q2pro-x/q2prox_startup_intro.pak",
    "sha256": "9c127bfbfe3ceeb7562008198449055ab3fafa83ca33920e77457fb72e6db9d2"
+  },
+  {
+   "dist": "baseq2/q2pro-x/utils/Q2PRO-X-Update.exe",
+   "path": "Q2PRO-X-Update.exe",
+   "from": "build"
   },
   {
    "dist": "baseq2/q2pro-x/utils/q2pro-x-bridge32.exe",
@@ -2121,6 +2126,12 @@
    "sha256": "0d0fa2a567d9687e376cbede26b080815f5ff2345884ffc8cce951184854628f"
   },
   {
+   "dist": "baseq2/zzzz-q2pro-x-menu-weather.pak",
+   "path": "baseq2/zzzz-q2pro-x-menu-weather.pak",
+   "from": "repo",
+   "sha256": "43005e097de46f12101436268cb4806a396381f9734f2716167e4c753fe7be20"
+  },
+  {
    "dist": "d3dcompiler_47.dll",
    "from": "repo",
    "path": "third_party/runtime/d3dcompiler_47.dll",
@@ -2263,12 +2274,6 @@
    "from": "repo",
    "path": "third_party/runtime/vulkan-1.dll",
    "sha256": "1c9705c7b9cebe3033be776aa29760aaeaaa11047beece4388565cc34fdaf22a"
-  },
-  {
-   "dist": "baseq2/zzzz-q2pro-x-menu-weather.pak",
-   "path": "baseq2/zzzz-q2pro-x-menu-weather.pak",
-   "from": "repo",
-   "sha256": "43005e097de46f12101436268cb4806a396381f9734f2716167e4c753fe7be20"
   }
  ]
 }

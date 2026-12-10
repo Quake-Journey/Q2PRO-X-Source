@@ -9,6 +9,7 @@ the Free Software Foundation; either version 2 of the License, or
 
 #include "g_local.h"
 #include "q2prox_sp_mutator.h"
+#include "shared/files.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -264,69 +265,97 @@ static int      s_dm_item_respawn_skipped_dropped;
 static int      s_dm_item_respawn_skipped_keys;
 static int      s_dm_item_respawn_skipped_scripted;
 
-/* Side-channel diagnostic log.  When `cl_sp_mutate_debug 1` is set, the
- * mutator writes every consider / mutate / skip decision to
- * `sp_mutator_debug.log` in the current working directory (game install
- * dir) IN ADDITION to `gi.dprintf`.  Re-opened in "w" mode at every
- * `OnMapLoad`, flushed after every write — so on a hard crash mid-map
- * the file contains the full sequence of decisions up to and including
- * the entity that triggered the failure.  Designed for diagnosing
- * setmodel(NULL)-class crashes where the qconsole.log + crash dump
- * paths produce nothing usable. */
-static FILE *s_diag_log;
+/* Flush each line so a crash leaves the last entity dispatch on disk. */
+static const char s_diag_log_path[] = "q2pro-x/sp_mutator_debug.log";
+static qhandle_t s_diag_log;
+static FILE *s_diag_stdio;
 
-/* Where we tried to open the diag log this map; reported to gi.dprintf
- * so PO can find it on disk even if our CWD assumption was wrong. */
-static const char *s_diag_log_path;
-
-static const char *s_diag_log_candidates[] = {
-    "baseq2/q2pro-x/sp_mutator_debug.log",                      /* CWD = game install root */
-    "q2pro-x/sp_mutator_debug.log",                             /* CWD = baseq2/mod dir */
-    "sp_mutator_debug.log",                                     /* CWD-relative last resort */
-};
-
-static void diag_log_open(const char *mapname)
+void Q2PX_SpMutator_Shutdown(void)
 {
-    if (s_diag_log) {
-        fclose(s_diag_log);
-        s_diag_log = NULL;
+    if (s_diag_stdio) {
+        if (fclose(s_diag_stdio) != 0)
+            gi.dprintf("[q2px_sp_mutator] couldn't close stdio diagnostic log\n");
+        s_diag_stdio = NULL;
     }
-    s_diag_log_path = NULL;
-    /* Only open the side-channel file when `cl_sp_mutate_debug` is set.
-     * Without this gate, every SP map load would leave a debug file in
-     * the install dir — fine for a diagnostic session, noisy for the
-     * default user.  When debug is off the mutator stays completely
-     * silent on disk. */
-    if (!cv_mutate_debug || !cv_mutate_debug->value) return;
+    if (!s_diag_log)
+        return;
+    int ret = gi_fs->CloseFile(s_diag_log);
+    s_diag_log = 0;
+    if (ret < 0)
+        gi.dprintf("[q2px_sp_mutator] couldn't close %s: %s\n", s_diag_log_path, gi_fs->ErrorString(ret));
+}
 
-    for (int i = 0; i < q_countof(s_diag_log_candidates); i++) {
-        s_diag_log = fopen(s_diag_log_candidates[i], "w");
-        if (s_diag_log) {
-            s_diag_log_path = s_diag_log_candidates[i];
-            break;
+static void diag_log_write(const char *line)
+{
+    if (s_diag_stdio) {
+        if (fputs(line, s_diag_stdio) == EOF || fflush(s_diag_stdio) != 0) {
+            gi.dprintf("[q2px_sp_mutator] couldn't write stdio diagnostic log\n");
+            Q2PX_SpMutator_Shutdown();
         }
+        return;
     }
-    if (s_diag_log_path) {
-        gi.dprintf("[q2px_sp_mutator] diag log open: %s (map=%s)\n",
-                   s_diag_log_path, mapname ? mapname : "<null>");
-        fprintf(s_diag_log, "==== q2px_sp_mutator OnMapLoad map=%s ====\n",
-                mapname ? mapname : "<null>");
-        fflush(s_diag_log);
-    } else {
-        gi.dprintf("[q2px_sp_mutator] diag log FAILED to open; tried:\n");
-        for (int i = 0; i < q_countof(s_diag_log_candidates); i++)
-            gi.dprintf("    %s\n", s_diag_log_candidates[i]);
+    if (!s_diag_log)
+        return;
+    size_t len = strlen(line);
+    int ret = gi_fs->WriteFile(line, len, s_diag_log);
+    if (ret != len) {
+        gi.dprintf("[q2px_sp_mutator] couldn't write %s: %s\n", s_diag_log_path,
+                   ret < 0 ? gi_fs->ErrorString(ret) : "short write");
+        Q2PX_SpMutator_Shutdown();
+        return;
+    }
+    ret = gi_fs->FlushFile(s_diag_log);
+    if (ret < 0) {
+        gi.dprintf("[q2px_sp_mutator] couldn't flush %s: %s\n", s_diag_log_path, gi_fs->ErrorString(ret));
+        Q2PX_SpMutator_Shutdown();
     }
 }
 
 static void diag_log_printf(const char *fmt, ...)
 {
-    if (!s_diag_log) return;
+    if (!s_diag_log && !s_diag_stdio)
+        return;
+    char line[MAX_TOKEN_CHARS + 256];
     va_list ap;
     va_start(ap, fmt);
-    vfprintf(s_diag_log, fmt, ap);
+    Q_vsnprintf(line, sizeof(line), fmt, ap);
     va_end(ap);
-    fflush(s_diag_log);
+    diag_log_write(line);
+}
+
+static void diag_log_open(const char *mapname)
+{
+    Q2PX_SpMutator_Shutdown();
+    if (!cv_mutate_debug || !cv_mutate_debug->value)
+        return;
+    const char *path = s_diag_log_path;
+    if (gi_fs) {
+        int64_t ret = gi_fs->OpenFile(path, &s_diag_log, FS_MODE_WRITE | FS_FLAG_TEXT);
+        if (ret < 0) {
+            gi.dprintf("[q2px_sp_mutator] couldn't open %s: %s\n", path, gi_fs->ErrorString(ret));
+            return;
+        }
+    } else {
+        static const char *const candidates[] = {
+            "baseq2/q2pro-x/sp_mutator_debug.log",
+            "q2pro-x/sp_mutator_debug.log",
+            "sp_mutator_debug.log",
+        };
+        for (int i = 0; i < q_countof(candidates); i++) {
+            path = candidates[i];
+            s_diag_stdio = fopen(path, "w");
+            if (s_diag_stdio)
+                break;
+        }
+        if (!s_diag_stdio) {
+            gi.dprintf("[q2px_sp_mutator] diag log FAILED to open; tried:\n");
+            for (int i = 0; i < q_countof(candidates); i++)
+                gi.dprintf("    %s\n", candidates[i]);
+            return;
+        }
+    }
+    gi.dprintf("[q2px_sp_mutator] diag log open: %s (map=%s)\n", path, mapname);
+    diag_log_printf("==== q2px_sp_mutator OnMapLoad map=%s ====\n", mapname);
 }
 
 /* Combined logger — when debug cvar is on, mirror the message to BOTH
@@ -344,29 +373,9 @@ static void mut_dlog(const char *fmt, ...)
     va_start(ap, fmt);
     vsnprintf(line, sizeof(line), fmt, ap);
     va_end(ap);
-    if (s_diag_log) {
-        fputs(line, s_diag_log);
-        fflush(s_diag_log);
-    }
+    diag_log_write(line);
     if (cv_mutate_debug && cv_mutate_debug->value)
         gi.dprintf("%s", line);
-}
-
-/* Forensic-only logger — writes to the side-channel file unconditionally
- * (no debug cvar gate, no console output).  Used to record EVERY
- * `Q2PX_SpMutator_BeforeDispatch` invocation so we can identify the
- * last classname dispatched before a hard crash, even when the entity
- * is not in our item/monster tables (func_*, target_*, info_*, etc.).
- * Output is small per-call (one line per ED_CallSpawn) and only fires
- * once per map at map-load time. */
-static void diag_log_always(const char *fmt, ...)
-{
-    if (!s_diag_log) return;
-    va_list ap;
-    va_start(ap, fmt);
-    vfprintf(s_diag_log, fmt, ap);
-    va_end(ap);
-    fflush(s_diag_log);
 }
 
 /* ---- hash helpers ---- */
@@ -1530,14 +1539,9 @@ void Q2PX_SpMutator_OnMapLoad(void)
                || (cv_mutate_monsters && cv_mutate_monsters->value);
     s_active_this_map = !dm && !cp && any_on;
 
-    /* Always open the side-channel diag log at OnMapLoad — gives PO a
-     * file-on-disk signal that the new game DLL is loaded and the hook
-     * is firing, even when `cl_sp_mutate_debug 0`.  The file gets the
-     * header + per-entity dispatch trace unconditionally; full
-     * decision-tree stream additionally when debug=1 (gated inside
-     * `mut_dlog`). */
+    /* Open a fresh diagnostic log for this map when debugging is enabled. */
     diag_log_open(s_mapname_cached);
-    diag_log_always("active=%d  dm=%d coop=%d  items=%d monsters=%d  seed=0x%08x  auto_seed=%d cats=0x%x\n",
+    diag_log_printf("active=%d  dm=%d coop=%d  items=%d monsters=%d  seed=0x%08x  auto_seed=%d cats=0x%x\n",
                     s_active_this_map ? 1 : 0,
                     dm ? 1 : 0, cp ? 1 : 0,
                     cv_mutate_items ? (int)cv_mutate_items->value : 0,
@@ -1578,8 +1582,8 @@ q2px_sp_mut_result_t Q2PX_SpMutator_BeforeDispatch(edict_t *ent)
      * info_*, light, worldspawn, etc.) which our normal `mut_dlog` does
      * NOT log because they aren't candidates for mutation.  Cheap: ~80
      * bytes per entity, fired once per ED_CallSpawn at map load. */
-    if (ent && ent->classname && s_diag_log) {
-        diag_log_always("dispatch %s @ (%.0f,%.0f,%.0f) active=%d frame=%d\n",
+    if (ent && ent->classname && (s_diag_log || s_diag_stdio)) {
+        diag_log_printf("dispatch %s @ (%.0f,%.0f,%.0f) active=%d frame=%d\n",
                         ent->classname,
                         ent->s.origin[0], ent->s.origin[1], ent->s.origin[2],
                         s_active_this_map ? 1 : 0,

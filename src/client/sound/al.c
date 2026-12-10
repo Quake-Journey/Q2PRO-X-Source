@@ -568,7 +568,21 @@ static void AL_WriteBinauralConfig(void)
     static const char *hrtf_mode_keys[] = { NULL, "full", "ambi1", "ambi2", "ambi3" };
     char path[MAX_OSPATH];
 
-    Q_snprintf(path, sizeof(path), "%s/alsoft.ini", sys_basedir->string);
+    const char *root = sys_homedir && *sys_homedir->string ? sys_homedir->string : sys_basedir->string;
+    if (Q_concat(path, sizeof(path), root, "/alsoft.ini") >= sizeof(path)) {
+        Com_WPrintf("al_binaural: config path is too long\n");
+        return;
+    }
+#ifdef _WIN32
+    qal_config_match_t match = QAL_CompareUserConfig(path);
+    if (match == QAL_CONFIG_UNKNOWN)
+        return;
+    bool user_config = match == QAL_CONFIG_SAME;
+    if (user_config) {
+        Com_Printf("al_binaural: keeping user OpenAL config %s\n", path);
+        return;
+    }
+#endif
 
     FILE *f = fopen(path, "w");
     if (!f) {
@@ -619,7 +633,11 @@ static void AL_WriteBinauralConfig(void)
      * harm at lower cvar settings. */
     fprintf(f, "sources = %d\n", MAX_CHANNELS);
 
-    fclose(f);
+    bool failed = ferror(f);
+    if (fclose(f) != 0 || failed) {
+        Com_WPrintf("al_binaural: cannot finish writing %s\n", path);
+        return;
+    }
     Com_Printf("Wrote %s (snd_restart to apply).\n", path);
 }
 

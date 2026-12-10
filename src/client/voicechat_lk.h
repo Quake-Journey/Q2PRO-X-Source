@@ -39,6 +39,7 @@ void vc_lk_set_mic_muted(bool muted);
  * appends its log to `log` and returns true on PASS. */
 bool vc_lk_lifecycle_selftest(char *log, size_t log_size);
 void vc_lk_shutdown(void);
+bool vc_lk_exit_handlers_unsafe(void);
 
 #ifdef __cplusplus
 }

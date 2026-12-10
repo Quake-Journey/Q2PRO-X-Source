@@ -2130,7 +2130,7 @@ static image_t *lookup_image(const char *name,
 
     // look for it
     LIST_FOR_EACH(image_t, image, &r_imageHash[hash], entry) {
-        if (image->type != type || ((image->flags ^ flags) & IF_MENU_SCENERY))
+        if (image->type != type || ((image->flags ^ flags) & (IF_MENU_SCENERY | IF_CROSSHAIR)))
             continue;
         if (image->baselen != baselen)
             continue;
@@ -2456,7 +2456,7 @@ static image_t *find_or_load_image(const char *name, size_t len,
     memcpy(image->name, name, len + 1);
     image->baselen = baselen;
     image->type = type;
-    image->flags = flags;
+    image->flags = flags & ~(IF_OPTIONAL | IF_KEEP_EXTENSION);
     image->registration_sequence = r_registration_sequence;
 
     // find out original extension
@@ -2507,7 +2507,7 @@ static image_t *find_or_load_image(const char *name, size_t len,
         // upload the bottom half (alpha)
         image_t temporary = {
             .type = type,
-            .flags = flags,
+            .flags = flags & ~(IF_OPTIONAL | IF_KEEP_EXTENSION),
             .width = image->width,
             .height = image->height,
             .upload_width = image->upload_width,

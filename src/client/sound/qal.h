@@ -173,6 +173,15 @@ typedef struct {
 typedef bool (*qal_accept_t)(char *err, size_t errlen);
 
 void QAL_RegisterCvars(void);
+#ifdef _WIN32
+typedef enum {
+    QAL_CONFIG_SAME,
+    QAL_CONFIG_DISTINCT,
+    QAL_CONFIG_UNKNOWN,
+} qal_config_match_t;
+
+qal_config_match_t QAL_CompareUserConfig(const char *path);
+#endif
 int QAL_Init(qal_accept_t accept);
 void QAL_Shutdown(void);
 int QAL_GetSampleRate(void);

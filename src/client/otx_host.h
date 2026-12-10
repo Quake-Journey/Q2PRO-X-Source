@@ -44,6 +44,7 @@ typedef struct {
     const oj_node_t *label, *help, *model_overrides;
     int roster_entry;           // -1 or entry index
     const char *roster_field;
+    int explicit_change;        // 1 add, -1 remove, 0 untouched
     cvar_t *cvar;               // cl_otx_cfg_<id>
 } otx_param_t;
 
@@ -96,6 +97,10 @@ void OTX_HostReload(void);
 void OTX_HostFrame(void);
 bool OTX_RootPath(char *out, size_t size, const char *rel);   // root + "/" + rel
 bool OTX_StateWritable(void);
+intptr_t OTX_TryLock(const char *file, char *why, size_t size);
+void OTX_Unlock(intptr_t lock);
+bool OTX_ReadRecord(const char *path, size_t limit, oj_node_t **out, char *why, size_t size);
+bool OTX_WriteAtomic(const char *path, const char *data, size_t len, char *why, size_t size);
 bool OTX_HostValidateDir(const char *dir, char *why, size_t size);
 int OTX_ParamIndex(const char *id);
 const char *OTX_ParamValue(int i);
@@ -159,7 +164,7 @@ void OTX_UpdateNextCheckText(char *out, size_t size);
 bool OTX_UpdateAvailable(void);
 bool OTX_UpdateStaged(void);
 bool OTX_UpdateBusy(void);       // a check or a download is running
-void OTX_UpdateHandshakeResult(bool ok);   // first session of a new generation
+bool OTX_UpdateHandshakeResult(const char *id, bool ok, const char *reason);   // first session of a new generation
 bool OTX_UpdateRecoverLoadFailure(const char *why);   // true: current.json now names the fallback
 
 // ---- menus (ui/otx_menu.c)

@@ -64,12 +64,16 @@ STUB_SHARED_H = '#include <stdbool.h>\n#include <stddef.h>\n'
 
 PROBE_C = r'''#include "client.h"
 #include <fcntl.h>
+#ifdef _WIN32
 #include <io.h>
+#endif
 /* one registered name per stdin line -> name FS found FS desc FS values FS desc_ru FS values_ru RS */
 int main(void)
 {
     char line[512];
+#ifdef _WIN32
     _setmode(_fileno(stdout), _O_BINARY);
+#endif
     while (fgets(line, sizeof(line), stdin)) {
         line[strcspn(line, "\r\n")] = 0;
         const q2prox_cvar_info_t *i = Q2PROX_CvarInfo_Find(line);

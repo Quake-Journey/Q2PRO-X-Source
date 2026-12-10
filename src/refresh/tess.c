@@ -150,7 +150,7 @@ void GL_ResetFlush3DDiag(void)
     r_tess_diag_flush3d_shader_state_last = 0;
 }
 
-void GL_Flush2D(void)
+static void flush_2d(bool inverse)
 {
     glStateBits_t bits;
 
@@ -175,7 +175,12 @@ void GL_Flush2D(void)
     GL_BindArrays(VA_2D);
     GL_StateBits(bits);
     GL_ArrayBits(GLA_VERTEX | GLA_TC | GLA_COLOR);
+    if (inverse) {
+        // Premultiplied white ink: out = coverage * (1 - destination) + (1 - alpha) * destination.
+        qglBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_ALPHA);
+    }
     GL_DrawIndexed(SHOWTRIS_PIC);
+    if (inverse) qglBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
     c.batchesDrawn2D++;
 
@@ -184,6 +189,9 @@ void GL_Flush2D(void)
     tess.texnum[TMU_TEXTURE] = 0;
     tess.flags = 0;
 }
+
+void GL_Flush2D(void) { flush_2d(false); }
+void GL_FlushInverse2D(void) { flush_2d(true); }
 
 #define PARTICLE_SIZE   (1 + M_SQRT1_2f)
 #define PARTICLE_SCALE  (1 / (2 * PARTICLE_SIZE))
@@ -4964,7 +4972,7 @@ static bool GL_ValidateDrawIndexed(const glIndex_t *indices, int numindices,
     return true;
 }
 
-void GL_DrawIndexed(showtris_t showtris)
+static void GL_DrawIndexedBatch(showtris_t showtris, bool *ebo_unbound)
 {
     const glIndex_t *indices = tess.indices;
     int bad_index = -1;
@@ -4991,7 +4999,11 @@ void GL_DrawIndexed(showtris_t showtris)
     GL_LockArrays(tess.numverts);
 
     if (gl_config.caps & QGL_CAP_CLIENT_VA) {
-        GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+        if (!ebo_unbound || !*ebo_unbound) {
+            GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+            if (ebo_unbound)
+                *ebo_unbound = true;
+        }
     } else {
         GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl_static.index_buffer);
         qglBufferData(GL_ELEMENT_ARRAY_BUFFER, tess.numindices * sizeof(indices[0]), indices, GL_STREAM_DRAW);
@@ -5005,6 +5017,11 @@ void GL_DrawIndexed(showtris_t showtris)
         GL_DrawOutlines(tess.numindices, QGL_INDEX_TYPE, indices);
 
     GL_UnlockArrays();
+}
+
+void GL_DrawIndexed(showtris_t showtris)
+{
+    GL_DrawIndexedBatch(showtris, NULL);
 }
 
 void GL_InitArrays(void)
@@ -5031,7 +5048,7 @@ void GL_ShutdownArrays(void)
 
 static float s_surface_bloom_gain = 1.0f;
 
-void GL_Flush3D(void)
+static void GL_FlushBspBatch(bool *ebo_unbound)
 {
     glStateBits_t state = tess.flags;
     glArrayBits_t array = GLA_VERTEX | GLA_TC;
@@ -5199,12 +5216,15 @@ void GL_Flush3D(void)
     }
 
     _diag_t1 = Sys_Microseconds();
+    if (is_patch || is_water_cpu) {
+        if (ebo_unbound)
+            *ebo_unbound = false;
+        ebo_unbound = NULL;
+    }
     if (is_patch)
         Q2PX_BspTess_DrawPatchBatch(tess.indices, tess.numindices);
-    else if (is_water_cpu)
-        GL_DrawIndexed(SHOWTRIS_WORLD);
     else
-        GL_DrawIndexed(SHOWTRIS_WORLD);
+        GL_DrawIndexedBatch(SHOWTRIS_WORLD, ebo_unbound);
     _diag_draw_us = (unsigned)(Sys_Microseconds() - _diag_t1);
 
     /* Q2PRO-X 1.5 AVFX Surface Materials (Codex §3.1) — the ONE restore boundary,
@@ -5250,13 +5270,18 @@ void GL_Flush3D(void)
     R_BloomSource(saved_bloom_source);
 }
 
-static int GL_CopyVerts(const mface_t *surf)
+void GL_Flush3D(void)
+{
+    GL_FlushBspBatch(NULL);
+}
+
+static int GL_CopyVerts(const mface_t *surf, bool *ebo_unbound)
 {
     int firstvert;
     int numverts = GL_FaceNumVerts(surf);
 
     if (tess.numverts + numverts > TESS_MAX_VERTICES)
-        GL_Flush3D();
+        GL_FlushBspBatch(ebo_unbound);
 
     memcpy(tess.vertices + tess.numverts * VERTEX_SIZE,
            gl_static.world.vertices + surf->firstvert * VERTEX_SIZE,
@@ -5278,7 +5303,7 @@ static const image_t *GL_TextureAnimation(const mtexinfo_t *tex)
     return tex->image;
 }
 
-static void GL_DrawFace(const mface_t *surf, bool tess_overlay_only)
+static void GL_DrawFace(const mface_t *surf, bool tess_overlay_only, bool *ebo_unbound)
 {
     const image_t *image = GL_TextureAnimation(surf->texinfo);
     bool liqswap_to_lava = false;
@@ -5392,7 +5417,7 @@ static void GL_DrawFace(const mface_t *surf, bool tess_overlay_only)
         (water_geometry_source
          && tess.numverts + water_unique_vertices > TESS_MAX_VERTICES) ||
         tess.numindices + emit_indices > TESS_MAX_INDICES)
-        GL_Flush3D();
+        GL_FlushBspBatch(ebo_unbound);
 
     s_surface_bloom_gain = bloom_gain;
     tess.primitive = desired_prim;
@@ -5418,7 +5443,7 @@ static void GL_DrawFace(const mface_t *surf, bool tess_overlay_only)
         tess.numindices += emit_indices;
     } else {
         if (q_unlikely(gl_static.world.vertices))
-            j = GL_CopyVerts(surf);
+            j = GL_CopyVerts(surf, ebo_unbound);
         else
             j = surf->firstvert;
 
@@ -5457,6 +5482,8 @@ void GL_DrawSolidFaces(void)
     extern void R_AvfxSurfaceMaterials_EndEglMaterialOverlay(void);
     const bool tess_overlay_pass = Q2PX_BspTess_FrameEffective()
         && Q2PX_BspTess_ArchitectureEnabled();
+    // Ordinary batches in this loop keep the VAO and EBO 0 established by the first draw.
+    bool ebo_unbound = false;
 
     /* ANGLE/D3D11 can link the five-family Surface Materials program and still
      * miscompile its untouched-receiver path: ceilings discard, lose depth and
@@ -5468,11 +5495,12 @@ void GL_DrawSolidFaces(void)
     if (egl_surfmat_underlay) {
         for (int i = 0; i < FACE_HASH_SIZE; i++) {
             for (const mface_t *face = faces_head[i]; face; face = face->next)
-                GL_DrawFace(face, false);
+                GL_DrawFace(face, false, &ebo_unbound);
         }
-        GL_Flush3D();
+        GL_FlushBspBatch(&ebo_unbound);
         R_AvfxSurfaceMaterials_EndEglOpaqueUnderlay();
         R_AvfxSurfaceMaterials_BeginEglMaterialOverlay();
+        ebo_unbound = false;
     }
 
     /* Base pass: ordinary CPU geometry for solid patch faces, one displaced
@@ -5480,11 +5508,11 @@ void GL_DrawSolidFaces(void)
      * ineligible faces.  Keep lists alive for the solid overlay below. */
     for (int i = 0; i < FACE_HASH_SIZE; i++) {
         for (const mface_t *face = faces_head[i]; face; face = face->next)
-            GL_DrawFace(face, false);
+            GL_DrawFace(face, false, &ebo_unbound);
     }
 
     if (egl_surfmat_underlay) {
-        GL_Flush3D();
+        GL_FlushBspBatch(&ebo_unbound);
         R_AvfxSurfaceMaterials_EndEglMaterialOverlay();
     }
 
@@ -5499,7 +5527,7 @@ void GL_DrawSolidFaces(void)
                 Q2PX_BspTess_SilhouetteRingMarkVisible(face);
         }
 
-        GL_Flush3D();
+        GL_FlushBspBatch(&ebo_unbound);
         /* Only this pass has an already shaded opaque BSP underlay. Permit the
          * TCS to discard brick volume whose full projected displacement is
          * below a pixel; never leak that permission to AVFX receivers. */
@@ -5508,14 +5536,14 @@ void GL_DrawSolidFaces(void)
         gls.u_block_dirty = true;
         for (int i = 0; i < FACE_HASH_SIZE; i++) {
             for (const mface_t *face = faces_head[i]; face; face = face->next)
-                GL_DrawFace(face, true);
+                GL_DrawFace(face, true, NULL);
         }
 
         const int silhouette_count = Q2PX_BspTess_SilhouetteRingCount();
         for (int i = 0; i < silhouette_count; i++) {
             const mface_t *face = Q2PX_BspTess_SilhouetteRingFace(i);
             if (face)
-                GL_DrawFace(face, true);
+                GL_DrawFace(face, true, NULL);
         }
         GL_Flush3D();
         gls.u_block.bsp_tess_architecture[2] = saved_overlay;
@@ -5552,9 +5580,10 @@ void GL_DrawSolidFacesSkyLast(void)
     GL_DrawSolidFaces();
     GL_Flush3D();
     R_AvfxLiquidPlanar_CostMark("world-opaque");
+    bool ebo_unbound = false;
     for (const mface_t *face = sky; face; face = face->next)
-        GL_DrawFace(face, false);
-    GL_Flush3D();
+        GL_DrawFace(face, false, &ebo_unbound);
+    GL_FlushBspBatch(&ebo_unbound);
     R_AvfxLiquidPlanar_CostMark("world-sky-faces");
 }
 
@@ -5567,19 +5596,21 @@ void GL_DrawAlphaFaces(void)
 
     GL_BindArrays(VA_3D);
 
+    bool ebo_unbound = false;
     for (const mface_t *face = faces_alpha; face; face = face->next) {
         if (glr.ent != face->entity) {
             glr.ent = face->entity;
-            GL_Flush3D();
+            GL_FlushBspBatch(&ebo_unbound);
             GL_SetEntityAxis();
             GL_RotateForEntity();
+            ebo_unbound = false;
         }
-        GL_DrawFace(face, false);
+        GL_DrawFace(face, false, &ebo_unbound);
     }
 
     faces_alpha = NULL;
 
-    GL_Flush3D();
+    GL_FlushBspBatch(&ebo_unbound);
 }
 
 void GL_AddSolidFace(mface_t *face)

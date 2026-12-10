@@ -2313,6 +2313,9 @@ static void GL_RenderVisOverlays(void)
     if (!glr.fd.vis_overlays || glr.fd.num_vis_overlays <= 0)
         return;
 
+    if (qglBindVertexArray)
+        GL_RestoreEngineVertexArrays();
+
     /* Cap fallback: instancing not available, or shader compile
      * latched a failure — drain through the legacy single-record
      * path. */
@@ -3723,7 +3726,7 @@ bool GL_ShowErrors(const char *func)
         return false;
 
     do {
-        if (gl_showerrors->integer)
+        if (!gl_showerrors || gl_showerrors->integer)
             Com_EPrintf("%s: %s\n", func, GL_ErrorString(err));
     } while ((err = qglGetError()) != GL_NO_ERROR);
 
@@ -29532,7 +29535,8 @@ static void GL_SetupConfig(void)
 
     // Render scale limits.
     integer = 0;
-    qglGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &integer);
+    if (qglBindRenderbuffer)
+        qglGetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &integer);
     gl_config.max_renderbuffer_size = integer > 0 ? integer : gl_config.max_texture_size;
 
     {
@@ -29550,17 +29554,21 @@ static void GL_SetupConfig(void)
      * >=4 array layers exist before publishing any resource. GLES3/ANGLE guarantee
      * >=16 fragment / >=32 combined units and >=16 attribs; we still store the
      * real value. */
+    if (gl_config.ver_gl >= QGL_VER(2, 0) || gl_config.ver_es >= QGL_VER(2, 0)) {
+        integer = 0;
+        qglGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &integer);
+        gl_config.max_texture_image_units = integer;
+        integer = 0;
+        qglGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &integer);
+        gl_config.max_combined_texture_image_units = integer;
+        integer = 0;
+        qglGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &integer);
+        gl_config.max_vertex_attribs = integer;
+    }
     integer = 0;
-    qglGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &integer);
-    gl_config.max_texture_image_units = integer;
-    integer = 0;
-    qglGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &integer);
-    gl_config.max_combined_texture_image_units = integer;
-    integer = 0;
-    qglGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &integer);
-    gl_config.max_vertex_attribs = integer;
-    integer = 0;
-    qglGetIntegerv(GL_MAX_ARRAY_TEXTURE_LAYERS, &integer);
+    if (gl_config.ver_gl >= QGL_VER(3, 0) || gl_config.ver_es >= QGL_VER(3, 0) ||
+        GL_HasExtension_("GL_EXT_texture_array"))
+        qglGetIntegerv(GL_MAX_ARRAY_TEXTURE_LAYERS, &integer);
     gl_config.max_array_texture_layers = integer;
 
     if (gl_config.caps & QGL_CAP_CLIENT_VA) {

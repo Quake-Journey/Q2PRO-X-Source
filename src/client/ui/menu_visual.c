@@ -18,6 +18,7 @@ static float split = .5f;
 static bool drag_split, have_before;
 static int aligned_marks, gap_marks;
 static crosshair_sample_t before;
+static int comparison_page; // 1 normal, 2 zoom
 static struct {
     menuFrameWork_t *menu;
     menuCommon_t *row;
@@ -73,16 +74,20 @@ void UI_VisualInit(void)
     compare_enabled=Cvar_Get("cl_menu_crosshair_compare","1",flags);
 }
 
-static bool aim_page(const menuFrameWork_t *m)
+static int aim_page(const menuFrameWork_t *m)
 {
-    return m && m->name && !strcmp(m->name,"g_interface_crosshair");
+    if (!m || !m->name) return 0;
+    if (!strcmp(m->name,"g_zoom_crosshair_design")) return 2;
+    return !strcmp(m->name,"g_interface_crosshair") || !strcmp(m->name,"g_crosshair_design");
 }
 
 void UI_VisualPage(menuFrameWork_t *menu)
 {
     mode=WORLD_NONE; held=0; target=-1; drag_split=false; trace.menu=NULL;
-    have_before=aim_page(menu);
-    if (have_before) SCR_GetMenuCrosshair(&before);
+    int page=aim_page(menu);
+    have_before=page!=0;
+    if (have_before && page!=comparison_page) SCR_GetCrosshairSample(page==2,&before);
+    comparison_page=page;
     if (menu && menu->name && trace.pending[0] && !strcmp(trace.pending,menu->name) &&
         uis.realtime-trace.requested<1000) {
         UI_TraceStart(trace.pending_source,NULL);
@@ -320,13 +325,17 @@ bool UI_VisualKey(int key,bool down)
 
 static void draw_sample(const crosshair_sample_t *s,int left,int right)
 {
-    if (!s->pic || !s->style || right<=left) return;
+    if ((!s->pic && !s->design_scale) || !s->style || right<=left) return;
     float k=uis.scale/s->hud_scale;
     int w=Q_rint(s->width*k),h=Q_rint(s->height*k);
     clipRect_t clip={.left=left,.top=0,.right=right,.bottom=height()};
     R_SetClipRect(&clip);
-    R_SetColor(s->color);
-    R_DrawStretchPic((width()-w)/2+Q_rint(s->x*k),(height()-h)/2+Q_rint(s->y*k),w,h,s->pic);
+    if (s->design_scale)
+        CH_DrawDesign(s,width()/2+Q_rint(s->x*k),height()/2+Q_rint(s->y*k),k);
+    else {
+        R_SetColor(s->color);
+        R_DrawStretchPic((width()-w)/2+Q_rint(s->x*k),(height()-h)/2+Q_rint(s->y*k),w,h,s->pic);
+    }
     R_ClearColor(); R_SetClipRect(NULL);
 }
 
@@ -354,7 +363,7 @@ void UI_VisualDraw(void)
             R_DrawFill32(0,0,w,h,MakeColor(42,47,52,255));
             R_DrawFill32(0,h/2,w,h-h/2,MakeColor(115,124,130,255));
         }
-        crosshair_sample_t current; SCR_GetMenuCrosshair(&current);
+        crosshair_sample_t current; SCR_GetCrosshairSample(comparison_page==2,&current);
         draw_sample(&before,0,edge);
         draw_sample(&current,edge,w);
         // Leave a gap through the reticle, particularly for one-pixel dot styles.

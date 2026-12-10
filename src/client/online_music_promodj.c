@@ -71,13 +71,13 @@ static void decode_entities(char *s)
         else if (ci_prefix(r, "&nbsp;")) { *w++ = ' ';  r += 6; }
         else if (r[1] == '#') {
             // numeric entity &#NNN; or &#xHH;  -> UTF-8
-            int base = 10, cp = 0;
+            int base = 10;
             char *p = r + 2;
             if (*p == 'x' || *p == 'X') { base = 16; p++; }
             char *digits = p;
             while (*p && *p != ';') p++;
             if (*p == ';' && p > digits) {
-                cp = (int)strtol(digits, NULL, base);
+                long cp = strtol(digits, NULL, base);
                 if (cp > 0 && cp < 0x110000) {
                     // minimal UTF-8 encode
                     if (cp < 0x80) {

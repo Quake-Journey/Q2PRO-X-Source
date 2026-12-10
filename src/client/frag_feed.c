@@ -35,6 +35,7 @@ static struct { int frame, victim, killer; } ff_seen[32];
 static int ff_seen_count;
 static int ff_teamflags;
 static bool ff_teamflags_known;
+static bool server_coop;
 
 void FragFeed_OnServerStatus(const netadr_t *from, const char *info)
 {
@@ -42,6 +43,7 @@ void FragFeed_OnServerStatus(const netadr_t *from, const char *info)
      * query, and never trusts data about a neighbouring/browser-only server. */
     if (cls.state < ca_connected || !from ||
         !NET_IsEqualAdr(from, &cls.serverAddress)) return;
+    server_coop = !strcmp(Info_ValueForKey(info,"coop"),"1") || !strcmp(Info_ValueForKey(info,"deathmatch"),"0");
     const char *value = Info_ValueForKey(info, "dmflags");
     if (!value || !*value) return;
     char *end;
@@ -68,6 +70,7 @@ void FragFeed_Clear(void)
     memset(ff_highlight, 0, sizeof(ff_highlight));
     ff_seen_count = 0;
     ff_teamflags_known = false;
+    server_coop = false;
     ff_preview = false;
 }
 
@@ -118,6 +121,18 @@ static bool FF_TeamKill(const ff_obituary_t *o)
     if (!ea || !eb) return false;
     if (flags & DF_MODELTEAMS) { *ea = 0; *eb = 0; return !strcmp(a, b); }
     return !strcmp(ea + 1, eb + 1);
+}
+
+bool CL_PresentationOpponents(int me, int other)
+{
+    if (me<0 || other<0 || me==other || me>=cl.maxclients || other>=cl.maxclients) return false;
+    if (OTH_IsOpenTDMRuntime() || !Q_stricmp(cl.gamedir,"opentdm-x")) {
+        char a[64], b[64];
+        return OTH_GetTeamLabelForSlot(me,a,sizeof(a)) && OTH_GetTeamLabelForSlot(other,b,sizeof(b)) && Q_stricmp(a,b);
+    }
+    if (cls.serverAddress.type==NA_LOOPBACK ? Cvar_VariableInteger("coop") : server_coop) return false;
+    ff_obituary_t peers={.killer=me,.victim=other};
+    return !FF_TeamKill(&peers);
 }
 
 static bool FF_Duplicate(const ff_obituary_t *o)

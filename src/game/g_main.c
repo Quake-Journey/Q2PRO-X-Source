@@ -25,6 +25,7 @@ game_locals_t   game;
 level_locals_t  level;
 game_import_t   gi;
 const game_import_ex_t *gi_ex;
+const filesystem_api_v1_t *gi_fs;
 game_export_t   globals;
 spawn_temp_t    st;
 
@@ -85,6 +86,9 @@ static void ShutdownGame(void)
 {
     gi.dprintf("==== ShutdownGame ====\n");
 
+    Q2PX_SpMutator_Shutdown();
+    gi_fs = NULL;
+
     /* Restore every redirected monster, free every transient proxy and drop the
      * engine trace-capability latch BEFORE the game state is wiped. */
     Q2PX_SnakeCombat_Shutdown();
@@ -109,6 +113,8 @@ static void InitGame(void)
     int features = G_FEATURES;
 
     gi.dprintf("==== InitGame ====\n");
+
+    gi_fs = gi_ex && gi_ex->GetExtension ? gi_ex->GetExtension(FILESYSTEM_API_V1) : NULL;
 
     gi.cvar("q2prox_game_dll_active", "0", 0);
     gi.cvar_forceset("q2prox_game_dll_active", "1");

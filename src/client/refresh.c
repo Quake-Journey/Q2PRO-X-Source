@@ -307,7 +307,9 @@ bool VID_GetGeometry(vrect_t *rc)
         return false;
 
     s = vid_geometry->string;
-    if (!*s)
+    while (Q_isspace(*s))
+        s++;
+    if (!*s || *s == '-')
         return false;
 
     w = strtoul(s, &s, 10);
@@ -315,8 +317,14 @@ bool VID_GetGeometry(vrect_t *rc)
         Com_DPrintf("Geometry string is malformed\n");
         return false;
     }
-    h = strtoul(s + 1, &s, 10);
+    s++;
+    while (Q_isspace(*s))
+        s++;
+    if (*s == '-')
+        return false;
+    h = strtoul(s, &s, 10);
     x = y = 0;
+    errno = 0;
     if (*s == '+' || *s == '-') {
         x = strtol(s, &s, 10);
         if (*s == '+' || *s == '-') {
@@ -325,6 +333,11 @@ bool VID_GetGeometry(vrect_t *rc)
     }
 
     // sanity check
+    if (errno == ERANGE || x < INT_MIN || x > INT_MAX || y < INT_MIN || y > INT_MAX) {
+        Com_DPrintf("Geometry position is out of range\n");
+        return false;
+    }
+
     if (w < 320 || w > 8192 || h < 240 || h > 8192) {
         Com_DPrintf("Geometry %lux%lu doesn't look sane\n", w, h);
         return false;

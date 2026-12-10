@@ -61,7 +61,15 @@ typedef uint64_t glStateBits_t;
 #define TAB_COS(x)  gl_static.sintab[((x) + 64) & 255]
 
 // auto textures
-#define NUM_AUTO_TEXTURES       25
+#include "refresh/crosshair.h"
+typedef struct crosshair_image_s {
+    GLuint inverse;
+    byte weights[CH_WEIGHT_GRID * CH_WEIGHT_GRID];
+} crosshair_image_t;
+#define CROSSHAIR_TEXTURES      3   // normal, zoom and frozen menu comparison
+#define TEXNUM_CROSSHAIR(i)     AUTO_TEX(25 + (i))
+#define TEXNUM_CROSSHAIR_INVERT(i) AUTO_TEX(25 + CROSSHAIR_TEXTURES + (i))
+#define NUM_AUTO_TEXTURES       (25 + 2 * CROSSHAIR_TEXTURES)
 #define AUTO_TEX(n)             gl_static.texnums[n]
 
 #define TEXNUM_DEFAULT          AUTO_TEX(0)
@@ -3488,7 +3496,12 @@ static inline glBufferBinding_t GL_BindingForTarget(GLenum target)
 static inline void GL_BindBuffer(GLenum target, GLuint buffer)
 {
     glBufferBinding_t i = GL_BindingForTarget(target);
-    if (gls.currentbuffer[i] != buffer) {
+    if (i == GLB_EBO) {
+        // The index buffer binding belongs to the current VAO.
+        if (qglBindBuffer)
+            qglBindBuffer(target, buffer);
+        gls.currentbuffer[i] = buffer;
+    } else if (gls.currentbuffer[i] != buffer) {
         qglBindBuffer(target, buffer);
         gls.currentbuffer[i] = buffer;
     }
@@ -3741,6 +3754,7 @@ void GL_Blend(void);
 void Scrap_Upload(void);
 
 void GL_InitImages(void);
+void GL_ResetCrosshairCache(void);
 void GL_ShutdownImages(void);
 void GL_SetTextureSmoothing(bool smooth);   /* TZ 2026-07-06 — live AVFX moon/earth per-body texture smoothing; target texture must be bound on the active TMU */
 void R_AvfxBuildSnowflakeAtlas(int forms, int tile_px);
@@ -3780,6 +3794,8 @@ typedef struct {
 extern tesselator_t tess;
 
 void GL_Flush2D(void);
+void GL_FlushInverse2D(void);
+void GL_UploadInverseReticle(GLuint texture, const byte *rgba, int width, int height, byte *weights, bool bitmap);
 void GL_StartupIntroMenuShutdown(void);
 void GL_DrawParticles(void);
 void GL_DrawAvfxOverlays(void);

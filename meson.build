@@ -174,6 +174,8 @@ client_src = [
   'src/client/predict.c',
   'src/client/refresh.c',
   'src/client/screen.c',
+  'src/client/crosshair_design.c',
+  'src/client/crosshair_target.c',
   'src/client/server_timing.c',
   'src/client/server_timing_core.c',
   'src/client/remote_player_lerp.c',
@@ -945,7 +947,7 @@ brand_build_date = run_command(
   '-c', 'import datetime; print(datetime.date.today().isoformat())',
   check: true,
 ).stdout().strip()
-config.set_quoted('BRAND_VERSION',   '1.6.1 HF2 by ly, ' + brand_build_date)
+config.set_quoted('BRAND_VERSION',   '1.6.1 HF3 by ly, ' + brand_build_date)
 config.set_quoted('BRAND_COMPANY',   'QuakeJourney')
 config.set_quoted('BRAND_COPYRIGHT', 'Copyright © ' + brand_build_date.substring(0, 4) + ' QuakeJourney')
 config.set_quoted('CPUSTRING',    cpu)

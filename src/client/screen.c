@@ -2732,21 +2732,20 @@ static void SCR_TimeRefresh_f(void)
 
 //============================================================================
 
-static void ch_scale_changed(cvar_t *self)
+static void crosshair_pic_size(qhandle_t pic, float scale, int *width, int *height)
 {
     int w, h;
-    float scale;
+    R_GetPicSize(&w, &h, pic);
+    scale = Q_clipf(scale, 0.1f, 10.0f);
+    *width = Q_rint(w * scale);
+    *height = Q_rint(h * scale);
+}
 
-    scale = Cvar_ClampValue(self, 0.1f, 10.0f);
-
-    // prescale
-    R_GetPicSize(&w, &h, scr.crosshair_pic);
-    scr.crosshair_width = Q_rint(w * scale);
-    scr.crosshair_height = Q_rint(h * scale);
-
-    R_GetPicSize(&w, &h, scr.hit_marker_pic);
-    scr.hit_marker_width = Q_rint(w * scale);
-    scr.hit_marker_height = Q_rint(h * scale);
+static void ch_scale_changed(cvar_t *self)
+{
+    float scale = Cvar_ClampValue(self, 0.1f, 10.0f);
+    crosshair_pic_size(scr.crosshair_pic, scale, &scr.crosshair_width, &scr.crosshair_height);
+    crosshair_pic_size(scr.hit_marker_pic, scale, &scr.hit_marker_width, &scr.hit_marker_height);
 }
 
 static void ch_color_changed(cvar_t *self)
@@ -2764,7 +2763,7 @@ static void ch_color_changed(cvar_t *self)
 static void scr_crosshair_changed(cvar_t *self)
 {
     if (self->integer > 0) {
-        scr.crosshair_pic = R_RegisterPic(va("ch%i", self->integer));
+        scr.crosshair_pic = R_RegisterImage(va("ch%i", self->integer), IT_PIC, IF_PERMANENT | IF_CROSSHAIR);
         ch_scale_changed(ch_scale);
     } else {
         scr.crosshair_pic = 0;
@@ -2777,12 +2776,8 @@ static void scr_crosshair_changed(cvar_t *self)
  * is recomputed per-frame inside SCR_SetCrosshairColor. */
 static void zoom_ch_scale_changed(cvar_t *self)
 {
-    int w, h;
     float scale = Cvar_ClampValue(self, 0.1f, 10.0f);
-
-    R_GetPicSize(&w, &h, scr.zoom_crosshair_pic);
-    scr.zoom_crosshair_width = Q_rint(w * scale);
-    scr.zoom_crosshair_height = Q_rint(h * scale);
+    crosshair_pic_size(scr.zoom_crosshair_pic, scale, &scr.zoom_crosshair_width, &scr.zoom_crosshair_height);
 }
 
 static void zoom_ch_color_changed(cvar_t *self)
@@ -2800,7 +2795,7 @@ static void zoom_ch_color_changed(cvar_t *self)
 static void cl_zoom_crosshair_changed(cvar_t *self)
 {
     if (self->integer > 0) {
-        scr.zoom_crosshair_pic = R_RegisterPic(va("ch%i", self->integer));
+        scr.zoom_crosshair_pic = R_RegisterImage(va("ch%i", self->integer), IT_PIC, IF_PERMANENT | IF_CROSSHAIR);
         zoom_ch_scale_changed(cl_zoom_ch_scale);
     } else {
         scr.zoom_crosshair_pic = 0;
@@ -2967,6 +2962,8 @@ void SCR_Init(void)
     scr_scale->changed = scr_scale_changed;
     scr_crosshair = Cvar_Get("crosshair", "0", CVAR_ARCHIVE);
     scr_crosshair->changed = scr_crosshair_changed;
+    CH_InitDesigns();
+    CH_InitTargets();
 
     scr_netgraph = Cvar_Get("netgraph", "0", 0);
     scr_timegraph = Cvar_Get("timegraph", "0", 0);
@@ -3179,6 +3176,7 @@ static void SCR_StartupForegroundAfterPresent(void)
 
 void SCR_Shutdown(void)
 {
+    CH_ShutdownTargets();
     Cmd_Deregister(scr_cmds);
     Cmd_Deregister(scr_draw_cmds);
     scr_draw_cmds_registered = false;
@@ -4570,7 +4568,7 @@ static void SCR_DrawLoading(void)
     R_SetScale(1.0f);
 }
 
-static void SCR_DrawHitMarker(void)
+static void SCR_DrawHitMarker(bool design)
 {
     if (!cl.hit_marker_count)
         return;
@@ -4583,71 +4581,67 @@ static void SCR_DrawHitMarker(void)
     float frac = (float)(cls.realtime - cl.hit_marker_time) / scr_hit_marker_time->integer;
     float alpha = 1.0f - (frac * frac);
 
-    int x = (scr.hud_width - scr.hit_marker_width) / 2;
-    int y = (scr.hud_height - scr.hit_marker_height) / 2;
+    int w = scr.hit_marker_width, h = scr.hit_marker_height;
+    if (design && !scr_crosshair->integer) {
+        // A design can be active with the classic picture off and its size cache empty.
+        crosshair_pic_size(scr.hit_marker_pic, ch_scale->value, &w, &h);
+    }
+    int x = (scr.hud_width - w) / 2;
+    int y = (scr.hud_height - h) / 2;
 
     R_SetColor(MakeColor(255, 0, 0, alpha * 255));
 
     R_DrawStretchPic(x + ch_x->integer,
                      y + ch_y->integer,
-                     scr.hit_marker_width,
-                     scr.hit_marker_height,
+                     w, h,
                      scr.hit_marker_pic);
+}
+
+void SCR_GetCrosshairSample(bool zoom, crosshair_sample_t *sample)
+{
+    *sample = (crosshair_sample_t){
+        .pic = zoom ? scr.zoom_crosshair_pic : scr.crosshair_pic,
+        .width = zoom ? scr.zoom_crosshair_width : scr.crosshair_width,
+        .height = zoom ? scr.zoom_crosshair_height : scr.crosshair_height,
+        .color = zoom ? scr.zoom_crosshair_color.u32 : scr.crosshair_color.u32,
+        .style = zoom ? cl_zoom_crosshair->integer : scr_crosshair->integer,
+        .x = ch_x->integer, .y = ch_y->integer, .hud_scale = scr.hud_scale > 0 ? scr.hud_scale : 1
+    };
+    CH_SetDesignSample(zoom, zoom ? cl_zoom_ch_scale->value : ch_scale->value, sample);
 }
 
 void SCR_GetMenuCrosshair(crosshair_sample_t *sample)
 {
-    *sample = (crosshair_sample_t){
-        .pic = scr.crosshair_pic, .width = scr.crosshair_width, .height = scr.crosshair_height,
-        .x = ch_x->integer, .y = ch_y->integer, .color = scr.crosshair_color.u32,
-        .style = scr_crosshair->integer, .hud_scale = scr.hud_scale > 0 ? scr.hud_scale : 1
-    };
+    SCR_GetCrosshairSample(false, sample);
 }
 
 static void SCR_DrawCrosshair(void)
 {
-    int         x, y;
-    qhandle_t   pic    = scr.crosshair_pic;
-    int         width  = scr.crosshair_width;
-    int         height = scr.crosshair_height;
-    color_t     color  = scr.crosshair_color;
-
-    /* Q2PRO-X zoom crosshair override. Flips the cached pic, size
-     * and color to the zoom set while the +zoom bind is held. Does
-     * NOT interpolate — style changes (none<->dot<->cross<->angle)
-     * don't blend meaningfully, so the swap is instant. */
-    if (cl_zoom_crosshair_enable && cl_zoom_crosshair_enable->integer &&
-        cl_zoom_crosshair && CL_ZoomIsHeld()) {
-        pic    = scr.zoom_crosshair_pic;
-        width  = scr.zoom_crosshair_width;
-        height = scr.zoom_crosshair_height;
-        color  = scr.zoom_crosshair_color;
-    } else {
-        if (!scr_crosshair->integer)
-            return;
-    }
-
+    bool zoom = cl_zoom_crosshair_enable && cl_zoom_crosshair_enable->integer &&
+                cl_zoom_crosshair && CL_ZoomIsHeld();
     if (cl.frame.ps.stats[STAT_LAYOUTS] & (LAYOUTS_HIDE_HUD | LAYOUTS_HIDE_CROSSHAIR))
         return;
-
-    if (cl_zoom_crosshair_enable && cl_zoom_crosshair_enable->integer &&
-        cl_zoom_crosshair && CL_ZoomIsHeld() &&
-        cl_zoom_crosshair->integer <= 0)
-        goto hitmarker;
-
-    x = (scr.hud_width - width) / 2;
-    y = (scr.hud_height - height) / 2;
-
-    R_SetColor(color.u32);
-
-    R_DrawStretchPic(x + ch_x->integer,
-                     y + ch_y->integer,
-                     width,
-                     height,
-                     pic);
-
-hitmarker:
-    SCR_DrawHitMarker();
+    bool design = CH_DesignEnabled(zoom);
+    if (!design && !zoom && !scr_crosshair->integer) return;
+    crosshair_sample_t sample;
+    SCR_GetCrosshairSample(zoom, &sample);
+    if (sample.style > 0) {
+        bool react = CH_TargetEnabled(zoom);
+        if (react) CH_BeginTarget(zoom, &sample, scr.hud_width/2, scr.hud_height/2);
+        if (design) {
+            CH_DrawDesign(&sample, scr.hud_width/2+sample.x, scr.hud_height/2+sample.y, 1);
+        } else {
+            R_SetColor(sample.color);
+            R_DrawStretchPic((scr.hud_width-sample.width)/2+sample.x,
+                             (scr.hud_height-sample.height)/2+sample.y,
+                             sample.width,sample.height,sample.pic);
+        }
+        if (react) {
+            R_SetCrosshairMotion(0,0);
+            R_SetCrosshairMask(NULL);
+        }
+    }
+    SCR_DrawHitMarker(design);
 }
 
 // The status bar is a small layout program that is based on the stats array

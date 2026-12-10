@@ -6,6 +6,7 @@ This fixture proves lifetime/publication, not visual quality or driver behavior.
 """
 import argparse
 from pathlib import Path
+import os
 import subprocess
 import sys
 from check_avfx_metal_pipeline import ROOT, block
@@ -222,7 +223,7 @@ int main(void){
     for label,body,expected in [('visibility-green',visibility,0),
             ('visibility-red',visibility.replace('return !(((const mleaf_t *)node)->contents[0] & CONTENTS_SOLID);','return true;'),1)]:
         code=args.out/(label+'.c');exe=args.out/(label+'.exe');code.write_text(body,encoding='utf-8')
-        result=subprocess.run(['gcc','-std=gnu11','-O1',str(code),'-o',str(exe)],capture_output=True,text=True)
+        result=subprocess.run([os.environ.get('CC', 'gcc'),'-std=gnu11','-O1',str(code),'-lm','-o',str(exe)],capture_output=True,text=True)
         assert result.returncode==0,result.stderr
         result=subprocess.run([str(exe)],capture_output=True)
         assert bool(result.returncode)==bool(expected),label
@@ -243,7 +244,7 @@ int main(void){
     R_RestoreSkyBoxScope(&a);R_SaveSkyBoxScope(&b);assert(!memcmp(&a,&b,sizeof(a)));return 0;}'''
     for label,body,expected in [('sky-green',skycode,0),('sky-red',skycode.replace('skyfaces = scope->faces;','skyfaces = 0;'),1)]:
         code=args.out/(label+'.c');exe=args.out/(label+'.exe');code.write_text(body,encoding='utf-8')
-        subprocess.run(['gcc','-std=gnu11','-O1',str(code),'-o',str(exe)],check=True,capture_output=True)
+        subprocess.run([os.environ.get('CC', 'gcc'),'-std=gnu11','-O1',str(code),'-lm','-o',str(exe)],check=True,capture_output=True)
         result=subprocess.run([str(exe)],capture_output=True)
         assert bool(result.returncode)==bool(expected),label
         print(label,'PASS' if not expected else 'mutation detected')
@@ -255,7 +256,7 @@ int main(void){
         ('red-retry',source.replace('if (avfx_env.failed) return;',''),1)]:
         code=args.out/(label+'.c');exe=args.out/(label+'.exe')
         code.write_text(fixture(body),encoding='utf-8')
-        subprocess.run(['gcc','-std=gnu11','-O1',str(code),'-o',str(exe)],check=True,capture_output=True)
+        subprocess.run([os.environ.get('CC', 'gcc'),'-std=gnu11','-O1',str(code),'-lm','-o',str(exe)],check=True,capture_output=True)
         result=subprocess.run([str(exe)],capture_output=True,text=True)
         assert bool(result.returncode)==bool(expected),(label,result.stdout,result.stderr)
         print(label,'PASS' if not expected else 'mutation detected')

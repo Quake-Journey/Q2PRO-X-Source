@@ -31,6 +31,8 @@ static struct {
     otx_session_state_t state;
     char id[40];
     char home[MAX_OSPATH];
+    char package[96];
+    unsigned request_at;
     char reason[256];
     int port;
     unsigned started, last_poll, desired_dirty_at;
@@ -49,7 +51,7 @@ static struct {
     volatile LONG connected;
     char *request;                     // queued JSON request
     char *response;                    // filled by the worker
-    req_state_t req;
+    _Atomic(req_state_t) req;
     char pending_op[32];
 #endif
     int next_id;
@@ -174,6 +176,7 @@ static bool session_send(const char *op, const char *args_json)
     free(ss.response);
     ss.response = NULL;
     ss.request = w.buf;
+    ss.request_at = Sys_Milliseconds();
     ss.req = REQ_QUEUED;
     Q_strlcpy(ss.pending_op, op, sizeof(ss.pending_op));
     LeaveCriticalSection(&ss.lock);
@@ -267,7 +270,8 @@ static void session_trim_old(void)
         return;
     do {
         if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && fd.cFileName[0] != '.' &&
-            !(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) && strlen(fd.cFileName) == 32 && n < 64) {
+            !(fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) && strlen(fd.cFileName) == 32 &&
+            strspn(fd.cFileName, "0123456789abcdefABCDEF") == 32 && n < 64) {
             Q_strlcpy(list[n].name, fd.cFileName, sizeof(list[n].name));
             list[n++].t = fd.ftLastWriteTime;
         }
@@ -287,7 +291,17 @@ static void session_trim_old(void)
         SHFILEOPSTRUCTA op = { 0 };
         if (!strcmp(list[k].name, ss.id))
             continue;
-        Q_snprintf(path, sizeof(path) - 1, "%s/%s", dir, list[k].name);
+        char log[MAX_OSPATH];
+        if (Q_snprintf(log, sizeof(log), "%s/%s/console.txt", dir, list[k].name) >= sizeof(log))
+            continue;
+        // A running dedicated holds console.txt without FILE_SHARE_DELETE.
+        HANDLE probe = CreateFileA(log, DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                   NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (probe == INVALID_HANDLE_VALUE)
+            continue;
+        CloseHandle(probe);
+        if (Q_snprintf(path, sizeof(path) - 1, "%s/%s", dir, list[k].name) >= sizeof(path) - 1)
+            continue;
         for (char *c = path; *c; c++)
             if (*c == '/')
                 *c = '\\';
@@ -342,16 +356,34 @@ static void session_close_handles(void)
     ss.pid = 0;
 }
 
+static struct {
+    char package[96], reason[256];
+    bool ok;
+    unsigned retry_at;
+} pending_result;
+
+static void session_report(bool ok)
+{
+    if (!OTX_UpdateHandshakeResult(ss.package, ok, ok ? "" : ss.reason)) {
+        Q_strlcpy(pending_result.package, ss.package, sizeof(pending_result.package));
+        Q_strlcpy(pending_result.reason, ss.reason, sizeof(pending_result.reason));
+        pending_result.ok = ok;
+        pending_result.retry_at = Sys_Milliseconds() + 2000;
+        Com_WPrintf("OpenTDM-X: saving session result for %s deferred\n", ss.package);
+    }
+}
+
 static void session_fail(const char *reason)
 {
-    Q_strlcpy(ss.reason, reason, sizeof(ss.reason));
+    if (reason != ss.reason)
+        Q_strlcpy(ss.reason, reason, sizeof(ss.reason));
     if (ss.job)
         TerminateJobObject(ss.job, 1);
     session_close_handles();
-    if (!ss.verified)
-        OTX_UpdateHandshakeResult(false);
     ss.state = OTXS_FAILED;
-    Com_Printf("OpenTDM-X local game: %s\n", reason);
+    if (!ss.verified)
+        session_report(false);
+    Com_Printf("OpenTDM-X local game: %s\n", ss.reason);
     UI_OTXInvalidate();
 }
 
@@ -490,6 +522,7 @@ bool OTX_SessionStart(char *why, size_t size)
         session_close_handles();
         return false;
     }
+    Q_strlcpy(ss.package, otx.package_id, sizeof(ss.package));
     ss.state = OTXS_STARTING;
     ss.started = Sys_Milliseconds();
     ss.step = 0;
@@ -760,6 +793,12 @@ void OTX_SessionFrame(void)
     oj_node_t *root;
     unsigned now = Sys_Milliseconds();
 
+    if (pending_result.package[0] && (int)(now - pending_result.retry_at) >= 0) {
+        if (OTX_UpdateHandshakeResult(pending_result.package, pending_result.ok, pending_result.reason))
+            pending_result.package[0] = 0;
+        pending_result.retry_at = now + 2000;
+    }
+
     if (ss.state == OTXS_NONE || ss.state == OTXS_FAILED)
         return;
     if (ss.process && WaitForSingleObject(ss.process, 0) == WAIT_OBJECT_0) {
@@ -774,7 +813,7 @@ void OTX_SessionFrame(void)
             Q_snprintf(ss.reason, sizeof(ss.reason), "the bot server exited (code %lu)", code);
             ss.state = OTXS_FAILED;
             if (!ss.verified)
-                OTX_UpdateHandshakeResult(false);
+                session_report(false);
             Com_Printf("OpenTDM-X local game: %s\n", ss.reason);
         }
         UI_OTXInvalidate();
@@ -794,7 +833,7 @@ void OTX_SessionFrame(void)
             if (ss.step == 3 && ss.state == OTXS_STARTING) {
                 ss.state = OTXS_RUNNING;
                 ss.verified = true;
-                OTX_UpdateHandshakeResult(true);
+                session_report(true);
                 ss.last_poll = 0;
                 Cbuf_AddText(&cmd_buffer, va("forcemenuoff; connect 127.0.0.1:%d\n", ss.port));
                 ss.connect_sent = true;
@@ -807,6 +846,10 @@ void OTX_SessionFrame(void)
         }
         break;
     case OTXS_RUNNING:
+        if (!root && ss.req == REQ_QUEUED && now - ss.request_at >= 30000) {
+            session_fail("the bot server did not answer the request within 30 seconds");
+            return;
+        }
         if (root) {
             const oj_node_t *res = OJ_Get(root, "result");
             if (!strcmp(op, "get_status")) {

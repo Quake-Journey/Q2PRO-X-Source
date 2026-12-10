@@ -7148,5 +7148,16 @@
  "en": "Opens boosty.to/quakejourney in the web browser. Runs only from your own click, Enter, console or key; a game server cannot run it. The menu row is hidden by cl_boosty_link 0.",
  "ru": "Открывает boosty.to/quakejourney в браузере. Работает только по вашему щелчку, Enter, из консоли или с клавиши; игровой сервер выполнить её не может. Строку меню скрывает cl_boosty_link 0.",
  "usage": "boosty_open"
+},
+{
+ "name": "client_update",
+ "user": true,
+ "group": "G_AV",
+ "risk": "R_INFO",
+ "title_en": "Check Q2PRO-X client updates",
+ "title_ru": "Проверить обновления клиента Q2PRO-X",
+ "en": "Open the Windows client updater and read release notes in the menu language.",
+ "ru": "Открыть обновлятор Windows-клиента и прочитать изменения на языке меню.",
+ "usage": "client_update"
 }
 ]

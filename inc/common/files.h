@@ -181,6 +181,7 @@ fs_modfile_t FS_ResolveModRelativeFileSized(const char *mod,
                                             bool *out_from_home);
 const char *FS_ModFileResultName(fs_modfile_t r);
 
+int FS_LoadFileForGame(const char *game, const char *path, void **out);
 int FS_LoadFileEx(const char *path, void **buffer, unsigned flags, memtag_t tag);
 // a NULL buffer will just return the file length without loading
 // length < 0 indicates error
