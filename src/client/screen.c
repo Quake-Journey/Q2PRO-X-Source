@@ -141,6 +141,7 @@ static cvar_t   *ch_y;
 static cvar_t   *cl_zoom_crosshair_enable;
 static cvar_t   *cl_zoom_crosshair;
 static cvar_t   *cl_zoom_ch_scale;
+static cvar_t   *cl_zoom_blur, *cl_zoom_blur_radius, *cl_zoom_blur_strength;
 static cvar_t   *cl_zoom_ch_health;
 static cvar_t   *cl_zoom_ch_red;
 static cvar_t   *cl_zoom_ch_green;
@@ -3009,6 +3010,9 @@ void SCR_Init(void)
     cl_zoom_ch_scale = Cvar_Get("cl_zoom_ch_scale", "1",
                                 CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_zoom_ch_scale->changed = zoom_ch_scale_changed;
+    cl_zoom_blur = Cvar_Get("cl_zoom_blur", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_zoom_blur_radius = Cvar_Get("cl_zoom_blur_radius", "30", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_zoom_blur_strength = Cvar_Get("cl_zoom_blur_strength", "65", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_zoom_ch_health = Cvar_Get("cl_zoom_ch_health", "0",
                                  CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_zoom_ch_health->changed = zoom_ch_color_changed;
@@ -4615,6 +4619,27 @@ void SCR_GetMenuCrosshair(crosshair_sample_t *sample)
     SCR_GetCrosshairSample(false, sample);
 }
 
+static void SCR_DrawZoomBlur(void)
+{
+    if (!cl_zoom_blur->integer || cl_esports_mode == ESPORTS_MAXIMUM || !cl.frame.valid)
+        return;
+    float strength = Q_clipf(cl_zoom_blur_strength->value, 0, 100) * 0.01f * CL_ZoomAlpha();
+    if (!(strength > 0))
+        return;
+
+    crosshair_sample_t sight;
+    bool zoom_sight = cl_zoom_crosshair_enable->integer && CL_ZoomIsHeld();
+    SCR_GetCrosshairSample(zoom_sight, &sight);
+    float scale = sight.hud_scale;
+    float cx = (Q_rint(scr_present.width * scale) / 2 + sight.x) / scale - scr_vrect.x;
+    float cy = (Q_rint(scr_present.height * scale) / 2 + sight.y) / scale - scr_vrect.y;
+    float radius = min(scr_vrect.width, scr_vrect.height)
+                 * Q_clipf(cl_zoom_blur_radius->value, 0, 100) * 0.005f;
+    if (sight.style > 0)
+        radius = max(radius, (0.5f * hypotf(sight.width, sight.height) + CH_MaxTargetShake(zoom_sight) + 1) / scale);
+    R_DrawZoomBlur(&scr_vrect, cx, cy, radius, strength);
+}
+
 static void SCR_DrawCrosshair(void)
 {
     bool zoom = cl_zoom_crosshair_enable && cl_zoom_crosshair_enable->integer &&
@@ -5847,6 +5872,7 @@ static void SCR_DrawActive(void)
 
     // draw 3D game view
     V_RenderView();
+    SCR_DrawZoomBlur();
 
     // draw all 2D elements
     SCR_Draw2D();

@@ -2085,6 +2085,7 @@ int     R_ItemPose_GetLastItems(r_item_pose_item_t *out, int max);
 #define R_RegisterSprite(name)  R_RegisterImage(name, IT_SPRITE, IF_NONE)
 
 void    R_RenderFrame(const refdef_t *fd);
+void    R_DrawZoomBlur(const vrect_t *view, float cx, float cy, float clear_radius, float strength);
 void    R_LightPoint(const vec3_t origin, vec3_t light);
 /* Q2PRO-X 1.5 — STATIC world-only light sample (no per-frame entity list / no
  * dynamic lights); safe to call from the client outside R_RenderFrame. */

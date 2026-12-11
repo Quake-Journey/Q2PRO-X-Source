@@ -3733,6 +3733,8 @@ bool GL_ShowErrors(const char *func)
     return true;
 }
 
+static cvar_t *cl_zoom_blur;
+
 static void GL_PostProcess(glStateBits_t bits, int x, int y, int w, int h)
 {
     GL_BindArrays(VA_POSTPROCESS);
@@ -3750,6 +3752,63 @@ static void GL_PostProcess(glStateBits_t bits, int x, int y, int w, int h)
     qglDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     GL_GpuTimerMarkWork(1);
     GL_UnlockArrays();
+}
+
+// Capture the finished world before HUD drawing. The original center stays in
+// the backbuffer; the blur shader only writes outside the clear circle.
+void R_DrawZoomBlur(const vrect_t *view, float cx, float cy, float clear_radius, float strength)
+{
+    const int w = view->width, h = view->height;
+    if (r_suppress_postprocess || !gl_static.use_shaders || !FBO_ZOOM_BLUR ||
+        !qglBlitFramebuffer || !qglGenerateMipmap || w <= 0 || h <= 0 ||
+        w > gl_config.max_texture_size || h > gl_config.max_texture_size)
+        return;
+
+    GL_Flush2D();
+    GL_ForceTexture(TMU_TEXTURE, TEXNUM_ZOOM_BLUR);
+    GL_BindFramebufferTracked(GL_DRAW_FRAMEBUFFER, FBO_ZOOM_BLUR);
+    if (gl_static.zoom_blur_width != w || gl_static.zoom_blur_height != h) {
+        const GLenum format = gl_static.true_hdr_surface ? GL_RGBA16F :
+                              gl_config.colorbits == 30 ? GL_RGB10_A2 : GL_RGBA8;
+        const GLenum type = format == GL_RGBA16F ? GL_HALF_FLOAT :
+                            format == GL_RGB10_A2 ? GL_UNSIGNED_INT_2_10_10_10_REV : GL_UNSIGNED_BYTE;
+        int level = 0, lw = w, lh = h;
+        for (;;) {
+            qglTexImage2D(GL_TEXTURE_2D, level, format, lw, lh, 0, GL_RGBA, type, NULL);
+            if (level == 6 || (lw == 1 && lh == 1))
+                break;
+            level++;
+            lw = max(1, lw / 2);
+            lh = max(1, lh / 2);
+        }
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, level);
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        qglFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, TEXNUM_ZOOM_BLUR, 0);
+        if (qglCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+            GL_BindFramebufferTracked(GL_FRAMEBUFFER, 0);
+            return;
+        }
+        gl_static.zoom_blur_width = w;
+        gl_static.zoom_blur_height = h;
+    }
+
+    // Same-size blit also resolves a multisampled window. Keep letterbox bars
+    // and the unrendered border at reduced viewsize out of the texture.
+    const int x = gls.viewport[0] + view->x;
+    const int y = gls.viewport[1] + gls.viewport[3] - view->y - h;
+    GL_BindFramebufferTracked(GL_READ_FRAMEBUFFER, 0);
+    qglBlitFramebuffer(x, y, x + w, y + h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    GL_BindFramebufferTracked(GL_FRAMEBUFFER, 0);
+    qglGenerateMipmap(GL_TEXTURE_2D);
+
+    vec4_t saved;
+    Vector4Copy(gls.u_block.fog_color, saved);
+    Vector4Set(gls.u_block.fog_color, cx, h - cy, clear_radius, strength);
+    GL_PostProcess(GLS_BLUR_ZOOM, view->x, view->y, w, h);
+    Vector4Copy(saved, gls.u_block.fog_color);
 }
 
 /* A live renderer switch destroys one GL context and creates another while the
@@ -24384,6 +24443,8 @@ static int avfx_warmup_build_keys_(glStateBits_t *out_bits, int cap, bool includ
      * the bloom_output variants on first water plunge). */
     PUSH(GLS_TEXTURE_REPLACE | GLS_BLOOM_OUTPUT);
     PUSH(GLS_TEXTURE_REPLACE | GLS_BLUR_BOX);
+    if (cl_zoom_blur && cl_zoom_blur->integer)
+        PUSH(GLS_TEXTURE_REPLACE | GLS_BLUR_ZOOM);
     PUSH(GLS_TEXTURE_REPLACE | GLS_BLUR_GAUSS);
     if (waterwarp_on) {
         PUSH(GLS_TEXTURE_REPLACE | GLS_BLOOM_OUTPUT | GLS_WARP_ENABLE);
@@ -25612,7 +25673,7 @@ static bool shader_prewarm_cl_avfx_on_(void)
 static bool shader_prewarm_auto_wanted_(void)
 {
     return shader_prewarm_cl_avfx_on_() || GL_HDRSceneActive() || GL_PostFxActive()
-        || R_WorldStyle_Active();
+        || (cl_zoom_blur && cl_zoom_blur->integer) || R_WorldStyle_Active();
 }
 
 /* Whether AVFX-specific keys / named passes should be included this run. */
@@ -27582,6 +27643,8 @@ static void avfx_render_warmup_init_(void)
      * GLS_BLOOM_OUTPUT on the first post-process frame. */
     if (gl_postfx)      gl_postfx->changed = avfx_warmup_cvar_changed_;
     if (gl_postfx_mode) gl_postfx_mode->changed = avfx_warmup_cvar_changed_;
+    cl_zoom_blur = Cvar_Get("cl_zoom_blur", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_zoom_blur->changed = avfx_warmup_cvar_changed_;
     /* HDR auto-exposure (TZ 2026-06-10): toggling the feature mid-session
      * re-runs the warmup so the meter/downsample programs never lazy-compile
      * during gameplay. */

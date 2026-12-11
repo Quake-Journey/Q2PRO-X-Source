@@ -2489,6 +2489,11 @@ begin g_zoom_crosshair_design
     range --q2prox --live --precision 1 --name-ru "Интенсивность дрожания" --status "Maximum HUD displacement at full hitbox overlap. Zero turns shaking off." --status-ru "Максимальное смещение при полном перекрытии хитбокса. Ноль выключает дрожание." "Shake intensity" cl_zoom_ch_target_shake 0 8 0.1
     toggle --q2prox --live --name-ru "Инверсия цвета на модели" --items-ru "Нет|Да" --status "Invert the visible opponent color under each part of the reticle." --status-ru "Каждый участок прицела принимает цвет, обратный видимой части модели под ним." "Invert model color" cl_zoom_ch_target_invert
     blank
+    section --name-ru "Размытие при зуме" "Zoom blur"
+    toggle --q2prox --live --name-ru "Размывать края при зуме" --items-ru "Нет|Да" --status "Keep the area around the sight clear and soften the periphery while zooming." --status-ru "При зуме оставляет область вокруг прицела чёткой и плавно размывает изображение по краям." "Blur edges while zooming" cl_zoom_blur
+    range --q2prox --live --show-if "cl_zoom_blur 1" --precision 0 --name-ru "Радиус чёткой области, %" --status "Percent of half the shorter side of the view. The whole reticle always stays inside." --status-ru "Процент от половины меньшей стороны экрана. Весь прицел всегда остаётся внутри." "Clear radius, %" cl_zoom_blur_radius 0 100 1
+    range --q2prox --live --show-if "cl_zoom_blur 1" --precision 0 --name-ru "Интенсивность размытия, %" --status "Maximum blur at the outer edges of the view." --status-ru "Сила размытия у внешних краёв изображения." "Blur strength, %" cl_zoom_blur_strength 0 100 1
+    blank
     section --name-ru "Другой прицел" "Other crosshair"
     action --q2prox --name-ru "Настройки обычного прицела..." --status "Adjust the sight used outside zoom." --status-ru "Настроить прицел, который виден без зума." "Normal crosshair settings..." pushmenu g_interface_crosshair
 end
@@ -2676,6 +2681,11 @@ begin q2prox_mouse
     range --live --precision 2 --status "Zoom in/out duration (sec); 0 = instant. FOV and sensitivity share one transition so they never desync." --status-ru "Длительность зума туда/обратно (сек); 0 = мгновенно. FOV и чувствительность идут одним переходом и не рассинхронизируются." --name-ru "Время зума" "Zoom time" cl_zoom_time 0 1.0 0.05
     blank
     toggle --live --status "Also hold +speed while +zoom is held (walk while zoomed). Off by default." --status-ru "При удержании +zoom также удерживать +speed (ходьба при зуме). По умолчанию выкл." --name-ru "Ходьба при зуме" --items-ru "Нет|Да" "Walk while zoomed" cl_zoom_walk
+    blank
+    section --name-ru "Размытие при зуме" "Zoom blur"
+    toggle --q2prox --live --name-ru "Размывать края при зуме" --items-ru "Нет|Да" --status "Keep the area around the sight clear and soften the periphery while zooming." --status-ru "При зуме оставляет область вокруг прицела чёткой и плавно размывает изображение по краям." "Blur edges while zooming" cl_zoom_blur
+    range --q2prox --live --show-if "cl_zoom_blur 1" --precision 0 --name-ru "Радиус чёткой области, %" --status "Percent of half the shorter side of the view. The whole reticle always stays inside." --status-ru "Процент от половины меньшей стороны экрана. Весь прицел всегда остаётся внутри." "Clear radius, %" cl_zoom_blur_radius 0 100 1
+    range --q2prox --live --show-if "cl_zoom_blur 1" --precision 0 --name-ru "Интенсивность размытия, %" --status "Maximum blur at the outer edges of the view." --status-ru "Сила размытия у внешних краёв изображения." "Blur strength, %" cl_zoom_blur_strength 0 100 1
     blank
     section --name-ru "Зум-прицел" "Zoom crosshair"
     toggle --live --status "Swap to the zoom crosshair below while zoomed; off keeps your normal crosshair." --status-ru "При зуме переключаться на зум-прицел ниже; выкл — остаётся обычный прицел." --name-ru "Зум-прицел" --items-ru "Нет|Да" "Zoom crosshair" cl_zoom_crosshair_enable

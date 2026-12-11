@@ -150,6 +150,11 @@ static void write_header(sizebuf_t *buf, glStateBits_t bits)
 
     if (gl_config.ver_es) {
         GLSL(precision mediump float;)
+        if ((bits & GLS_BLUR_MASK) == GLS_BLUR_ZOOM) {
+            // Pixel-space distances on ultrawide views and FP16 scene samples.
+            GLSL(precision highp float;)
+            GLSL(precision highp sampler2D;)
+        }
         if (bits & GLS_MESH_ANY)
             GLSL(precision mediump int;)
 
@@ -6509,7 +6514,25 @@ static void write_fragment_shader(sizebuf_t *buf, glStateBits_t bits)
     if (bits & GLS_AVFX_MODEL_MIRROR)
         GLSL(uniform sampler2D u_avfx_model_mirror;)
 
-    if (bits & GLS_BLUR_GAUSS)
+    if ((bits & GLS_BLUR_MASK) == GLS_BLUR_ZOOM) {
+        GLSL(
+            vec4 blur(sampler2D src, vec2 tc, vec2 center) {
+                vec2 size = vec2(textureSize(src, 0));
+                float distance_px = length(tc * size - center);
+                float radius = u_fog_color.z;
+                if (distance_px <= radius)
+                    discard;
+                float side = min(size.x, size.y);
+                float falloff = smoothstep(radius, max(0.55 * side, radius + 0.20 * side), distance_px);
+                float spread = side * 0.012 * u_fog_color.w * falloff;
+                float lod = log2(1.0 + spread);
+                vec2 d = vec2(0.35 * spread) / size;
+                return 0.25 * (textureLod(src, tc + d, lod) + textureLod(src, tc - d, lod)
+                             + textureLod(src, tc + vec2(d.x, -d.y), lod)
+                             + textureLod(src, tc + vec2(-d.x, d.y), lod));
+            }
+        )
+    } else if (bits & GLS_BLUR_GAUSS)
         write_gaussian_blur(buf);
     else if (bits & GLS_BLUR_BOX)
         write_box_blur(buf);
@@ -19071,7 +19094,7 @@ static void shader_update_blur(void)
     uint32_t map_size = HashMap_Size(gl_static.programs);
     for (int i = 0; i < map_size; i++) {
         glStateBits_t *bits = HashMap_GetKey(glStateBits_t, gl_static.programs, i);
-        if (*bits & GLS_BLUR_GAUSS) {
+        if ((*bits & GLS_BLUR_MASK) == GLS_BLUR_GAUSS) {
             GLuint *prog = HashMap_GetValue(GLuint, gl_static.programs, i);
             qglDeleteProgram(*prog);
             *prog = create_and_use_program(*bits);

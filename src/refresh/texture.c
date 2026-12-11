@@ -2127,6 +2127,7 @@ void GL_InitImages(void)
     lightscale = !(gl_gamma->value == 1.0f && (gl_static.use_shaders || gl_intensity->value == 1.0f));
 
     qglGenTextures(NUM_AUTO_TEXTURES, gl_static.texnums);
+    gl_static.zoom_blur_width = gl_static.zoom_blur_height = 0;
     GL_ResetCrosshairCache();
     qglGenTextures(LM_MAX_LIGHTMAPS, lm.texnums);
 

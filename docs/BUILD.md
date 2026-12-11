@@ -54,9 +54,9 @@ unpacked files.
 5. builds the optional client updater with the Windows .NET Framework 4.x C# compiler;
 6. assembles `dist\` with `tools/assemble_dist.py` from
    `tools/runtime_layout.json`; every non-built file is checked against the
-   accepted 1.6.1 HF3 distribution.
+   accepted 1.6.1 HF4 distribution.
 
-The visible version is `Q2PRO-X 1.6.1 HF3 by ly, <build date>`; the date is the
+The visible version is `Q2PRO-X 1.6.1 HF4 by ly, <build date>`; the date is the
 configure date.
 
 ## Running

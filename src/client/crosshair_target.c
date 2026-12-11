@@ -28,6 +28,11 @@ void CH_InitTargets(void)
     draw_entities=Cvar_FindVar("gl_drawentities");
 }
 
+float CH_MaxTargetShake(bool zoom)
+{
+    return Q_clipf(settings[zoom].shake->value, 0, 8);
+}
+
 bool CH_TargetEnabled(bool zoom)
 {
     return settings[zoom].shake && (settings[zoom].shake->value>0 || settings[zoom].invert->integer);
@@ -133,7 +138,7 @@ void CH_BeginTarget(bool zoom, const crosshair_sample_t *s,int center_x,int cent
 {
     if (!draw_entities) draw_entities=Cvar_FindVar("gl_drawentities");
     const target_settings_t *opt=&settings[zoom];
-    float amplitude=Q_clipf(opt->shake->value,0,8);
+    float amplitude=CH_MaxTargetShake(zoom);
     bool inverse=opt->invert->integer!=0;
     if ((!amplitude && !inverse) || !s->style || !((color_t){.u32=s->color}).u8[3] || !cl.bsp || !cl.frame.valid ||
         !cl.refdef.width || !cl.refdef.height || (draw_entities && !draw_entities->integer)) return;

@@ -342,6 +342,7 @@ void CH_InitDesigns(void);
 void CH_InitTargets(void);
 void CH_ShutdownTargets(void);
 bool CH_TargetEnabled(bool zoom);
+float CH_MaxTargetShake(bool zoom);
 void CH_BeginTarget(bool zoom, const crosshair_sample_t *sample, int center_x, int center_y);
 bool CH_DesignEnabled(bool zoom);
 void CH_SetDesignSample(bool zoom, float scale, crosshair_sample_t *sample);

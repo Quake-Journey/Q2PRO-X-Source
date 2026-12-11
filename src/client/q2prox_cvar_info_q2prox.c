@@ -3220,6 +3220,12 @@ const q2prox_cvar_info_t q2prox_cvar_info_q2prox[] = {
       "Стиль прицела при зуме. Семантика идентична базовому cvar'у `crosshair` (0=нет, 1=крест, 2=точка, 3=угол) — загружает `pics/chN.pcx`. Опрашивается только при cl_zoom_crosshair_enable = 1 и удерживаемом +zoom; иначе рисуется базовый прицел. Значение 0 ничего не рисует в качестве прицела во время зума (чистый scoping), при этом hit-marker-оверлей при попадании остаётся — фидбек попаданий не зависит от reticle'а.",
       "0=нет | 1=крест | 2=точка | 3=угол" },
 
+    { "cl_zoom_blur", "Blur the edges of the world view while zooming. The reticle and HUD stay sharp. Maximum responsiveness suppresses the effect.", "0=off (default) | 1=on", QX,
+      "Размывает края игрового изображения при зуме. Прицел и HUD остаются чёткими. В режиме максимальной отзывчивости эффект отключается.", "0=выкл. (по умолчанию) | 1=вкл." },
+    { "cl_zoom_blur_radius", "Radius of the clear circle as a percentage of half the shorter view dimension. The circle always covers the reticle.", "0..100 (default 30)", QX,
+      "Радиус чёткого круга в процентах от половины меньшей стороны игрового вида. Весь прицел помещается в чёткой области.", "0..100 (по умолчанию 30)" },
+    { "cl_zoom_blur_strength", "Maximum blur at the periphery, in percent. Blur fades toward the clear circle and follows the zoom transition.", "0..100 (default 65)", QX,
+      "Интенсивность размытия на периферии в процентах. Эффект плавно убывает к чёткому кругу и следует за переходом зума.", "0..100 (по умолчанию 65)" },
     { "cl_zoom_ch_scale",
       "Scale of the zoom crosshair image, in the same units as ch_scale. Computed into a parallel width/height cache via an R_GetPicSize + Q_rint pass when the cvar changes — no per-frame cost at draw time. Only has visible effect when cl_zoom_crosshair_enable = 1 and +zoom is held. Menu range 0.25..10.0, step 0.1.",
       "0.25..10.0 (default 1.0 = native pic size; menu step 0.1)",

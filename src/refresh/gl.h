@@ -69,7 +69,8 @@ typedef struct crosshair_image_s {
 #define CROSSHAIR_TEXTURES      3   // normal, zoom and frozen menu comparison
 #define TEXNUM_CROSSHAIR(i)     AUTO_TEX(25 + (i))
 #define TEXNUM_CROSSHAIR_INVERT(i) AUTO_TEX(25 + CROSSHAIR_TEXTURES + (i))
-#define NUM_AUTO_TEXTURES       (25 + 2 * CROSSHAIR_TEXTURES)
+#define TEXNUM_ZOOM_BLUR        AUTO_TEX(25 + 2 * CROSSHAIR_TEXTURES)
+#define NUM_AUTO_TEXTURES       (26 + 2 * CROSSHAIR_TEXTURES)
 #define AUTO_TEX(n)             gl_static.texnums[n]
 
 #define TEXNUM_DEFAULT          AUTO_TEX(0)
@@ -158,7 +159,8 @@ typedef struct crosshair_image_s {
 #define TEXNUM_PP_MIRROR_MODEL       AUTO_TEX(23) /* independent dynamic/model colour */
 #define TEXNUM_PP_MIRROR_MODEL_BLOOM AUTO_TEX(24) /* independent dynamic/model bloom */
 // framebuffers
-#define FBO_COUNT   14
+#define FBO_COUNT   15
+#define FBO_ZOOM_BLUR gl_static.framebuffers[14]
 #define FBO_SCENE     gl_static.framebuffers[0]
 #define FBO_BLUR_0    gl_static.framebuffers[1]
 #define FBO_BLUR_1    gl_static.framebuffers[2]
@@ -252,6 +254,7 @@ typedef struct {
     GLuint          renderbuffer;
     GLuint          mirror_renderbuffer;   /* TZ 2026-06-24: depth for FBO_MODEL_MIRROR */
     GLuint          framebuffers[FBO_COUNT];
+    int             zoom_blur_width, zoom_blur_height;
     GLuint          uniform_buffer;
 #if USE_MD5
     GLuint          skeleton_buffer;
@@ -1895,6 +1898,8 @@ bool GL_IsGeoRoundFace(const mface_t *face);
 #define GLS_MESH_MASK           (GLS_MESH_ANY | GLS_MESH_LERP | GLS_MESH_SHELL | GLS_MESH_SHADE | GLS_MESH_VIS_INSTANCED | GLS_MESH_PART_TINT)
 #define GLS_BLOOM_MASK          (GLS_BLOOM_GENERATE | GLS_BLOOM_OUTPUT | GLS_BLOOM_SHELL)
 #define GLS_BLUR_MASK           (GLS_BLUR_GAUSS | GLS_BLUR_BOX)
+// The two blur bits encode three mutually exclusive filters.
+#define GLS_BLUR_ZOOM           (GLS_BLUR_GAUSS | GLS_BLUR_BOX)
 #define GLS_SHADER_MASK         (GLS_ALPHATEST_ENABLE | GLS_TEXTURE_REPLACE | GLS_SCROLL_ENABLE | \
                                  GLS_LIGHTMAP_ENABLE | GLS_WARP_ENABLE | GLS_INTENSITY_ENABLE | \
                                  GLS_GLOWMAP_ENABLE | GLS_SKY_MASK | GLS_DEFAULT_FLARE | GLS_MESH_MASK | \
