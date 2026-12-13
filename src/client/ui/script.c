@@ -790,6 +790,7 @@ static void Parse_Bind(menuFrameWork_t *menu)
 {
     static const cmd_option_t o_bind[] = {
         { "s:", "status" },
+        { "H:", "show-if" },
         { "R:", "status-ru" },
         { "N:", "name-ru" },
         { "S:", "altstatus" },
@@ -805,6 +806,7 @@ static void Parse_Bind(menuFrameWork_t *menu)
         { NULL }
     };
     menuKeybind_t *k;
+    const char *show_if = NULL;
     bool q2prox = false;
     const char *status = "Press Enter to change, Backspace to clear";
     const char *status_ru = NULL;
@@ -815,6 +817,9 @@ static void Parse_Bind(menuFrameWork_t *menu)
 
     while ((c = Cmd_ParseOptions(o_bind)) != -1) {
         switch (c) {
+        case 'H':
+            show_if = cmd_optarg;
+            break;
         case 's':
             status = cmd_optarg;
             break;
@@ -857,6 +862,7 @@ static void Parse_Bind(menuFrameWork_t *menu)
     if (altstatus_ru)
         k->altstatus_ru = UI_CopyString(altstatus_ru);
     apply_q2prox_flags(&k->generic, q2prox, false);
+    apply_show_if(&k->generic, show_if);
 
     Menu_AddItem(menu, k);
 }

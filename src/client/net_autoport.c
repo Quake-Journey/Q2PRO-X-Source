@@ -71,6 +71,7 @@
  */
 
 #include "client.h"
+#include "arena_hud.h"
 #include "net_autoport.h"
 #include "network_god.h"
 #include "server_timing.h"
@@ -1321,6 +1322,8 @@ void NetAutoPort_DrawIndicator(int hud_width, int hud_height, qhandle_t font)
     int x2 = (hud_width - l2 * CONCHAR_WIDTH) / 2;
     int y1 = CONCHAR_HEIGHT;
     int y2 = y1 + CONCHAR_HEIGHT;
+    AH_PickBox(AH_AUTOPORT,(vrect_t){min(x1,x2),y1,max(l1,l2)*CONCHAR_WIDTH,2*CONCHAR_HEIGHT},
+               hud_width,hud_height);
 
     /* Q2PRO-X 2026-04-26 Phase 3 (partial): trusted local status text
      * — both lines are locally formatted ("AUTO-PORT SCAN n/total",

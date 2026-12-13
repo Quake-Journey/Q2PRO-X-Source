@@ -186,7 +186,10 @@ static int draw_byte(custom_font_role_t role, int x, int y, int byte, int out_w,
         atlas_h = IFACE_ISKRA_SQUARE_ATLAS_H;
     }
     if (!atlas) {
-        R_DrawChar(x, y, 0, byte, fallback_font);
+        if (role==CUSTOM_FONT_LOADOUT)
+            R_DrawCharStretch(x,y,out_w,out_h,0,byte,fallback_font);
+        else
+            R_DrawChar(x, y, 0, byte, fallback_font);
         return out_w;
     }
     int b = byte & 0xFF;

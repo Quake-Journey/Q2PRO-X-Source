@@ -144,6 +144,32 @@ static inline void GL_StretchPic_(
     tess.numindices += 6;
 }
 
+// The preview camera looks down +X. Use the same materials, geometry
+// and vertex alpha as the world pass, without starting a second 3D frame.
+void R_DrawTrailPreview(const trail_quad_t *quads,int count,float cx,float cy,float scale)
+{
+    if (count<=0) return;
+    // The book records axis-aligned pictures for a later page turn. The
+    // animated quads belong on the live page only. Never record the 1x1
+    // placeholders used to reserve vertices, or skip drawing the live page.
+    bool capture=leaf_capture;
+    leaf_capture=false;
+    GL_TrailTexture();
+    for (int i=0;i<count;i++) {
+        const trail_quad_t *q=quads+i;
+        float uv[4];
+        GL_TrailUV(q->tile,uv);
+        GL_StretchPic_(0,0,1,1,uv[0],uv[1],uv[2],uv[3],q->color.u32,TEXNUM_TRAIL,IF_TRANSPARENT);
+        float *v=tess.vertices+(tess.numverts-4)*5;
+        for (int j=0;j<4;j++,v+=5) {
+            float k=scale*300.f/max(60.f,q->pos[j][0]);
+            v[0]=cx-k*q->pos[j][1];
+            v[1]=cy-k*q->pos[j][2];
+        }
+    }
+    leaf_capture=capture;
+}
+
 // Project a piecewise curved sheet. Each strip has two 3D edge points;
 // perspective changes the glyph height across a turn. The fold uses a
 // central crease and two rigid faces lit at different angles.
@@ -540,6 +566,118 @@ void R_DrawStretchPicUV(float x, float y, float w, float h,
     const image_t *image = IMG_ForHandle(pic);
 
     GL_StretchPic(x, y, w, h, s1, t1, s2, t2, draw.colors[0].u32, image);
+}
+
+// Bold, tabular HUD numerals. Coordinates are fractions of the cap height.
+// Bake the distance contours once, then use the same filtered path for the
+// digits, the two status marks and the pickup illustrations.
+static float arena_box(float x, float y, float l, float t, float r, float b, float radius)
+{
+    float dx = fabsf(x - (l+r)*.5f) - .5f*(r-l) + radius;
+    float dy = fabsf(y - (t+b)*.5f) - .5f*(b-t) + radius;
+    return hypotf(max(dx,0), max(dy,0)) + min(max(dx,dy),0) - radius;
+}
+
+static float arena_digit(int g, float x, float y)
+{
+    float outer = arena_box(x,y,0,0,1,1,.28f);
+    float upper = arena_box(x,y,.23f,.18f,.77f,.41f,.085f);
+    float lower = arena_box(x,y,.23f,.59f,.77f,.82f,.085f);
+    float d, a, b;
+    switch (g) {
+    case 0: return max(outer,-arena_box(x,y,.24f,.20f,.76f,.80f,.12f));
+    case 1:
+        return min(arena_box(x,y,.42f,0,.68f,1,.025f),
+                   max(arena_box(x,y,.12f,0,.47f,.36f,.023f),fabsf(y+.52f*x-.32f)-.104f));
+    case 2:
+    case 3:
+    case 5:
+        if (g==5) y=1-y;
+        // Open bowls with square terminals, joined along the centre bar.
+        a = max(arena_box(x,y,0,0,1,.595f,.236f), -arena_box(x,y,.23f,.18f,.77f,.41f,.085f));
+        a = max(a,-arena_box(x,y,-.1f,.30f,.50f,.49f,0));
+        if (g==3) {
+            b = max(arena_box(x,y,0,.41f,1,1,.236f),-lower);
+            b = max(b,-arena_box(x,y,-.1f,.50f,.5f,.70f,0));
+            return max(min(a,b), -arena_box(x,y,-.1f,.28f,.27f,.72f,0));
+        }
+        b = max(arena_box(x,y,0,.41f,1,1,.21f),
+                -arena_box(x,y,.236f,.596f,1.15f,.84f,.06f));
+        b = max(b,x-.75f);
+        return min(min(a,b),arena_box(x,y,0,.806f,1,1,.018f));
+    case 4:
+        d = max(arena_box(x,y,0,0,.65f,.7f,0),fabsf(.91f*x+.67f*y-.50f)-.116f);
+        return min(d,min(arena_box(x,y,0,.57f,1,.77f,.02f),arena_box(x,y,.61f,0,.854f,1,.018f)));
+    case 6: case 9:
+        if (g==9) { x=1-x; y=1-y; }
+        d = max(outer, -arena_box(x,y,.24f,.19f,1.16f,.405f,.068f));
+        d = min(d,arena_box(x,y,.63f,.12f,.963f,.266f,.065f));
+        return max(d,-arena_box(x,y,.235f,.585f,.765f,.81f,.08f));
+    case 7:
+        d = max(arena_box(x,y,.1f,.12f,1,1,.01f),fabsf(x+.61f*y-.964f)-.138f);
+        return min(d,arena_box(x,y,0,0,1,.201f,.018f));
+    case 8:
+        d = min(arena_box(x,y,.035f,0,.965f,.59f,.245f),arena_box(x,y,0,.406f,1,1,.244f));
+        return max(d,-min(upper,lower));
+    case 10: return arena_box(x,y,.12f,.405f,.88f,.595f,.04f);
+    case 11: // infinite ammunition
+        x = fabsf(x-.5f);
+        return fabsf(hypotf(x-.234f, (y-.5f)*.86f)-.181f)-.066f;
+    case 12: // health
+        return min(arena_box(x,y,0,.324f,1,.676f,.042f),arena_box(x,y,.324f,0,.676f,1,.042f));
+    case 13: // armour
+        x = fabsf(x-.5f);
+        d = max(max(x-.46f, .29f*x-y), y+.85f*x-1);
+        return max(d, -max(max(x-.298f, .29f*x+.19f-y), y+.85f*x-.777f));
+    case 15: // hand grenade
+        a = fabsf(hypotf(x-.60f,y-.149f)-.104f)-.04f;
+        b = arena_box(x,y,.324f,.155f,.568f,.35f,.036f);
+        d = arena_box(x,y,.149f,.273f,.851f,.994f,.249f);
+        d = max(d, -arena_box(x,y,.16f,.46f,.84f,.53f,.028f));
+        d = max(d, -arena_box(x,y,.16f,.70f,.84f,.77f,.028f));
+        return min(min(a,b),d);
+    default: // starting energy weapon
+        a = max(max(y-.57f,.07f-y),max(.04f-x-.93f*(y-.57f),x+.62f*y-.8f));
+        b = max(max(.43f-y,y-.95f),max(.44f-x+.62f*(.43f-y),x+.93f*y-1.32f));
+        return min(a,b);
+    }
+}
+
+qhandle_t R_ArenaMarks(void)
+{
+    const char *name = "hud/arena-marks";
+    qhandle_t cached = IMG_FindPickupIcon(name);
+    if (cached) return cached;
+    enum { CELL = 96, WIDTH = 8*CELL, HEIGHT = 2*CELL };
+    byte *data = Z_Mallocz(WIDTH * HEIGHT * 4);
+    for (int g = 0; g < 16; g++) {
+        for (int j = 0; j < CELL; j++) for (int i = 0; i < CELL; i++) {
+            byte *p = data + 4*((j + g/8*CELL)*WIDTH + i + g%8*CELL);
+            float d = arena_digit(g,(i-7.5f)/80,(j-7.5f)/80);
+            p[0] = p[1] = p[2] = 255;
+            p[3] = Q_rint(Q_clipf(.5f - d*80,0,1)*255);
+        }
+    }
+    GL_Flush2D();
+    cached = IMG_CreatePickupIcon(name,data,WIDTH,HEIGHT);
+    Z_Free(data);
+    return cached;
+}
+
+void R_DrawArenaIcon(qhandle_t pic, int glyph, float x, float y, float w, float h)
+{
+    if (!pic || w <= 0 || h <= 0) return;
+    const image_t *image = IMG_ForHandle(pic);
+    float s=0, t=0, u=1, v=1;
+    if (glyph >= 0) {
+        s = (glyph%8 + 0.5f/96)/8;
+        t = (glyph/8 + 0.5f/96)/2;
+        u = s + 95.f/768;
+        v = t + 95.f/192;
+    }
+    GL_StretchPic_(x,y,w,h,s,t,u,v,draw.colors[0].u32,
+                   image->icon_smooth[glyph == -2] ? image->icon_smooth[glyph == -2] : image->texnum,
+                   IF_TRANSPARENT);
 }
 
 void R_DrawKeepAspectPic(int x, int y, int w, int h, qhandle_t pic)

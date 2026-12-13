@@ -629,6 +629,7 @@ static void cb_build_entries(void)
 void CB_Shutdown(void)
 {
     CBQ_Clear(&cb_query);
+    CBS_Shutdown();
     CBR_Shutdown();
     Z_Free(cb_entries); Z_Free(cb_sorted); Z_Free(cb_cmd_rows);
     cb_entries = NULL; cb_sorted = NULL; cb_cmd_rows = NULL;
@@ -1064,6 +1065,7 @@ static cb_view_kind_t cb_category_for_entry(const q2prox_cvar_info_t *e)
     if (cb_name_eq(n, "cl_rail"))             return CB_VIEW_VISUAL;
     if (cb_name_eq(n, "cl_noglow"))           return CB_VIEW_VISUAL;
     if (cb_name_eq(n, "cl_particles"))        return CB_VIEW_VISUAL;
+    if (cb_name_eq(n, "cl_bullet_impact_smoke")) return CB_VIEW_VISUAL;
     if (cb_name_eq(n, "cl_blend"))            return CB_VIEW_VISUAL;
     if (cb_name_eq(n, "cl_own_blood"))        return CB_VIEW_VISUAL;
 

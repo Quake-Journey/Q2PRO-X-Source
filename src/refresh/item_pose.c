@@ -10,12 +10,10 @@
  *      the pose:
  *      lift plus a vertical scale about the lowest point of the resting
  *      model, horizontal 1/sqrt;
- *   3. visibility, the PO's rule (2026-11-01, «как с bloom … если предмет
- *      виден в BSP — это то, что мы видим», «видимость с текущей точки», «без
- *      сложной логики, сажающей FPS»): the pickup animates while the map's
- *      visibility from where the eye stands (the PVS the world draw uses,
- *      whatever way the eye looks) holds any leaf its hop can occupy;
- *   4. ease the pose in and out over IP_EASE_SEC, so a pickup never jumps,
+ *   3. test the ordinary mesh from the current eye, using the map PVS,
+ *      area bits, solid world and all drawn brush models. A hop, an enlarged
+ *      shell or a symbol cannot establish visibility;
+ *   4. ease in over IP_EASE_SEC, drop immediately on loss of visibility,
  *      and write the same result into every record of that id: the base
  *      draw, its shell, highlights, glow, shadow and reflections draw one pose.
  */
@@ -27,11 +25,11 @@
 #include "item_pose.h"
 
 #define IP_MAX_IDS          128     /* pickups resolved per frame */
-#define IP_EASE_SEC         0.25f   /* ease in and out */
+#define IP_EASE_SEC         0.25f   /* ease in only */
 #define IP_CEILING_GAP      0.25f   /* the hop stops this far below a ceiling */
 #define IP_MAX_TILT         0.5f    /* degrees of pitch / roll still upright */
 #define IP_MAX_LEAFS        64
-#define IP_MAX_BRUSHES      256     /* drawn doors, lifts, trains per frame */
+#define IP_MAX_BRUSHES      MAX_ENTITIES     /* drawn doors, lifts, trains per frame */
 
 /* What a hop may not rise into: every drawn brush (area portals and clip
  * brushes are never drawn). */
@@ -215,6 +213,50 @@ static bool ip_frame_bounds(const entity_t *e, const model_t *model, vec3_t b[2]
     return true;
 }
 
+// The map entity is a pivot, not the visible center. A pickup can be
+// suspended above it (rotating weapons), or rest below it (ammo). Keep
+// yaw out of a camera-facing symbol, but use the real pose, including
+// the hop already applied to origin and the stretch about this pivot.
+bool R_ItemSymbolRect(const entity_t *e, vec3_t center, float *half_w, float *half_h)
+{
+    if (!e->item_symbol_visible || !e->item_symbol || !e->model || (e->model & BIT(31))) return false;
+    const model_t *model=MOD_ForHandle(e->model);
+    if (!model || model->type!=MOD_ALIAS || model->numframes<1) return false;
+    const image_t *image=IMG_ForHandle(e->item_symbol);
+    if (!image->width || !image->height) return false;
+    vec3_t bounds[2];
+    if (!ip_frame_bounds(e,model,bounds)) {
+        const maliasframe_t *fr=&model->frames[ip_frame_index(model,e->frame)];
+        VectorCopy(fr->bounds[0],bounds[0]);
+        VectorCopy(fr->bounds[1],bounds[1]);
+    }
+    const float s=e->scale>0 ? e->scale : 1;
+    const float v=e->item_pose.vscale>0 ? e->item_pose.vscale : 1;
+    // Bound padding compensation for replacement artwork with sparse alpha.
+    const float span = image->icon_span > 0 ? max(image->icon_span, 0.5f) : 1;
+    const float unit = .5f * s * e->item_symbol_size / (max(image->width, image->height) * span);
+    *half_w=image->width*unit/sqrtf(v);
+    *half_h=image->height*unit*v;
+    VectorCopy(e->origin,center);
+    center[2]+=.5f*(bounds[0][2]+bounds[1][2])*s*v;
+    // At large sizes avoid cutting the bottom off against the supporting
+    // floor. Preserve the same lift throughout a hop, even for ammo boxes.
+    if (*half_h>.5f*(bounds[1][2]-bounds[0][2])*s*v) {
+        float bottom=e->origin[2]+bounds[0][2]*s*v;
+        if (bounds[0][2]>-15 && gl_static.world.cache) {
+            trace_t tr;
+            vec3_t end;
+            VectorCopy(center,end);
+            end[2]-=*half_h+.25f;
+            CM_BoxTrace(&tr,center,end,vec3_origin,vec3_origin,gl_static.world.cache->nodes,
+                        MASK_SOLID,glr.fd.extended);
+            if (!tr.startsolid) bottom=min(bottom,tr.endpos[2]);
+        }
+        center[2]=max(center[2],bottom+*half_h+.25f);
+    }
+    return true;
+}
+
 static r_item_pose_result_t ip_measure(const entity_t *e, float *radius, float *zmin, float *zmax,
                                        vec3_t mb[2])
 {
@@ -387,6 +429,58 @@ static void ip_build_brushes(void)
     }
 }
 
+static bool ip_point_visible(const ip_pvs_t *pvs, const vec3_t point)
+{
+    const bsp_t *world = gl_static.world.cache;
+    const mleaf_t *leaf = BSP_PointLeaf(world->nodes, point);
+    const float *eye = glr.fd.vieworg;
+    trace_t tr;
+
+    if ((leaf->contents[0] & CONTENTS_SOLID) ||
+        (!pvs->all && (leaf->cluster < 0 || !Q_IsBitSet(pvs->row.b, leaf->cluster))) ||
+        (glr.fd.areabits && !Q_IsBitSet(glr.fd.areabits, leaf->area)))
+        return false;
+
+    CM_BoxTrace(&tr, eye, point, vec3_origin, vec3_origin, world->nodes,
+                MASK_SOLID, glr.fd.extended);
+    if (tr.startsolid || tr.allsolid || tr.fraction < 1)
+        return false;
+
+    for (int i = 0; i < ip_num_brushes; i++) {
+        const ip_brush_t *b = &ip_brushes[i];
+        if (b->absmax[0] < min(eye[0], point[0]) || b->absmin[0] > max(eye[0], point[0]) ||
+            b->absmax[1] < min(eye[1], point[1]) || b->absmin[1] > max(eye[1], point[1]) ||
+            b->absmax[2] < min(eye[2], point[2]) || b->absmin[2] > max(eye[2], point[2]))
+            continue;
+        CM_TransformedBoxTrace(&tr, eye, point, vec3_origin, vec3_origin,
+                               b->headnode, MASK_SOLID, b->origin, b->angles, glr.fd.extended);
+        if (tr.startsolid || tr.allsolid || tr.fraction < 1)
+            return false;
+    }
+    return true;
+}
+
+static bool ip_base_visible(const entity_t *e, const ip_pvs_t *pvs)
+{
+    item_surface_t surface;
+    entity_t base = *e;
+    // A paused frame can already contain the preceding render's resolved hop.
+    if (base.item_pose.id) {
+        base.origin[2] = base.item_pose.oz;
+        base.oldorigin[2] = base.item_pose.ooz;
+        memset(&base.item_pose, 0, sizeof(base.item_pose));
+    }
+    if (base.cull_scale > 0 && base.scale > base.cull_scale)
+        base.scale = base.cull_scale;
+    base.item_symbol = 0;
+    if (!R_ItemBaseSurface(&base, &surface))
+        return false;
+    for (int i = 0; i < (int)q_countof(surface.point); i++)
+        if (ip_point_visible(pvs, surface.point[i]))
+            return true;
+    return false;
+}
+
 /* The box the transformed trace sweeps: axis-aligned in the brush's own space,
  * so a rotated brush gets a square (a cube when tilted) that holds the box at
  * any angle. */
@@ -537,6 +631,7 @@ static void ip_build(ip_slot_t *slot, float relief)
 
 static void ip_apply_record(r_item_pose_t *p, vec3_t origin, vec3_t oldorigin, const ip_slot_t *slot)
 {
+    p->occluded = !slot || slot->result == R_ITEM_POSE_V_HIDDEN;
     if (slot && slot->applied_vscale > 0) {
         p->vscale = slot->applied_vscale;
         p->dz = slot->applied_dz;
@@ -572,6 +667,8 @@ void R_ItemPose_ResolveFrame(void)
         ip_frame = 1;
     ip_num_slots = 0;
 
+    ip_eye_pvs(glr.fd.vieworg, &pvs);
+    ip_build_brushes();
     dt = glr.fd.time - ip_last_time;
     if (ip_last_world != gl_static.world.cache || dt < 0 || dt > 1) {
         ip_reset_history();
@@ -582,6 +679,8 @@ void R_ItemPose_ResolveFrame(void)
         entity_t *e = &glr.fd.entities[i];
         ip_slot_t *slot;
 
+        if (e->item_symbol)
+            e->item_symbol_visible = ip_base_visible(e, &pvs);
         if (!e->item_pose.id)
             continue;
         ip_last.records++;
@@ -601,8 +700,6 @@ void R_ItemPose_ResolveFrame(void)
     relief = Q2PX_BspTess_MaxSolidOutwardDisplacement();
     if (!(relief > 0))
         relief = 0;
-    ip_eye_pvs(glr.fd.vieworg, &pvs);
-    ip_build_brushes();
 
     for (int i = 0; i < ip_num_slots; i++) {
         ip_slot_t *slot = &ip_slots[i];
@@ -613,18 +710,19 @@ void R_ItemPose_ResolveFrame(void)
             ip_build(slot, relief);
             if (slot->ceiling)
                 ip_last.ceiling_limited++;
-            if (slot->measured && !ip_in_pvs(&pvs, (const vec3_t *)slot->env))
+            const entity_t *e = slot->primary;
+            if (slot->measured && (!ip_in_pvs(&pvs, (const vec3_t *)slot->env) ||
+                !(e->item_symbol ? e->item_symbol_visible : ip_base_visible(e, &pvs))))
                 slot->result = R_ITEM_POSE_V_HIDDEN;
         }
 
-        /* Ease in while seen, out when not: never a jump.  A pickup whose pose
-         * cannot be built returns to the ordinary pose at once. */
-        if (slot->measured) {
+        // Never ease a previously visible hop through a new occluder.
+        if (slot->measured && slot->result == R_ITEM_POSE_PERMITTED) {
             const float step = dt / IP_EASE_SEC;
             b = ip_blend[id];
             if (ip_seen_time[id] < ip_last_time - 0.0005f)
                 b = 0;                              /* absent last frame: start over */
-            b = slot->result == R_ITEM_POSE_PERMITTED ? min(1.0f, b + step) : max(0.0f, b - step);
+            b = min(1.0f, b + step);
         }
         ip_blend[id] = b;
         ip_seen_time[id] = glr.fd.time;

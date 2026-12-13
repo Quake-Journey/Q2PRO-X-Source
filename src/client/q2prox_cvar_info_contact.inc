@@ -6,10 +6,10 @@
  */
 
     { "cl_avfx_contact",
-      "Master switch for the whole Player Contact layer: blood on living opponents, sprays and fountains, stains and pools on the world, corpse leakage, BFG vaporization and weapon-specific impact marks. It is a child of the AVFX master, so cl_avfx 0 switches everything here off as well. Off means exactly zero work: no queueing, no attribution, no traces, no ticks, no particles, no marks and no shader submits.",
+      "Show AVFX blood, stains, debris and impact marks. Requires AVFX. Turning this off preserves your settings. To hide ordinary bullet smoke, turn off Bullet impact smoke under Standard particles.",
       "0=off | 1=on (default)",
       QX,
-      "Главный выключатель всего слоя контактных эффектов: кровь на живых противниках, брызги и фонтаны, пятна и лужи на мире, вытекание из ран у трупов, испарение от BFG и следы попаданий, зависящие от оружия. Это потомок мастера AVFX, поэтому cl_avfx 0 выключает и всё здесь. При выключении не выполняется ровно никакой работы: ни очередей, ни атрибуции, ни трассировок, ни тиков, ни частиц, ни следов, ни шейдеров.",
+      "Включает кровь, пятна, обломки и следы попаданий AVFX. Требуется включённый AVFX. При выключении настройки сохраняются. Обычный дым от пуль отключается отдельно в разделе «Стандартные частицы».",
       "0=выкл. | 1=вкл. (по умолчанию)" },
     { "cl_avfx_contact_source_player",
       "Contacts caused by the current player in live single-player and multiplayer. Demo playback is controlled separately. Requires the AVFX and Contact masters. Saved in Contact presets only.",

@@ -1022,7 +1022,7 @@ begin q2prox_avfx_puddles
     blank
     toggle --live --status "cl_avfx_rain_water_contact: master toggle for rings + foam where water meets water.  Covers (a) runoff streams hitting the water surface (foam ring + ripple bursts at the impact) and (b) puddle edges meeting a body of water (foam + rings along the contact arc).  Off when 0; visual surface stays still." --status-ru "Кольца + пена в местах соприкосновения воды с водой. Покрывает (а) попадание струй воды в водную поверхность (пенное кольцо + рябь у точки удара) и (б) кромку лужи, граничащую с водой (пена + кольца по дуге соприкосновения). Выкл = 0 — поверхность остаётся спокойной." --name-ru "Контакт-эффекты в воде" --items-ru "Нет|Да" "Water contact effects" cl_avfx_rain_water_contact
     toggle --live --status "cl_avfx_rain_water_contact_bubbles: foam bubble cluster at water-contact points (orbits around the impact, drifts outward, fades).  Sub-toggle of Water contact effects." --status-ru "Пузыри пены в местах соприкосновения воды с водой. Появляются у точки удара, кружатся возле неё, потом разлетаются вглубь и плавно гаснут. Подключаются только если включены 'Контакт-эффекты в воде'." --name-ru "Пузыри на воде" --items-ru "Нет|Да" "Water contact bubbles" cl_avfx_rain_water_contact_bubbles
-    range --live --precision 2 --status "cl_avfx_rain_water_contact_bubble_size: bubble size multiplier (0.1..5.0; 1.0 = default scale).  3.0 = the original visual prior to PO 2026-05-04 size reduction." --status-ru "Размер пузырей пены (0.1..5.0; 1.0 = по умолчанию)." --name-ru "Размер пузырей" "Bubble size" cl_avfx_rain_water_contact_bubble_size 0.1 5 0.05
+    range --live --precision 2 --status "Size of the foam bubbles (0.1..5.0; 1.0 = default)." --status-ru "Размер пузырей пены (0.1..5.0; 1.0 = по умолчанию)." --name-ru "Размер пузырей" "Bubble size" cl_avfx_rain_water_contact_bubble_size 0.1 5 0.05
     range --live --precision 2 --status "cl_avfx_rain_water_contact_bubble_density: bubble spawn density multiplier (0.1..10.0; 1.0 = default = sparse cluster; 5.0 ≈ pre-reduction visual; 10.0 = very dense)." --status-ru "Количество (плотность) пузырей пены (0.1..10.0; 1.0 = по умолчанию)." --name-ru "Количество пузырей" "Bubble density" cl_avfx_rain_water_contact_bubble_density 0.1 10 0.1
     blank
     toggle --live --status "cl_avfx_rain_puddle_specular: fake puddle wet specular shimmer.  Adds procedural moving highlights + sky-tint mix to puddle overlays so wet asphalt reads as wet rather than dark.  No real reflections — pure tc + u_time noise gated by puddle alpha." --status-ru "Фейковые блики на лужах. Добавляет анимированные процедурные блики и подмешивает цвет неба к лужам, чтобы мокрый асфальт читался как мокрый, а не просто тёмный. Без настоящих отражений — чистая шейдерная процедура, ограниченная альфой лужи." --name-ru "Блики на лужах" --items-ru "Нет|Да" "Puddle specular" cl_avfx_rain_puddle_specular
@@ -1608,36 +1608,36 @@ begin q2prox_avfx_volfog
     range --live --precision 0 --status "Requested raymarch samples per pixel. Effective count is adjusted by quality preset and render scale. Default 10 at low/0.40 becomes 4 effective samples." --status-ru "Запрошенное количество сэмплов raymarch на пиксель. Эффективное число корректируется качеством и масштабом рендера. По умолчанию 10 при low/0.40 даёт 4 эффективных сэмпла." --name-ru "Сэмплов raymarch" "Raymarch steps" cl_avfx_volfog_steps 8 128 1
     blank
     range --live --precision 0 --status "Maximum raymarch distance in world units. Default 4096 for the beta performance profile; raise to 8192 for full-map haze." --status-ru "Максимальная дистанция raymarch (игровые единицы). По умолчанию 4096 для производительного beta-профиля; поднимай до 8192 для тумана на всю карту." --name-ru "Дальность тумана" "View distance" cl_avfx_volfog_view_distance 128 8192 16
-    range --live --precision 0 --status "Start distance from camera. PO-tuned default 248 wu. Higher for a clear near-field zone." --status-ru "Дистанция начала тумана от камеры. PO-tuned по умолчанию 248 wu. Больше для чистой зоны вблизи." --name-ru "Начало тумана" "Start distance" cl_avfx_volfog_start_distance 0 2048 8
-    range --live --precision 0 --status "Near-fade window. PO-tuned default 344. Higher widens the fade; lower hardens the boundary." --status-ru "Окно near-fade. PO-tuned по умолчанию 344. Больше — шире переход; меньше — резче граница." --name-ru "Near-fade" "Near fade" cl_avfx_volfog_near_fade 0 2048 8
+    range --live --precision 0 --status "Start distance from camera. Default 248 world units." --status-ru "Дистанция начала тумана от камеры. По умолчанию 248 игровых единиц." --name-ru "Начало тумана" "Start distance" cl_avfx_volfog_start_distance 0 2048 8
+    range --live --precision 0 --status "Near-fade window. Default 344 world units." --status-ru "Окно ближнего затухания. По умолчанию 344 игровые единицы." --name-ru "Near-fade" "Near fade" cl_avfx_volfog_near_fade 0 2048 8
     blank
-    range --live --precision 0 --status "Base Z of the fog layer (world units). PO-tuned default 184. 0 = world floor; negative = below; positive = lifted higher." --status-ru "Базовая Z слоя (игровые единицы). PO-tuned по умолчанию 184. 0 — пол, отрицательно — ниже, положительно — выше." --name-ru "База слоя (Z)" "Base height" cl_avfx_volfog_base_height -4096 4096 8
-    range --live --precision 0 --status "Layer thickness above base. PO-tuned default 3504 wu. 256 = moderate ground layer; 64 = thin floor mist." --status-ru "Толщина слоя над базой. PO-tuned по умолчанию 3504 wu. 256 — умеренный приземный слой; 64 — тонкая мгла у пола." --name-ru "Толщина слоя" "Height" cl_avfx_volfog_height 0 4096 16
-    range --live --precision 2 --status "Density falloff exponent above base. PO-tuned default 5.45 (tight ground layer, fast decay above). 1.25 = gentle exponential; 0.5 = slow decay." --status-ru "Экспонента спада плотности выше базы. PO-tuned по умолчанию 5.45 (плотный приземный слой, быстрый спад выше). 1.25 — мягкий; 0.5 — медленный." --name-ru "Спад плотности" "Falloff" cl_avfx_volfog_falloff 0.05 8.0 0.05
+    range --live --precision 0 --status "Base height of the fog layer. 0 = floor, negative = below, positive = higher." --status-ru "Базовая высота слоя. 0 — пол, отрицательно — ниже, положительно — выше." --name-ru "База слоя (Z)" "Base height" cl_avfx_volfog_base_height -4096 4096 8
+    range --live --precision 0 --status "Layer thickness above base. Default 3504 world units." --status-ru "Толщина слоя выше базы. По умолчанию 3504 игровые единицы." --name-ru "Толщина слоя" "Height" cl_avfx_volfog_height 0 4096 16
+    range --live --precision 2 --status "Density falloff exponent above the base height." --status-ru "Экспонента спада плотности выше базы." --name-ru "Спад плотности" "Falloff" cl_avfx_volfog_falloff 0.05 8.0 0.05
     toggle --live --status "Ground-hug: when ON (default), points below base are saturated with density (fog pools on the floor). OFF = no fog below base." --status-ru "Прижим к земле: при ВКЛ (по умолчанию) точки ниже базы насыщены плотностью (туман копится у пола). ВЫКЛ — нет тумана ниже базы." --name-ru "Прижим к земле" --items-ru "Нет|Да" "Ground hug" cl_avfx_volfog_ground_hug
     blank
-    range --live --precision 2 --status "Base fog density. PO-tuned default 1.45. 1.5+ = thick; 0.10 = thin atmosphere." --status-ru "Базовая плотность тумана. PO-tuned по умолчанию 1.45. 1.5+ — плотный; 0.10 — тонкая атмосфера." --name-ru "Плотность" "Density" cl_avfx_volfog_density 0.0 2.0 0.05
-    range --live --precision 2 --status "Final opacity scalar. PO-tuned default 0.70. 1.0 = full obscure at max density; 0 = invisible (use debug)." --status-ru "Финальный множитель непрозрачности. PO-tuned по умолчанию 0.70. 1.0 — полностью скрывает при максимальной плотности; 0 — невидимо (debug-режимы для инспекции)." --name-ru "Непрозрачность" "Opacity" cl_avfx_volfog_opacity 0.0 1.0 0.05
-    range --live --precision 2 --status "Per-step extinction multiplier (Beer absorption strength). PO-tuned default 3.10 (strong; combined with low step count gives 'patchy thick' look)." --status-ru "Множитель extinction на шаг (Бугер-Бер). PO-tuned по умолчанию 3.10 (сильный; в сочетании с малым числом шагов даёт «клочковато плотный» вид)." --name-ru "Extinction" "Extinction" cl_avfx_volfog_extinction 0.0 4.0 0.05
-    range --live --precision 2 --status "Henyey-Greenstein anisotropy for sun/moon scatter. PO-tuned default 0.60 (forward scatter). 0 = isotropic; negative = back scatter." --status-ru "Анизотропия Henyey-Greenstein для рассеяния солнца/луны. PO-tuned по умолчанию 0.60 (рассеяние вперёд). 0 — изотропно; отрицательно — назад." --name-ru "Анизотропия" "Anisotropy" cl_avfx_volfog_anisotropy -0.5 0.9 0.05
+    range --live --precision 2 --status "Base density." --status-ru "Базовая плотность." --name-ru "Плотность" "Density" cl_avfx_volfog_density 0.0 2.0 0.05
+    range --live --precision 2 --status "Final opacity." --status-ru "Финальная непрозрачность." --name-ru "Непрозрачность" "Opacity" cl_avfx_volfog_opacity 0.0 1.0 0.05
+    range --live --precision 2 --status "Per-step extinction strength." --status-ru "Сила extinction на шаг." --name-ru "Extinction" "Extinction" cl_avfx_volfog_extinction 0.0 4.0 0.05
+    range --live --precision 2 --status "HG anisotropy for sun/moon scatter. 0 = isotropic; positive = forward scatter; negative = backward scatter." --status-ru "Анизотропия HG для рассеяния солнца и луны. 0 — изотропно; положительно — вперёд; отрицательно — назад." --name-ru "Анизотропия" "Anisotropy" cl_avfx_volfog_anisotropy -0.5 0.9 0.05
     blank
-    range --live --precision 2 --status "Noise strength for patchy fog. PO-tuned default 0.75 (visible patchiness). 1.0 = max; 0 = perfectly smooth." --status-ru "Сила шума для пятнистого тумана. PO-tuned по умолчанию 0.75 (видимая пятнистость). 1.0 — макс; 0 — идеально гладко." --name-ru "Шум" "Noise" cl_avfx_volfog_noise 0.0 1.0 0.05
+    range --live --precision 2 --status "Noise strength. 0 = smooth, 1 = maximum patchiness." --status-ru "Сила шума. 0 — гладко, 1 — максимальная пятнистость." --name-ru "Шум" "Noise" cl_avfx_volfog_noise 0.0 1.0 0.05
     range --live --precision 2 --status "Spatial scale of noise patches. 5.45 (default) = accepted small wisps; lower = broad uniform." --status-ru "Пространственный масштаб клочьев. 5.45 (по умолчанию) — принятые мелкие завихрения; меньше — широкие однородные." --name-ru "Масштаб шума" "Noise scale" cl_avfx_volfog_noise_scale 0.05 8.0 0.05
     range --live --precision 2 --status "Patch amplitude — dense vs thin contrast. 0.5 (default) natural; close to 1.0 broken into clusters." --status-ru "Амплитуда клочьев — контраст плотного/редкого. 0.5 (по умолчанию) — естественно; ближе к 1.0 — разорван на скопления." --name-ru "Пятнистость" "Patchiness" cl_avfx_volfog_patchiness 0.0 1.0 0.05
     range --live --precision 0 --status "Noise field offset. 24030 (default) = accepted fixed layout; field drifts via wind + evolution. Set evolution_speed=0 to freeze a layout for screenshots." --status-ru "Смещение поля шума. 24030 (по умолчанию) — принятый фиксированный layout; поле дрейфует по wind + evolution. Поставь evolution_speed=0 чтобы заморозить layout для скриншотов." --name-ru "Сид шума" "Seed" cl_avfx_volfog_seed 0 65535 1
     blank
-    range --live --precision 0 --status "Wind direction in degrees. PO-tuned default 267 (~WSW). 0 = +X (east); 90 = +Y (north). Same convention as sun azimuth." --status-ru "Направление ветра в градусах. PO-tuned по умолчанию 267 (~ЗЮЗ). 0 — +X (восток); 90 — +Y (север). Та же конвенция что у sun azimuth." --name-ru "Направление ветра" "Wind direction" cl_avfx_volfog_wind_dir 0 359 1
-    range --live --precision 2 --status "Wind speed scalar. PO-tuned default 10.00 (max storm-style scrolling). 0.35 = gentle drift; 0 = static fog." --status-ru "Множитель скорости ветра. PO-tuned по умолчанию 10.00 (максимальный storm-стиль). 0.35 — мягкий дрейф; 0 — статичный туман." --name-ru "Скорость ветра" "Wind speed" cl_avfx_volfog_wind_speed 0.0 10.0 0.05
-    range --live --precision 2 --status "Noise evolution speed (time accumulator). PO-tuned default 4.00 (noticeable patch-shape morphing). 0.10 = slow drift; 0 freezes the noise field." --status-ru "Скорость эволюции шума (аккумулятор времени). PO-tuned по умолчанию 4.00 (заметная деформация форм). 0.10 — медленный дрейф; 0 замораживает поле." --name-ru "Скорость эволюции" "Evolution speed" cl_avfx_volfog_evolution_speed 0.0 5.0 0.05
+    range --live --precision 0 --status "Wind direction in degrees. 0 = east, 90 = north." --status-ru "Направление ветра в градусах. 0 — восток, 90 — север." --name-ru "Направление ветра" "Wind direction" cl_avfx_volfog_wind_dir 0 359 1
+    range --live --precision 2 --status "Wind speed scalar." --status-ru "Скаляр скорости ветра." --name-ru "Скорость ветра" "Wind speed" cl_avfx_volfog_wind_speed 0.0 10.0 0.05
+    range --live --precision 2 --status "Noise evolution speed." --status-ru "Скорость эволюции шума." --name-ru "Скорость эволюции" "Evolution speed" cl_avfx_volfog_evolution_speed 0.0 5.0 0.05
     blank
-    range --live --precision 2 --status "Fog tint red channel. PO-tuned default 0.70 (slightly cool blue-gray base)." --status-ru "Красный канал тинта тумана. PO-tuned по умолчанию 0.70 (слегка холодная сине-серая база)." --name-ru "Тинт: красный" "Tint: red" cl_avfx_volfog_color_r 0.0 2.0 0.01
-    range --live --precision 2 --status "Fog tint green channel. PO-tuned default 0.78." --status-ru "Зелёный канал тинта тумана. PO-tuned по умолчанию 0.78." --name-ru "Тинт: зелёный" "Tint: green" cl_avfx_volfog_color_g 0.0 2.0 0.01
-    range --live --precision 2 --status "Fog tint blue channel. PO-tuned default 0.98 (near-pure cool blue mist)." --status-ru "Синий канал тинта тумана. PO-tuned по умолчанию 0.98 (почти чистый холодный синий)." --name-ru "Тинт: синий" "Tint: blue" cl_avfx_volfog_color_b 0.0 2.0 0.01
+    range --live --precision 2 --status "Red tint channel." --status-ru "Красный канал оттенка." --name-ru "Тинт: красный" "Tint: red" cl_avfx_volfog_color_r 0.0 2.0 0.01
+    range --live --precision 2 --status "Green tint channel." --status-ru "Зелёный канал оттенка." --name-ru "Тинт: зелёный" "Tint: green" cl_avfx_volfog_color_g 0.0 2.0 0.01
+    range --live --precision 2 --status "Blue tint channel." --status-ru "Синий канал оттенка." --name-ru "Тинт: синий" "Tint: blue" cl_avfx_volfog_color_b 0.0 2.0 0.01
     toggle --live --status "Sun contributes to fog inscatter via Henyey-Greenstein. Bright at noon, warm at sunrise/sunset, dim at night. Default ON." --status-ru "Солнце вносит вклад в inscatter через Henyey-Greenstein. Ярко днём, тепло на восходе/закате, тускло ночью. По умолчанию ВКЛ." --name-ru "Рассеяние солнца" --items-ru "Нет|Да" "Sun scatter" cl_avfx_volfog_sun_scatter
     toggle --live --status "Moon contributes weak cold scatter at night. Per Codex Q-L3 — much weaker than sun by design. Default ON." --status-ru "Луна вносит слабый холодный вклад ночью. По привязке Codex Q-L3 — намного слабее солнца. По умолчанию ВКЛ." --name-ru "Рассеяние луны" --items-ru "Нет|Да" "Moon scatter" cl_avfx_volfog_moon_scatter
     toggle --live --status "Lightning impacts brighten nearby fog (~512 wu exponential falloff, clamped to prevent whiteout). Visual-only, no damage change. Default ON." --status-ru "Удары молний подсвечивают близкий туман (~512 wu экспонента, зажато против пересвета). Только визуал, не меняет урон. По умолчанию ВКЛ." --name-ru "Свет от молний" --items-ru "Нет|Да" "Lightning scatter" cl_avfx_volfog_lightning_scatter
     toggle --live --status "Flashlight cone scatters fog volumetrically. Raw cone boost (no surface_alpha cap) — visible beam inside fog. Respects flashlight master/intensity/range/angle. Default ON." --status-ru "Конус фонарика рассеивает туман объёмно. Raw cone boost (без cap на surface_alpha) — видимый луч в тумане. Учитывает master фонарика / intensity / range / angle. По умолчанию ВКЛ." --name-ru "Конус фонарика в тумане" --items-ru "Нет|Да" "Flashlight scatter" cl_avfx_volfog_flashlight_scatter
-    range --live --precision 2 --status "Per-step alpha of the flashlight cone contribution inside the volfog raymarch. PO-tuned default 0.15 (soft gradient cone). Lower = softer; higher = brighter spot. Affects ONLY the fog raymarch; does not change flashlight surface boost." --status-ru "Per-step альфа вклада фонарика внутри raymarch тумана. PO-tuned по умолчанию 0.15 (мягкий градиент). Меньше — ещё мягче; больше — плотнее пятно. Действует ТОЛЬКО на туман; принятый boost поверхностей не меняется." --name-ru "Альфа фонарика" "Flashlight alpha" cl_avfx_volfog_flashlight_alpha 0.0 2.0 0.05
+    range --live --precision 2 --status "Flashlight cone alpha inside fog. Lower = softer; higher = denser spot. Affects fog only." --status-ru "Альфа вклада фонарика в туман. Меньше — мягче; больше — плотнее пятно. Действует только на туман." --name-ru "Альфа фонарика" "Flashlight alpha" cl_avfx_volfog_flashlight_alpha 0.0 2.0 0.05
     blank
     values --live --status "Debug visualisation. Off (default) = normal composite. Density = red shows accumulated (1-transmittance). Lighting = raw inscatter color. Steps = view-distance ramp. Should be Off in normal play." --status-ru "Отладочная визуализация. Выкл (по умолчанию) — нормальный композит. Плотность — красное показывает (1-transmittance). Освещение — сырой цвет inscatter. Шаги — ramp по дальности. В обычной игре должно быть Выкл." --name-ru "Отладка" --items-ru "Выкл|Плотность|Освещение|Шаги" "Debug mode" cl_avfx_volfog_debug "0" "1" "2" "3"
     blank
@@ -1653,11 +1653,11 @@ begin q2prox_avfx_volclouds
     pairs --live --status "Quality preset (multiplier over Raymarch steps). Low ~0.5x; Quality ~1.0x (default); Ultra ~1.5x." --status-ru "Пресет качества (множитель к 'Сэмплов raymarch'). Низкое ~0.5x; Стандарт ~1.0x (по умолчанию); Ультра ~1.5x." --name-ru "Качество" --items-ru "Низкое|Стандарт|Ультра" "Quality" cl_avfx_volclouds_quality "Low" 0 "Quality" 1 "Ultra" 2
     pairs --live --status "Cloud detail source. Fast procedural = in-shader hash. Rich 3D noise = Perlin-Worley textures: dense connected clouds, clean blue gaps." --status-ru "Источник детализации. Быстрый = хэш в шейдере. Насыщенный 3D = текстуры Perlin-Worley: плотные облака, чистые просветы." --name-ru "Источник детализации" --items-ru "Быстрый|Насыщенный 3D" "Cloud detail source" cl_avfx_volclouds_noise_source "Fast procedural" 0 "Rich 3D noise" 1
     range --live --precision 2 --status "Internal buffer scale. Reserved/informational in this foundation pass (raymarch always at scene resolution)." --status-ru "Внутренний масштаб рендера. Зарезервировано / информативно в foundation-проходе (raymarch всегда в разрешении сцены). 0.50 по умолчанию." --name-ru "Масштаб рендера" "Render scale" cl_avfx_volclouds_render_scale 0.25 1.00 0.05
-    range --live --precision 0 --status "Base raymarch sample count per pixel. 31 (default) is the PO-accepted baseline; effective count = steps × quality multiplier." --status-ru "Базовое число сэмплов raymarch на пиксель. 31 (по умолчанию) — принятый PO баланс; итоговое = steps × множитель качества." --name-ru "Сэмплов raymarch" "Raymarch steps" cl_avfx_volclouds_steps 8 128 1
+    range --live --precision 0 --status "Base raymarch sample count per pixel. Effective count also uses quality preset." --status-ru "Базовое число сэмплов raymarch на пиксель. Итоговое число также учитывает качество." --name-ru "Сэмплов raymarch" "Raymarch steps" cl_avfx_volclouds_steps 8 128 1
     range --live --precision 0 --status "Light-march samples toward sun per main step (cloud self-shadow). 0 (default) disables self-shadow." --status-ru "Сэмплы light-march в сторону солнца на каждый основной шаг (самозатенение). 0 (по умолчанию) — без самозатенения." --name-ru "Шагов self-shadow" "Shadow steps" cl_avfx_volclouds_shadow_steps 0 32 1
     blank
     range --live --precision 0 --status "World-space Z where cloud layer begins. 7648 (default) puts it well above typical play areas." --status-ru "Z в мировых координатах где начинается слой облаков. 7648 (по умолчанию) — заметно выше типичных игровых зон." --name-ru "Высота базы" "Base height" cl_avfx_volclouds_base_height 0 8192 16
-    range --live --precision 0 --status "Cloud slab thickness (Z-extent). 2400 (default) is the PO-accepted vertical extent." --status-ru "Толщина (Z-протяжённость) слоя облаков. 2400 (по умолчанию) — принятая PO вертикальная протяжённость." --name-ru "Толщина слоя" "Thickness" cl_avfx_volclouds_thickness 64 4096 16
+    range --live --precision 0 --status "Cloud slab thickness. Default 2032 is the accepted vertical extent." --status-ru "Толщина облачного слоя. По умолчанию 2032 — принятая вертикальная протяжённость." --name-ru "Толщина слоя" "Thickness" cl_avfx_volclouds_thickness 64 4096 16
     range --live --precision 2 --status "Horizon-band fade strength. 0.20 (default) gives smooth fade near horizon (matches atmospheric haze)." --status-ru "Затухание у горизонта. 0.20 (по умолчанию) — плавное затухание у горизонта (как атмосферная мгла)." --name-ru "Затухание у горизонта" "Horizon fade" cl_avfx_volclouds_horizon_fade 0.0 1.0 0.05
     blank
     range --live --precision 2 --status "Sky coverage / fill amount. 0.65 (default) = moderate broken cloud cover." --status-ru "Покрытие неба облаками. 0.65 (по умолчанию) — умеренная разрывная облачность." --name-ru "Покрытие" "Coverage" cl_avfx_volclouds_coverage 0.0 1.0 0.05
@@ -2219,19 +2219,19 @@ begin q2prox_game_statistics_intro
     title "Intro Statistics Content"
     title-ru "Состав статистики интро"
     style --no-compact
-    toggle --live --name-ru "Приветствие и период" --items-ru "Нет|Да" "Greeting and period" cl_game_stats_intro_greeting
-    toggle --live --name-ru "Последняя игра" --items-ru "Нет|Да" "Last game" cl_game_stats_intro_last_game
-    toggle --live --name-ru "Сыгранные матчи" --items-ru "Нет|Да" "Matches played" cl_game_stats_intro_matches
-    toggle --live --name-ru "Победы, поражения и ничьи" --items-ru "Нет|Да" "Wins, losses and draws" cl_game_stats_intro_results
-    toggle --live --name-ru "Фраги и смерти" --items-ru "Нет|Да" "Frags and deaths" cl_game_stats_intro_combat
-    toggle --live --name-ru "Любимое оружие" --items-ru "Нет|Да" "Favorite kill weapon" cl_game_stats_intro_kill_weapon
-    toggle --live --name-ru "Оружие смертей" --items-ru "Нет|Да" "Weapon that killed you" cl_game_stats_intro_death_weapon
-    toggle --live --name-ru "Подборы основных предметов" --items-ru "Нет|Да" "Strategic item pickups" cl_game_stats_intro_items
-    toggle --live --name-ru "Любимая карта" --items-ru "Нет|Да" "Favorite map" cl_game_stats_intro_map
-    toggle --live --name-ru "Любимый мод" --items-ru "Нет|Да" "Favorite mod" cl_game_stats_intro_mod
-    toggle --live --name-ru "Частый соперник" --items-ru "Нет|Да" "Frequent opponent" cl_game_stats_intro_opponent
+    toggle --live --status "Show the greeting and the date range covered by the startup statistics." --status-ru "Показывать при запуске приветствие и период, за который собрана статистика." --name-ru "Приветствие и период" --items-ru "Нет|Да" "Greeting and period" cl_game_stats_intro_greeting
+    toggle --live --status "Show your last game in the startup statistics." --status-ru "Показывать последнюю игру в статистике при запуске." --name-ru "Последняя игра" --items-ru "Нет|Да" "Last game" cl_game_stats_intro_last_game
+    toggle --live --status "Show your match count in the startup statistics." --status-ru "Показывать число сыгранных матчей в статистике при запуске." --name-ru "Сыгранные матчи" --items-ru "Нет|Да" "Matches played" cl_game_stats_intro_matches
+    toggle --live --status "Show how many matches you won, lost or drew at startup." --status-ru "Показывать при запуске число побед, поражений и ничьих." --name-ru "Победы, поражения и ничьи" --items-ru "Нет|Да" "Wins, losses and draws" cl_game_stats_intro_results
+    toggle --live --status "Show your frag and death totals at startup." --status-ru "Показывать при запуске общее число фрагов и смертей." --name-ru "Фраги и смерти" --items-ru "Нет|Да" "Frags and deaths" cl_game_stats_intro_combat
+    toggle --live --status "Show the weapon you scored the most frags with at startup." --status-ru "Показывать при запуске оружие, которым ты набрал больше всего фрагов." --name-ru "Любимое оружие" --items-ru "Нет|Да" "Favorite kill weapon" cl_game_stats_intro_kill_weapon
+    toggle --live --status "Show the weapon that killed you most often at startup." --status-ru "Показывать при запуске оружие, от которого ты чаще всего погибал." --name-ru "Оружие смертей" --items-ru "Нет|Да" "Weapon that killed you" cl_game_stats_intro_death_weapon
+    toggle --live --status "Show major item pickups in the startup statistics." --status-ru "Показывать при запуске статистику подбора основных предметов." --name-ru "Подборы основных предметов" --items-ru "Нет|Да" "Strategic item pickups" cl_game_stats_intro_items
+    toggle --live --status "Show your most played map at startup." --status-ru "Показывать при запуске карту, на которой ты играл чаще всего." --name-ru "Любимая карта" --items-ru "Нет|Да" "Favorite map" cl_game_stats_intro_map
+    toggle --live --status "Show your most played mod at startup." --status-ru "Показывать при запуске мод, в который ты играл чаще всего." --name-ru "Любимый мод" --items-ru "Нет|Да" "Favorite mod" cl_game_stats_intro_mod
+    toggle --live --status "Show the opponent you faced most often at startup." --status-ru "Показывать при запуске соперника, с которым ты встречался чаще всего." --name-ru "Частый соперник" --items-ru "Нет|Да" "Frequent opponent" cl_game_stats_intro_opponent
     blank
-    action --align --name-ru "Назад" "Back" popmenu
+    action --align --status "Return to the previous menu." --status-ru "Вернуться в предыдущее меню." --name-ru "Назад" "Back" popmenu
 end
 
 begin q2prox_demoplayer
@@ -2413,10 +2413,10 @@ begin q2prox_sp_training_root
     blank
     range --q2prox --live --precision 0 --status "Quake II difficulty for the next loaded map. Higher skill also allows stronger monsters in DM training." --status-ru "Сложность Quake II для следующей загруженной карты. Чем выше сложность, тем сильнее монстры могут появляться в DM-тренировке." --name-ru "Сложность" "Skill" skill 0 3 1
     blank
-    action --q2prox --name-ru "Выбор карты..." "Map selection..." pushmenu q2prox_sp_training_map_picker
-    action --q2prox --name-ru "Настройки тренировки..." "Training settings..." pushmenu q2prox_sp_dm_training
+    action --q2prox --status "Choose the map for your next training session." --status-ru "Выбрать карту для следующей тренировки." --name-ru "Выбор карты..." "Map selection..." pushmenu q2prox_sp_training_map_picker
+    action --q2prox --status "Set up the training rules before starting the map." --status-ru "Настроить правила тренировки перед запуском карты." --name-ru "Настройки тренировки..." "Training settings..." pushmenu q2prox_sp_dm_training
     blank
-    action --align --name-ru "Отмена" "Cancel" forcemenuoff
+    action --align --status "Close the training menu without starting a map." --status-ru "Закрыть меню тренировки без запуска карты." --name-ru "Отмена" "Cancel" forcemenuoff
 end
 
 begin q2prox_sp_training_map_picker
@@ -2425,9 +2425,9 @@ begin q2prox_sp_training_map_picker
     style --no-compact
     blank
     field --q2prox --width 24 --status "cl_sp_mutate_dm_custom_map: target map name (e.g. q2dm1, q2dm3, custom_dm)." --status-ru "cl_sp_mutate_dm_custom_map: имя целевой карты (например q2dm1, q2dm3, custom_dm)." --name-ru "Имя карты" "Map name" cl_sp_mutate_dm_custom_map
-    action --q2prox --name-ru "Запустить карту" "Start map" "forcemenuoff; sp_dm_start_training"
+    action --q2prox --status "Start training on the selected map with the current rules." --status-ru "Начать тренировку на выбранной карте с текущими правилами." --name-ru "Запустить карту" "Start map" "forcemenuoff; sp_dm_start_training"
     blank
-    action --align --name-ru "Назад" "Back" pushmenu q2prox_sp_training_root
+    action --align --status "Return to the previous menu." --status-ru "Вернуться в предыдущее меню." --name-ru "Назад" "Back" pushmenu q2prox_sp_training_root
 end
 
 begin q2prox_sp_dm_round_victory
@@ -2436,8 +2436,8 @@ begin q2prox_sp_dm_round_victory
     style --no-compact
     blank
     blank
-    action --q2prox --name-ru "Переиграть эту карту" "Restart this map" "forcemenuoff; sv sp_dm_restart"
-    action --q2prox --name-ru "В главное меню" "Exit to main menu" "forcemenuoff; disconnect"
+    action --q2prox --status "Restart the training round on the same map." --status-ru "Заново начать тренировочный раунд на этой же карте." --name-ru "Переиграть эту карту" "Restart this map" "forcemenuoff; sv sp_dm_restart"
+    action --q2prox --status "Leave the training session and return to the main menu." --status-ru "Завершить тренировку и вернуться в главное меню." --name-ru "В главное меню" "Exit to main menu" "forcemenuoff; disconnect"
 end
 
 begin q2prox_sp_dm_round_failed
@@ -2446,8 +2446,8 @@ begin q2prox_sp_dm_round_failed
     style --no-compact
     blank
     blank
-    action --q2prox --name-ru "Переиграть эту карту" "Restart this map" "forcemenuoff; sv sp_dm_restart"
-    action --q2prox --name-ru "В главное меню" "Exit to main menu" "forcemenuoff; disconnect"
+    action --q2prox --status "Restart the training round on the same map." --status-ru "Заново начать тренировочный раунд на этой же карте." --name-ru "Переиграть эту карту" "Restart this map" "forcemenuoff; sv sp_dm_restart"
+    action --q2prox --status "Leave the training session and return to the main menu." --status-ru "Завершить тренировку и вернуться в главное меню." --name-ru "В главное меню" "Exit to main menu" "forcemenuoff; disconnect"
 end
 
 begin q2prox_hitsound
@@ -2477,7 +2477,7 @@ begin q2prox_world_style
     action --align --status "Light level, contrast and light colour on simplified surfaces." --status-ru "Уровень, контраст и цвет света на упрощённых поверхностях." --name-ru "Освещение..." "Lighting..." pushmenu q2prox_world_style_lighting
     blank
     action --align --refresh --status "Return style, strength, colours, pattern and lighting to their defaults. Enable is not changed." --status-ru "Вернуть стиль, силу, цвета, узор и освещение к значениям по умолчанию. «Включить» не меняется." --name-ru "Сбросить настройки" "Reset settings" gl_world_style_reset
-    action --align --name-ru "Назад" "Back" popmenu
+    action --align --status "Return to the previous menu." --status-ru "Вернуться в предыдущее меню." --name-ru "Назад" "Back" popmenu
 end
 
 begin q2prox_world_style_colors
@@ -2500,7 +2500,7 @@ begin q2prox_world_style_colors
     range --live --show-if "gl_world_style_mode 1 2" --precision 0 --status "Cell size in world units; a player is about 56 units tall. Distant cells blend smoothly instead of flickering." --status-ru "Размер клетки в единицах мира; рост игрока около 56. Дальние клетки плавно сливаются, а не мерцают." --name-ru "Размер клетки" "Cell size" gl_world_style_scale 8 256 8
     range --live --show-if "gl_world_style_mode 2" --format "%d%%" --display-scale 100 --status "Grid line width as a share of the cell." --status-ru "Толщина линий сетки в долях клетки." --name-ru "Толщина линий" "Line width" gl_world_style_grid_width 0.01 0.2 0.01
     blank
-    action --align --name-ru "Назад" "Back" popmenu
+    action --align --status "Return to the previous menu." --status-ru "Вернуться в предыдущее меню." --name-ru "Назад" "Back" popmenu
 end
 
 begin q2prox_world_style_surfaces
@@ -2523,7 +2523,7 @@ begin q2prox_world_style_surfaces
     range --live --refresh --precision 0 --status "Green channel of ceilings, 0-255." --status-ru "Зелёный канал: потолок, 0–255." --name-ru "Зелёный" "Green" gl_world_style_ceiling_g 0 255 1
     range --live --refresh --precision 0 --status "Blue channel of ceilings, 0-255." --status-ru "Синий канал: потолок, 0–255." --name-ru "Синий" "Blue" gl_world_style_ceiling_b 0 255 1
     blank --name-ru "Наклоны, по которым можно ходить, считаются полом." "Slopes you can walk on count as floor."
-    action --align --name-ru "Назад" "Back" popmenu
+    action --align --status "Return to the previous menu." --status-ru "Вернуться в предыдущее меню." --name-ru "Назад" "Back" popmenu
 end
 
 begin q2prox_world_style_lighting
@@ -2536,5 +2536,5 @@ begin q2prox_world_style_lighting
     blank --show-if "gl_world_style_mode 3" --name-ru "«Монохром» всегда использует нейтральный свет." "Monochrome always uses neutral light."
     range --live --show-if "gl_world_style_mode 4" --precision 0 --status "Number of light steps in the Lighting steps style." --status-ru "Число ступеней света в стиле «Ступени освещения»." --name-ru "Уровни освещения" "Lighting levels" gl_world_style_levels 2 8 1
     blank
-    action --align --name-ru "Назад" "Back" popmenu
+    action --align --status "Return to the previous menu." --status-ru "Вернуться в предыдущее меню." --name-ru "Назад" "Back" popmenu
 end

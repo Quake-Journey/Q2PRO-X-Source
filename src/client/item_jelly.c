@@ -80,7 +80,7 @@ static cvar_t   *ij_cv[IJ_NUM_CATEGORIES][IJ_NUM_SETTINGS];
 static int      ij_class_category[VI_COUNT];    /* -1 = none */
 
 static bool     ij_active;                      /* this frame: master and a category on */
-static int      ij_candidates;
+static int      ij_candidates, ij_symbols;
 static uint32_t ij_frame_seq;                   /* client frames, for the attach stamps */
 static uint32_t ij_attached_seq[MAX_EDICTS];
 static qhandle_t ij_attached_model[MAX_EDICTS];
@@ -291,7 +291,7 @@ void IJ_Shutdown(void)
 
 void IJ_FrameBegin(void)
 {
-    ij_candidates = 0;
+    ij_candidates = ij_symbols = 0;
     ij_active = false;
     if (++ij_frame_seq == 0)
         ij_frame_seq = 1;
@@ -307,7 +307,7 @@ void IJ_FrameBegin(void)
 
 int IJ_FrameCandidates(void)
 {
-    return ij_candidates;
+    return ij_candidates + ij_symbols;
 }
 
 static uint32_t ij_fnv(uint32_t h, const void *data, size_t len)
@@ -347,6 +347,9 @@ void IJ_Attach(entity_t *ent, const centity_t *cent, const centity_state_t *s1,
     int cat;
 
     memset(c, 0, sizeof(*c));
+    ent->item_symbol_visible = false;
+    if (ent->item_symbol)
+        ij_symbols++;
     if (!ij_active || cls <= VI_NONE || cls >= VI_COUNT)
         return;
     cat = ij_class_category[cls];
@@ -411,6 +414,8 @@ void IJ_Attach(entity_t *ent, const centity_t *cent, const centity_state_t *s1,
     ij_attached_seq[s1->number] = ij_frame_seq;
     ij_attached_model[s1->number] = ent->model;
     ij_candidates++;
+    if (ent->item_symbol)
+        ij_symbols--;  // counted by the pose candidate
     ij_attached_total++;
     ij_attached_by_category[cat]++;
 }

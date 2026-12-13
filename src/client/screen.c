@@ -19,6 +19,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include "client/esports.h"
 #include "client.h"
+#include "arena_hud.h"
+#include "custom_font.h"
 #include "mod_ui.h"
 #include "menu_colors.h"
 #include "frag_feed.h"
@@ -114,6 +116,7 @@ static cvar_t   *scr_lag_draw;
 static cvar_t   *scr_lag_min;
 static cvar_t   *scr_lag_max;
 static cvar_t   *scr_alpha;
+static cvar_t   *draw_font, *draw_font_size;
 
 static cvar_t   *scr_demobar;
 static cvar_t   *scr_font;
@@ -693,6 +696,7 @@ static void SCR_DrawDebugGraph(void)
 
     w = scr.hud_width;
     y = scr.hud_height;
+    int visible_height=0;
 
     for (a = 0; a < w; a++) {
         i = (graph.current - 1 - a) & GRAPH_MASK;
@@ -703,7 +707,10 @@ static void SCR_DrawDebugGraph(void)
 
         h = (int)v % height;
         R_DrawFill8(w - 1 - a, y - h, 1, h, graph.colors[i]);
+        visible_height=max(visible_height,h);
     }
+    if (R_GetColor()>>24)
+        AH_PickBox(AH_DIAGNOSTICS,(vrect_t){0,y-visible_height,w,visible_height},w,y);
 }
 
 /*
@@ -724,6 +731,8 @@ static void draw_progress_bar(float progress, bool paused, int framenum)
     h = Q_rint(CONCHAR_HEIGHT / scr.hud_scale);
 
     scr.hud_height -= h;
+    AH_PickBox(AH_DEMOBAR,(vrect_t){0,scr.hud_height,scr.hud_width,h},
+               scr.hud_width,scr.hud_height+h);
 
     R_DrawFill8(0, scr.hud_height, w, h, 4);
     R_DrawFill8(w, scr.hud_height, scr.hud_width - w, h, 0);
@@ -908,6 +917,8 @@ static void SCR_EndModHud(modhud_scope_t saved)
     R_SetScale(saved.scale);
 }
 
+static void SCR_PickTextLine(arena_widget_t kind,int x,int y,int flags,const char *s,size_t limit);
+
 static void SCR_DrawCenterString(void)
 {
     centerprint_t *cp;
@@ -955,7 +966,10 @@ static void SCR_DrawCenterString(void)
             ModUI_DrawText(scr.hud_width/2,y,UI_CENTER,line,CONCHAR_WIDTH,CONCHAR_HEIGHT,scr.font_pic);
             s+=n;if(*s)s++; maxlen-=min(maxlen,n+1);y+=CONCHAR_HEIGHT;
         }
-    } else SCR_DrawStringMulti(scr.hud_width / 2, y, flags,maxlen,cp->string,scr.font_pic);
+    } else {
+        SCR_PickTextLine(cp->server_origin ? AH_MOD_HUD : AH_CHAT,scr.hud_width/2,y,flags,cp->string,maxlen);
+        SCR_DrawStringMulti(scr.hud_width / 2, y, flags,maxlen,cp->string,scr.font_pic);
+    }
     ModUI_Surface(0);
     SCR_EndModHud(saved);
     R_SetAlpha(scr_alpha->value);
@@ -1086,12 +1100,16 @@ static void SCR_DrawNet(void)
             R_DrawFill8(x, y, LAG_WIDTH, LAG_HEIGHT, 4);
         }
         SCR_LagDraw(x, y);
+        if (R_GetColor()>>24)
+            AH_PickBox(AH_LAGGRAPH,(vrect_t){x,y,LAG_WIDTH,LAG_HEIGHT},scr.hud_width,scr.hud_height);
     }
 
     // draw phone jack
     if (cls.netchan.outgoing_sequence - cls.netchan.incoming_acknowledged >= CMD_BACKUP) {
         if ((cls.realtime >> 8) & 3) {
             R_DrawStretchPic(x, y, LAG_WIDTH, LAG_HEIGHT, scr.net_pic);
+            if (!scr_lag_draw->integer && (R_GetColor()>>24))
+                AH_PickBox(AH_LAGGRAPH,(vrect_t){x,y,LAG_WIDTH,LAG_HEIGHT},scr.hud_width,scr.hud_height);
         }
     }
 }
@@ -1295,10 +1313,85 @@ static void SCR_UnDraw_f(void)
     Com_Printf("Draw string '%s' not found.\n", s);
 }
 
-static void SCR_DrawObjects(void)
+bool SCR_ArenaRussian(void)
+{
+    return CL_MenuRussianDisplayEnabled() && scr_ensure_ru_font();
+}
+
+// The text uses the same mixed legacy/UTF-8 decoder as draw commands.
+// Width and drawing share one limit. Never split a multibyte player name.
+int SCR_ArenaLabel(int x,int y,int cw,int ch,const char *s,bool classic,uint32_t color)
+{
+    if (!s || !*s) return 0;
+    size_t left=min(strlen(s),MAX_QPATH-1);
+    if (!cw) return SCR_Utf8CellsLimited(s,left);
+    q2px_text_cursor_t cursor={0};
+    qhandle_t font,ru=scr_ensure_ru_font();
+    byte b;
+    int cells=0;
+    R_SetColor(color);
+    while (scr_utf8_step_limited(&s,&left,&b,&font,scr.font_pic,ru,&cursor)) {
+        if (font==scr.font_pic && (b&127)>=32 && (b&127)<127) b&=127;
+        if (classic) R_DrawCharStretch(x,y,cw,ch,0,b,font);
+        else IFaceFont_DrawRoleByte(CUSTOM_FONT_LOADOUT,x,y,b,cw,ch,scr.font_pic);
+        x+=cw;
+        cells++;
+    }
+    return cells;
+}
+
+static void SCR_DrawObjectText(const drawobj_t *obj, const char *s, int width, int height,
+                               float alpha)
+{
+    if (!s || !*s || alpha<=0)
+        return;
+
+    bool modern = draw_font->integer>=1 && draw_font->integer<=3;
+    int h = Q_clip(draw_font_size->integer, 4, 32);
+    int w = modern ? (3*h+2)/4 : h;
+    size_t len = min(strlen(s), MAX_STRING_CHARS);
+    int span = SCR_Utf8CellsLimited(s, len)*w;
+    int x = obj->x, y = obj->y;
+    if (x<0) x += width+1-span;
+    if (y<0) y += height+1-h;
+    if (x>=width || y>=height || x<=-span || y<=-h)
+        return;
+
+    uint32_t color = U32_WHITE;
+    if (!(obj->flags & UI_IGNORECOLOR))
+        color = obj->color.u32;
+    else if (modern && (obj->flags & UI_ALTCOLOR))
+        color = MakeColor(255,160,64,255); // Alternate Quake glyphs have their own tint.
+    color_t tint = { .u32 = SCR_ScaleColorAlpha(color, alpha) };
+    if (!tint.u8[3])
+        return;
+
+    AH_PickText((vrect_t){x,y,span,h},false);
+    R_SetColor(tint.u32);
+    // Keep the original atlas, glyphs and shadow at the stock size.
+    if (!modern && h==CONCHAR_HEIGHT) {
+        SCR_DrawStringDual(x,y,obj->flags,len,s,scr.font_pic);
+    } else {
+        q2px_text_cursor_t cursor = {0};
+        qhandle_t font, ru = scr_ensure_ru_font();
+        byte b;
+        while (scr_utf8_step_limited(&s,&len,&b,&font,scr.font_pic,ru,&cursor)) {
+            if (modern) {
+                IFaceFont_DrawRoleByte(CUSTOM_FONT_DRAW,x,y,b,w,h,scr.font_pic);
+            } else {
+                if (obj->flags & UI_ALTCOLOR) b |= 0x80;
+                R_DrawCharStretch(x,y,w,h,0,b,font);
+            }
+            x += w;
+        }
+    }
+    R_ClearColor();
+    R_SetAlpha(scr_alpha->value);
+}
+
+static void SCR_DrawObjects(int width, int height)
 {
     char buffer[MAX_QPATH];
-    int x, y;
     drawobj_t *obj;
 
     /* Q2PRO-X demo-playback clutter suppression. When the user has
@@ -1315,19 +1408,6 @@ static void SCR_DrawObjects(void)
     float protected_alpha = SCR_GetProtectedHudAlphaScale();
 
     FOR_EACH_DRAWOBJ(obj) {
-        x = obj->x;
-        y = obj->y;
-        if (x < 0) {
-            x += scr.hud_width + 1;
-        }
-        if (y < 0) {
-            y += scr.hud_height - CONCHAR_HEIGHT + 1;
-        }
-        if (!(obj->flags & UI_IGNORECOLOR)) {
-            R_SetColor(SCR_ScaleColorAlpha(obj->color.u32, protected_alpha));
-        } else {
-            R_SetAlpha(protected_alpha);
-        }
         /* Lazy resolution: macros/cvars may be registered after autoexec.cfg runs.
          * Use FindVar (not WeakGet) — WeakGet would create an empty CVAR_WEAK and
          * block future macro resolution by leaving obj->cvar non-null. */
@@ -1338,15 +1418,11 @@ static void SCR_DrawObjects(void)
         }
         if (obj->macro) {
             obj->macro->function(buffer, sizeof(buffer));
-            SCR_DrawString(x, y, obj->flags, buffer);
+            SCR_DrawObjectText(obj,buffer,width,height,protected_alpha);
         } else if (obj->cvar) {
-            SCR_DrawString(x, y, obj->flags, obj->cvar->string);
+            SCR_DrawObjectText(obj,obj->cvar->string,width,height,protected_alpha);
         }
         /* else: macro/cvar not yet registered — skip silently */
-        if (!(obj->flags & UI_IGNORECOLOR)) {
-            R_ClearColor();
-        }
-        R_SetAlpha(scr_alpha->value);
     }
 }
 
@@ -1389,6 +1465,7 @@ void SCR_AddToChatHUD(const char *text)
     if (p)
         *p = 0;
 }
+
 
 static void SCR_DrawChatHUD(void)
 {
@@ -1440,6 +1517,7 @@ static void SCR_DrawChatHUD(void)
             SCR_DrawString(x, y, flags, line->text);
         }
 
+        SCR_PickTextLine(AH_CHAT,x,y,flags,line->text,MAX_STRING_CHARS);
         y += step;
     }
 }
@@ -2261,6 +2339,11 @@ pa_rows_done: ;
     /* clamp to workspace so the widget stays visible even if the saved
      * position points outside the current workspace (e.g. user saved in
      * full-window workspace and then disabled the pillarbox toggle). */
+    if (!LH_IsHudWorkspaceFull() && !LH_HudEditActive()) {
+        int px=ox-PAD, py=oy-PAD;
+        AH_Position(AH_LAGHAX,hud_w,hud_h,FULL_W,FULL_H,&px,&py);
+        ox=px+PAD; oy=py+PAD;
+    }
     if (ox - PAD < 0) ox = PAD;
     if (oy - PAD < 0) oy = PAD;
     if (ox - PAD + FULL_W > hud_w) ox = hud_w - FULL_W + PAD;
@@ -2398,6 +2481,7 @@ pa_rows_done: ;
         int cfg_rect_w = (int)(cfg_w * inv_scale + 0.5f);
         int cfg_rect_h = (int)(cfg_h * inv_scale + 0.5f);
         LH_SetHudDrawRect(rect_x, rect_y, rect_w, rect_h);
+        if (protected_alpha>0) AH_PickWindow(AH_LAGHAX,(vrect_t){rect_x,rect_y,rect_w,rect_h});
         LH_SetHudSettingsButtonRect(cfg_rect_x, cfg_rect_y, cfg_rect_w, cfg_rect_h);
     }
 }
@@ -2516,6 +2600,7 @@ static void SCR_DrawTurtle(void)
 
 #define DF(f) \
     if (cl.frameflags & FF_##f) { \
+        SCR_PickTextLine(AH_DIAGNOSTICS,x,y,0,#f,sizeof(#f)); \
         SCR_DrawString(x, y, UI_ALTCOLOR, #f); \
         y += CONCHAR_HEIGHT; \
     }
@@ -2885,6 +2970,7 @@ void SCR_RegisterMedia(void)
         scr.sb_pics[1][i] = R_RegisterPic(va("anum_%d", i));
     scr.sb_pics[1][i] = R_RegisterPic("anum_minus");
 
+    AH_RegisterMedia();
     scr.inven_pic = R_RegisterPic("inventory");
     scr.field_pic = R_RegisterPic("field_3");
     scr.backtile_pic = R_RegisterImage("backtile", IT_PIC, IF_PERMANENT | IF_REPEAT);
@@ -3041,6 +3127,9 @@ void SCR_Init(void)
     scr_lag_min = Cvar_Get("scr_lag_min", "0", net_hud_flags);
     scr_lag_max = Cvar_Get("scr_lag_max", "200", net_hud_flags);
     scr_alpha = Cvar_Get("scr_alpha", "1", 0);
+    draw_font = Cvar_Get("cl_draw_font_mode", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    draw_font_size = Cvar_Get("cl_draw_font_size", "8", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    CustomFont_Bind(CUSTOM_FONT_DRAW, "cl_draw_font");
 #if USE_DEBUG
     scr_showstats = Cvar_Get("scr_showstats", "0", 0);
     scr_showpmove = Cvar_Get("scr_showpmove", "0", 0);
@@ -3289,9 +3378,49 @@ STAT PROGRAMS
  * them — route those through the raw-byte legacy helper. The
  * decision is per-call because the mode can change mid-session
  * (`mvdplay` ends → goes back to non-MVD). */
+static bool picking_scores, picking_pickup;
+
+static arena_widget_t SCR_LayoutTarget(bool score)
+{
+    return score ? AH_MOD_SCORE : picking_pickup ? AH_PICKUP : AH_MOD_HUD;
+}
+
+void SCR_PickModHud(bool score,vrect_t r)
+{
+    AH_PickBox(SCR_LayoutTarget(score),r,scr.hud_width,scr.hud_height);
+}
+
+static void SCR_PickTextLine(arena_widget_t kind,int x,int y,int flags,const char *s,size_t limit)
+{
+    if (!AH_Picking() || !(R_GetColor()>>24)) return;
+    size_t left=strnlen(s,limit);
+    while (left) {
+        const char *next=memchr(s,'\n',left);
+        size_t n=next ? (size_t)(next-s) : left;
+        int w=SCR_Utf8CellsLimited(s,n)*CONCHAR_WIDTH, start=x;
+        if ((flags&UI_CENTER)==UI_CENTER) start-=w/2;
+        else if (flags&UI_RIGHT) start-=w;
+        size_t first=0,last=n;
+        while (first<last && s[first]==' ') first++;
+        while (last>first && s[last-1]==' ') last--;
+        if (last>first) {
+            if (n>5) {
+                start+=first*CONCHAR_WIDTH;
+                w-=(first+n-last)*CONCHAR_WIDTH;
+            }
+            AH_PickBox(kind,(vrect_t){start,y,w,CONCHAR_HEIGHT},scr.hud_width,scr.hud_height);
+        }
+        if (!next) break;
+        s=next+1;
+        left-=n+1;
+        y+=CONCHAR_HEIGHT;
+    }
+}
+
 static int HUD_DrawStringFn(int x, int y, int flags, const char *s)
 {
     if (ModUI_Styled()) return ModUI_DrawText(x,y,flags,s,CONCHAR_WIDTH,CONCHAR_HEIGHT,scr.font_pic);
+    SCR_PickTextLine(SCR_LayoutTarget(picking_scores),x,y,flags,s,MAX_STRING_CHARS);
     if (scr_layout_use_legacy())
         return SCR_DrawLegacyStringEx(x, y, flags, MAX_STRING_CHARS,
                                       s, scr.font_pic);
@@ -3311,6 +3440,7 @@ static void HUD_DrawStringMultiFn(int x, int y, int flags, const char *s)
         }
         return;
     }
+    SCR_PickTextLine(SCR_LayoutTarget(picking_scores),x,y,flags,s,MAX_STRING_CHARS);
     if (scr_layout_use_legacy())
         SCR_DrawLegacyStringMulti(x, y, flags, MAX_STRING_CHARS,
                                   s, scr.font_pic);
@@ -3352,6 +3482,8 @@ static void HUD_DrawNumber(int x, int y, int color, int width, int value)
         return;
     }
 
+    if (AH_Picking() && R_GetColor()>>24)
+        SCR_PickModHud(picking_scores,(vrect_t){x,y,l*DIGIT_WIDTH,ICON_HEIGHT});
     ptr = num;
     while (*ptr && l) {
         if (*ptr == '-')
@@ -3501,6 +3633,8 @@ static void SCR_DrawHealthBar(int x, int y, int value)
     int h = CONCHAR_HEIGHT / 2;
 
     x -= bar_width / 2;
+    if (AH_Picking() && (R_GetColor()>>24))
+        SCR_PickModHud(picking_scores,(vrect_t){x,y,bar_width,h});
     R_DrawFill8(x, y, w, h, 240);
     R_DrawFill8(x + w, y, bar_width - w, h, 4);
 }
@@ -3510,9 +3644,102 @@ static void SCR_LayoutPic(int x,int y,qhandle_t pic,bool measure)
     ModUI_TextBreak();
     if(measure) {
         int w,h;R_GetPicSize(&w,&h,pic);ModUI_PanelRect(x,y,w,h);
-    } else R_DrawPic(x,y,pic);
+    } else {
+        if (AH_Picking() && R_GetColor()>>24) {
+            int w,h;
+            R_GetPicSize(&w,&h,pic);
+            SCR_PickModHud(picking_scores,(vrect_t){x,y,w,h});
+        }
+        R_DrawPic(x,y,pic);
+    }
 }
-static void SCR_ExecuteLayoutString(const char *s,bool measure)
+// The server supplies the icon and the name as two independent layout
+// commands. Retain the resolved assets and their relative placement until
+// this frame's loadout bounds are known, including custom HUD positions.
+static struct {
+    int ix,iy,tx,ty,flags;
+    uint32_t icon_color,text_color;
+    qhandle_t icon;
+    char text[MAX_STRING_CHARS];
+} arena_pickup;
+
+static bool SCR_PickupOverlaps(vrect_t a,vrect_t b,int gap)
+{
+    return a.x<b.x+b.width+gap && b.x<a.x+a.width+gap &&
+           a.y<b.y+b.height+gap && b.y<a.y+a.height+gap;
+}
+
+static void SCR_FitPickup(vrect_t *p)
+{
+    int w=scr.hud_width,h=scr.hud_height;
+    vrect_t slots[2];
+    int count=0;
+    for (int id=AH_STATUS;id<=AH_LOADOUT;id++)
+        if (AH_PanelRect(id,w,h,&slots[count])) count++;
+    int gap=max(4,h/100);
+    for (int i=0;i<count;i++) {
+        vrect_t r=slots[i];
+        if (!SCR_PickupOverlaps(*p,r,gap)) continue;
+        // Prefer a centered notice above the touched row, then try the
+        // other row and the sides when the player has moved either widget.
+        for (int direction=0;direction<4;direction++) for (int j=0;j<count;j++) {
+            vrect_t b=slots[(i+j)%count], q=*p;
+            q.x=Q_clip(b.x+(b.width-q.width)/2,0,max(0,w-q.width));
+            q.y=Q_clip(b.y+(b.height-q.height)/2,0,max(0,h-q.height));
+            switch (direction) {
+            case 0: q.y=b.y-q.height-gap; break;
+            case 1: q.y=b.y+b.height+gap; break;
+            case 2: q.x=b.x-q.width-gap; break;
+            case 3: q.x=b.x+b.width+gap; break;
+            }
+            if (q.x<0 || q.x+q.width>w || q.y<0 || q.y+q.height>h) continue;
+            bool clear=true;
+            for (int k=0;k<count;k++)
+                if (SCR_PickupOverlaps(q,slots[k],gap)) clear=false;
+            if (clear) { *p=q; return; }
+        }
+        break;
+    }
+}
+
+static void SCR_DrawArenaPickup(void)
+{
+    if (!arena_pickup.icon && !arena_pickup.text[0]) return;
+    modhud_scope_t saved=SCR_BeginModHud();
+    ModUI_Surface(2);
+    uint32_t rgba=R_GetColor();
+    int iw=0,ih=0;
+    if (arena_pickup.icon) R_GetPicSize(&iw,&ih,arena_pickup.icon);
+    int left=arena_pickup.icon ? arena_pickup.ix : arena_pickup.tx;
+    int top=arena_pickup.icon ? arena_pickup.iy : arena_pickup.ty;
+    int right=left+iw,bottom=top+ih;
+    if (arena_pickup.text[0]) {
+        left=min(left,arena_pickup.tx);
+        top=min(top,arena_pickup.ty);
+        int n=(int)strlen(arena_pickup.text);
+        right=max(right,arena_pickup.tx+n*CONCHAR_WIDTH);
+        bottom=max(bottom,arena_pickup.ty+CONCHAR_HEIGHT);
+    }
+    vrect_t p={left,top,right-left,bottom-top};
+    SCR_FitPickup(&p);
+    int dx=p.x-left,dy=p.y-top;
+    picking_pickup=true;
+    if (arena_pickup.icon) {
+        R_SetColor(arena_pickup.icon_color);
+        SCR_LayoutPic(arena_pickup.ix+dx,arena_pickup.iy+dy,arena_pickup.icon,false);
+    }
+    if (arena_pickup.text[0]) {
+        ModUI_TextAnchor(false);
+        R_SetColor(arena_pickup.text_color);
+        HUD_DrawStringFn(arena_pickup.tx+dx,arena_pickup.ty+dy,arena_pickup.flags,arena_pickup.text);
+    }
+    picking_pickup=false;
+    R_SetColor(rgba);
+    ModUI_Surface(0);
+    SCR_EndModHud(saved);
+}
+
+static void SCR_ExecuteLayoutString(const char *s,bool measure,bool statusbar)
 {
     char    buffer[MAX_QPATH];
     int     x, y;
@@ -3586,6 +3813,7 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
             /* Q2PRO-X 2026-05-02 — keep stat_id around for pickup
              * icon override (STAT_PICKUP_ICON / STAT_SELECTED_ICON).
              * `value` gets reused below as image_index. */
+            if (statusbar && AH_ReplacesStat(value)) continue;
             int q2prox_stat_id = value;
             value = cl.frame.ps.stats[value];
             if (value < 0 || value >= cl.csr.max_images) {
@@ -3601,6 +3829,12 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
                  * stats it doesn't override. */
                 pic = Q2PROX_PickupIcons_OverrideStatPic(
                     q2prox_stat_id, value, token, pic);
+                if (statusbar && q2prox_stat_id==STAT_PICKUP_ICON && AH_LoadoutActive()) {
+                    arena_pickup.ix=x; arena_pickup.iy=y;
+                    arena_pickup.icon=pic;
+                    arena_pickup.icon_color=R_GetColor();
+                    continue;
+                }
                 // hack for action mod scope scaling
                 if (x == scr.hud_width  / 2 - 160 &&
                     y == scr.hud_height / 2 - 120 &&
@@ -3613,7 +3847,9 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
                                      (scr.hud_height - h) / 2 + ch_y->integer,
                                      w, h, pic);
                 } else {
+                    picking_pickup=statusbar && q2prox_stat_id==STAT_PICKUP_ICON;
                     SCR_LayoutPic(x, y, pic, measure);
+                    picking_pickup=false;
                 }
             }
             continue;
@@ -3716,12 +3952,19 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
             if (value < 0 || value >= cl.max_stats) {
                 Com_Error(ERR_DROP, "%s: invalid stat index", __func__);
             }
+            // The stock DM status bar ends in "xr -50 yt 2 num 3 14".
+            // Keep actual scores, mod-specific counters and scoreboard layouts.
+            if (statusbar && value==STAT_FRAGS && !cl.frame.ps.stats[STAT_FRAGS] &&
+                width==3 && x==scr.hud_width-50 && y==2 && AH_ReplacesStatus()) continue;
+            if (statusbar && (value==STAT_AMMO || value==STAT_HEALTH || value==STAT_ARMOR) &&
+                AH_ReplacesStat(value)) continue;
             value = cl.frame.ps.stats[value];
             HUD_DrawNumber(x, y, 0, width, value);
             continue;
         }
 
         if (!strcmp(token, "hnum")) {
+            if (statusbar && AH_ReplacesStat(STAT_HEALTH)) continue;
             // health number
             int     color;
 
@@ -3742,6 +3985,7 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
         }
 
         if (!strcmp(token, "anum")) {
+            if (statusbar && AH_ReplacesStat(STAT_AMMO)) continue;
             // ammo number
             int     color;
 
@@ -3768,6 +4012,7 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
         }
 
         if (!strcmp(token, "rnum")) {
+            if (statusbar && AH_ReplacesStat(STAT_ARMOR)) continue;
             // armor number
             int     color;
 
@@ -3800,6 +4045,8 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
             if (index < 0 || index >= cl.csr.end) {
                 Com_Error(ERR_DROP, "%s: invalid string index", __func__);
             }
+            if (statusbar && !strcmp(cmd,"string") && AH_OwnsMatchStat(q2prox_stat_id))
+                continue;
             token = cl.configstrings[index];
             /* Q2PRO-X: client-side override — replaces "Health" with
              * "Stimpack" / "Health +10/+25" / "Mega Health" when the
@@ -3808,6 +4055,15 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
              * we don't override. */
             token = (char *)Q2PROX_PickupIcons_OverrideStatString(
                 q2prox_stat_id, index, token);
+            if (statusbar && q2prox_stat_id==STAT_PICKUP_STRING && AH_LoadoutActive() &&
+                (!strcmp(cmd,"string") || !strcmp(cmd,"string2"))) {
+                arena_pickup.tx=x; arena_pickup.ty=y;
+                arena_pickup.text_color=R_GetColor();
+                arena_pickup.flags=!strcmp(cmd,"string2") ? UI_XORCOLOR : 0;
+                Q_strlcpy(arena_pickup.text,token,sizeof(arena_pickup.text));
+                continue;
+            }
+            picking_pickup=statusbar && q2prox_stat_id==STAT_PICKUP_STRING;
             if (!strcmp(cmd, "string"))
                 HUD_DrawString(x, y, token);
             else if (!strcmp(cmd, "string2"))
@@ -3820,6 +4076,7 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
                 HUD_DrawRightString(x, y, token);
             else if (!strcmp(cmd, "rstring2"))
                 HUD_DrawAltRightString(x, y, token);
+            picking_pickup=false;
             continue;
         }
 
@@ -3837,12 +4094,14 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure)
 
         if (!strcmp(token, "string")) {
             token = COM_Parse(&s);
+            if (statusbar && AH_OwnsMatchStat(STAT_CHASE) && !strcmp(token,"Chasing")) continue;
             HUD_DrawString(x, y, token);
             continue;
         }
 
         if (!strcmp(token, "string2")) {
             token = COM_Parse(&s);
+            if (statusbar && AH_OwnsMatchStat(STAT_SPECTATOR) && !strcmp(token,"SPECTATOR MODE")) continue;
             HUD_DrawAltString(x, y, token);
             continue;
         }
@@ -4679,7 +4938,7 @@ static void SCR_DrawStats(void)
 
     modhud_scope_t saved=SCR_BeginModHud();
     ModUI_Surface(2);
-    SCR_ExecuteLayoutString(cl.configstrings[CS_STATUSBAR],false);
+    SCR_ExecuteLayoutString(cl.configstrings[CS_STATUSBAR],false,true);
     ModUI_Surface(0);
     SCR_EndModHud(saved);
 }
@@ -4704,12 +4963,14 @@ draw:
     }
     if(ModUI_BeginPanel()) {
         uint32_t color=R_GetColor();
-        SCR_ExecuteLayoutString(cl.layout,true);
+        SCR_ExecuteLayoutString(cl.layout,true,false);
         R_SetColor(color);
         ModUI_EndPanel(scr.hud_width,scr.hud_height);
         ModUI_Surface(1);
     }
-    SCR_ExecuteLayoutString(cl.layout,false);
+    picking_scores=true;
+    SCR_ExecuteLayoutString(cl.layout,false,false);
+    picking_scores=false;
     ModUI_Surface(0);
     SCR_EndModHud(saved);
 }
@@ -4786,6 +5047,8 @@ static void SCR_DrawQ2PROX_DmTrainingScore(void)
 
     char line[64];
     Q_snprintf(line, sizeof(line), "DM Training: %d / %d", score, limit);
+    if (R_GetColor()>>24)
+        AH_PickBox(AH_TRAINING,(vrect_t){ax,ay,24*CONCHAR_WIDTH,5*line_h},scr.hud_width,scr.hud_height);
     SCR_DrawString(ax, ay,                color, line);
     Q_snprintf(line, sizeof(line), "State: %s",  state_str);
     SCR_DrawString(ax, ay + line_h,       color, line);
@@ -4841,6 +5104,34 @@ static void SCR_DrawLiveItemTimersMenuLayer(void)
     R_SetScale(1.0f);
 }
 
+// Render once after the menu background and before its controls. An
+// opaque menu can skip the world pass, so derive the viewport independently.
+void SCR_DrawArenaMenuLayer(float menu_scale, int status_height)
+{
+    if (cls.state!=ca_active || !cl.frame.valid || !(cls.key_dest&KEY_MENU) ||
+        UI_VisualWorldMode() || scr_draw2d->integer<=0 || scr.hud_scale<=0) return;
+    uint32_t saved=R_GetColor();
+    // A docked ribbon or favorites strip has already reduced the current
+    // presentation rect. Anchor the preview to its visible edges.
+    int vw, vh;
+    R_GetPresentationRect(NULL,NULL,&vw,&vh);
+    int w=Q_rint(vw*scr.hud_scale);
+    int h=Q_rint(vh*scr.hud_scale);
+    R_SetScale(scr.hud_scale);
+    R_ClearColor();
+    AH_BeginDraw();
+    // The bottom hint is measured in menu units. Only reserve space in
+    // this preview, keeping the in-game scale and saved positions intact.
+    int footer=status_height>0 && menu_scale>0 ?
+        min(h/2, (int)ceilf((status_height+2)*scr.hud_scale/menu_scale)) : 0;
+    AH_Draw(w,h,scr.font_pic,scr_draw2d->integer>1 &&
+            !(cl.frame.ps.stats[STAT_LAYOUTS]&LAYOUTS_HIDE_HUD),footer);
+    FragFeed_Draw(w,h-footer,scr.hud_scale,1,false);
+    SCR_DrawObjects(w,h);
+    R_SetScale(menu_scale);
+    R_SetColor(saved);
+}
+
 static void SCR_Draw2D(void)
 {
     if (scr_draw2d->integer <= 0)
@@ -4868,12 +5159,17 @@ static void SCR_Draw2D(void)
     if (scr_debuggraph->integer || scr_timegraph->integer || scr_netgraph->integer)
         SCR_DrawDebugGraph();
 
+    arena_pickup.icon=0;
+    arena_pickup.text[0]=0;
     SCR_DrawStats();
 
     SCR_DrawLayout();
 
     SCR_DrawInventory();
+    AH_Draw(scr.hud_width,scr.hud_height,scr.font_pic,
+            scr_draw2d->integer>1 && !(cl.frame.ps.stats[STAT_LAYOUTS] & LAYOUTS_HIDE_HUD),0);
 
+    SCR_DrawArenaPickup();
     SCR_DrawCenterString();
     FragFeed_Draw(scr.hud_width, scr.hud_height, scr.hud_scale,
                   Cvar_ClampValue(scr_alpha, 0, 1), false);
@@ -4900,7 +5196,7 @@ static void SCR_Draw2D(void)
      * works in the disconnected / main-menu state where SCR_Draw2D is
      * not invoked. */
 
-    SCR_DrawObjects();
+    SCR_DrawObjects(scr.hud_width,scr.hud_height);
 
     SCR_DrawChatHUD();
 
@@ -5863,6 +6159,7 @@ static void SCR_DrawActive(void)
     scr.hud_height = scr_present.height;
     scr.hud_width  = scr_present.width;
 
+    AH_BeginDraw();
     SCR_DrawDemo();
 
     SCR_CalcVrect();
@@ -6119,15 +6416,18 @@ void SCR_UpdateScreen(void)
 
     // Optional live-timer HUD below the translucent menu.
     UI_WeatherDraw(cls.realtime);
-    SCR_DrawLiveItemTimersMenuLayer();
+    if (!UI_VisualWorldMode()) // The on-screen picker already rendered the live strip.
+        SCR_DrawLiveItemTimersMenuLayer();
 
     /* Startup Intro presentation is split around the complete ordinary menu.
      * The fullscreen fireworks/spill are below it; no private raw-GL pass may
      * split Menu_Draw's batched panel/logo/items/cursor sequence. */
     UI_DrawStartupIntroPresentation(false);
 
-    // draw main menu
-    UI_Draw(cls.realtime);
+    // The picker needs this frame's final bounds and must paint above all
+    // passive panels. Preserve the normal menu and console stacking order.
+    bool pick_hud=AH_Picking();
+    if (!pick_hud) UI_Draw(cls.realtime);
 
     /* Bloom/glint are logo-local and may sit above the finished menu. */
     UI_DrawStartupIntroPresentation(true);
@@ -6161,7 +6461,7 @@ void SCR_UpdateScreen(void)
      * (browser-on-top during disconnected startup, etc.) stays
      * unchanged. */
     bool console_on_top = CB_IsActive() && CB_WantsConsoleOnTop();
-    if (!console_on_top) {
+    if (!console_on_top && !pick_hud) {
         // draw console (before the server browser so that the server browser,
         // which is a modal top-level overlay, sits on top of the fullscreen
         // console background that appears when no map is loaded)
@@ -6266,6 +6566,11 @@ void SCR_UpdateScreen(void)
         DA_DrawOverview(dp_hud_w, dp_hud_h, scr.font_pic);
         DIT_DrawScreenLabels(dp_hud_w, dp_hud_h, scr.font_pic);
         R_SetScale(1.0f);
+    }
+
+    if (pick_hud) {
+        UI_Draw(cls.realtime);
+        if (!console_on_top) Con_DrawConsole();
     }
 
     // demo browser overlay — same top-level treatment as CB/SB.

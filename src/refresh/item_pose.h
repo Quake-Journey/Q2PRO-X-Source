@@ -18,6 +18,16 @@ void R_ItemPose_Unregister(void);
  * candidate. */
 void R_ItemPose_ResolveFrame(void);
 
+// Interior points of actual triangles, including replacement models. The
+// largest projected face is tried first, then the four silhouette limits.
+typedef struct {
+    vec3_t point[5];
+    float score[5];
+    vec3_t side;
+} item_surface_t;
+
+bool R_ItemBaseSurface(entity_t *base, item_surface_t *out);
+
 /* GL_SetEntityAxis: apply the resolved vertical scale of glr.ent to
  * glr.entaxis and widen the scalar cull radii to match. */
 void R_ItemPose_ApplyAxis(const entity_t *e);
@@ -26,5 +36,8 @@ void R_ItemPose_ApplyAxis(const entity_t *e);
  * xyz = inverse-transpose scale of the resolved pose, w = 1 when active.
  * (1, 1, 1, 0) for every draw without a resolved pose. */
 void R_ItemPose_NormalScale(const entity_t *e, vec4_t out);
+
+/* Shared between the world billboard and menu ray test. */
+bool R_ItemSymbolRect(const entity_t *e, vec3_t center, float *half_w, float *half_h);
 
 #endif

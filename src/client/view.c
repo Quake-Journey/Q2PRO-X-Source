@@ -18,6 +18,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 // cl_view.c -- player rendering positioning
 
 #include "client.h"
+#include "trail_fx.h"
 #include "client/esports.h"
 #include "avfx.h"        /* CL_AVFX_PointInNoContactVolume — no-contact overlay gate */
 #include "vis_items.h"
@@ -1452,6 +1453,7 @@ void V_RenderView(void)
         cl.refdef.entities = r_entities;
         cl.refdef.num_particles = r_numparticles;
         cl.refdef.particles = r_particles;
+        Trail_Render(&cl.refdef,cl_add_entities->integer,cl_add_particles->integer);
         cl.refdef.num_dlights = r_numdlights;
         cl.refdef.dlights = r_dlights;
         cl.refdef.lightstyles = r_lightstyles;

@@ -18,6 +18,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 
 #include "gl.h"
+#include "world_style.h"
 #include "avfx_grass.h"
 #include "avfx_surface_materials.h"
 #include "common/prompt.h"
@@ -915,6 +916,83 @@ static bool GL_UploadCubemap(image_t *image, byte *pic)
     return true;
 }
 
+// Build the smooth version once per registered pickup, without changing
+// other sprites or the source picture. HQ4x reconstructs small pixel art.
+// Integrate fractional coverage at its new edge, keeping RGB in straight
+// alpha so even fogged sprites can blend without a rectangular fringe.
+static void GL_IconCoverage(byte *rgba, int width, int height)
+{
+    size_t bytes = (size_t)width * height * 4;
+    byte *src = Z_Malloc(bytes);
+    memcpy(src, rgba, bytes);
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            byte *dst = rgba + 4*(y*width + x);
+            int coverage = 0, rgb[3] = { 0 };
+            for (int dy = -1; dy <= 1; dy++) {
+                int row = Q_clip(y + dy, 0, height - 1) * width;
+                for (int dx = -1; dx <= 1; dx++) {
+                    const byte *p = src + 4*(row + Q_clip(x + dx, 0, width - 1));
+                    int w = p[3] * (dx ? 1 : 2) * (dy ? 1 : 2);
+                    coverage += w;
+                    for (int k = 0; k < 3; k++)
+                        rgb[k] += p[k] * w;
+                }
+            }
+            if (coverage && coverage < 255 * 16) {
+                for (int k = 0; k < 3; k++)
+                    dst[k] = (rgb[k] + coverage/2) / coverage;
+                dst[3] = (coverage + 8) / 16;
+            }
+        }
+    }
+    Z_Free(src);
+}
+
+static void GL_UploadSmoothIcon(image_t *image, const byte *pic, int width, int height)
+{
+    // Bound the extra texture pair even for a very large replacement pack.
+    const int limit = Q_clip(gl_config.max_texture_size, 1, 1024);
+    int w = width, h = height;
+    if (max(w, h) <= min(128, limit / 4)) {
+        w *= 4;
+        h *= 4;
+    }
+    while (max(w, h) > limit) {
+        w = max(1, w / 2);
+        h = max(1, h / 2);
+    }
+    size_t bytes = (size_t)w * h * 4;
+    byte *rgba = Z_Malloc(bytes);
+    if (w > width) {
+        HQ4x_Render((uint32_t *)rgba, (const uint32_t *)pic, width, height);
+        GL_IconCoverage(rgba, w, h);
+    } else if (w != width || h != height) {
+        IMG_ResampleTexture(pic, width, height, rgba, w, h);
+    } else {
+        memcpy(rgba, pic, bytes);
+    }
+    byte *mask = Z_Malloc(bytes);
+    memset(mask, 255, bytes);
+    for (size_t i = 3; i < bytes; i += 4)
+        mask[i] = rgba[i];
+
+    qglGenTextures(2, image->icon_smooth);
+    for (int i = 0; i < 2; i++) {
+        GL_ForceTexture(TMU_TEXTURE, image->icon_smooth[i]);
+        // The legacy software mip builder assumes even, two-dimensional
+        // levels. A wide icon can have a one-pixel side before its last level.
+        GL_Upload32(i ? mask : rgba, w, h, 0, IT_SPRITE,
+                    IF_TRANSPARENT | (qglGenerateMipmap ? IF_MIPMAP : 0));
+        GL_SetFilterAndRepeat(IT_SPRITE, IF_TRANSPARENT);
+        // Keep interpolation even with pixelated walls.
+        if (qglGenerateMipmap)
+            qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    }
+    Z_Free(mask);
+    Z_Free(rgba);
+}
+
 /*
 ================
 IMG_Load
@@ -935,6 +1013,43 @@ void IMG_Load(image_t *image, byte *pic)
 
     width = image->upload_width;
     height = image->upload_height;
+
+    // Pickup sprites use their second texture slot for an uncoloured copy
+    // of the alpha silhouette. Upload before GL_Upload32 modifies the source.
+    // IMG_Unload owns both texture names, including on a renderer restart.
+    if (image->type == IT_SPRITE &&
+        (!Q_strncasecmp(image->name, "pics/", 5) || !strncmp(image->name, "*icon/", 6))) {
+        GL_UploadSmoothIcon(image, pic, width, height);
+        size_t bytes = (size_t)width * height * 4;
+        byte *mask = Z_Malloc(bytes);
+        memset(mask, 255, bytes);
+        // Measure the solid silhouette once, alongside the existing mask.
+        // Exclude faint alpha fringes and use the same size with AA on or off.
+        int left = width, top = height, right = -1, bottom = -1;
+        size_t alpha = 3;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++, alpha += 4) {
+                mask[alpha] = pic[alpha];
+                if (pic[alpha] < 128)
+                    continue;
+                left = min(left, x);
+                right = max(right, x);
+                top = min(top, y);
+                bottom = max(bottom, y);
+            }
+        }
+        image->icon_span = 1;
+        if (right >= left && image->width && image->height) {
+            float w = image->width * ((right - left + 1) / (float)width);
+            float h = image->height * ((bottom - top + 1) / (float)height);
+            image->icon_span = max(w, h) / max(image->width, image->height);
+        }
+        qglGenTextures(1, &image->texnum2);
+        GL_ForceTexture(TMU_TEXTURE, image->texnum2);
+        GL_Upload32(mask, width, height, 0, IT_SPRITE, image->flags | IF_TRANSPARENT);
+        GL_SetFilterAndRepeat(IT_SPRITE, image->flags);
+        Z_Free(mask);
+    }
 
     if (image->flags & IF_CROSSHAIR) {
         image->crosshair = Z_Malloc(sizeof(*image->crosshair));
@@ -1008,17 +1123,19 @@ void IMG_Unload(image_t *image)
         image->crosshair = NULL;
     }
     if (image->texnum && !(image->flags & IF_SCRAP)) {
-        GLuint tex[2] = { image->texnum, image->texnum2 };
+        GLuint tex[] = { image->texnum, image->texnum2, image->icon_smooth[0], image->icon_smooth[1] };
 
         // invalidate bindings
         for (int i = 0; i < MAX_TMUS; i++)
-            if (gls.texnums[i] == tex[0] || gls.texnums[i] == tex[1])
+            if (gls.texnums[i] == tex[0] || gls.texnums[i] == tex[1] ||
+                gls.texnums[i] == tex[2] || gls.texnums[i] == tex[3])
                 gls.texnums[i] = 0;
 
         if (gls.texnumcube == tex[0])
             gls.texnumcube = 0;
 
-        qglDeleteTextures(tex[1] ? 2 : 1, tex);
+        qglDeleteTextures(tex[2] ? 4 : tex[1] ? 2 : 1, tex);
+        image->icon_smooth[0] = image->icon_smooth[1] = 0;
         image->texnum = image->texnum2 = 0;
     }
 }
@@ -1537,8 +1654,62 @@ static void GL_InitWhiteImage(void)
     R_SHELLTEXTURE->texnum = TEXNUM_WHITE;
 }
 
+// Generated once per GL context, on demand. All trail materials share
+// one white alpha atlas and the existing unlit, depth-tested effect pass.
+static bool trail_ready;
+void GL_TrailTexture(void)
+{
+    if (trail_ready) return;
+    enum { S=128, W=4*S, H=2*S };
+    byte *pixels=Z_Malloc(W*H*4);
+    for (int j=0;j<H;j++) {
+        for (int i=0;i<W;i++) {
+            float x=2*((i%S+.5f)/S)-1, y=2*((j%S+.5f)/S)-1;
+            float r=sqrtf(x*x+y*y), t=max(0.f,1.f-r*r), a=0;
+            switch ((j/S)*4+i/S) {
+            case TRAIL_LINE: a=(1-fabsf(x))*2.4f; break;
+            case TRAIL_HALO: a=expf(-6*x*x)*(1-x*x); break;
+            case TRAIL_DOT: a=t*t*(1+3*t*t); break;
+            case TRAIL_RING: a=expf(-600*(r-.76f)*(r-.76f))+.38f*expf(-52*(r-.76f)*(r-.76f)); break;
+            case TRAIL_CLOUD: {
+                // Irregular billows with a soft silhouette. Rotating this
+                // material gives independent wisps without animated noise.
+                float billow=0;
+                for (int k=0;k<11;k++) {
+                    float d=.18f+.36f*(k%4)/3;
+                    float dx=x-d*cosf(2.4f*k), dy=y-d*sinf(2.4f*k);
+                    billow+=expf(-(dx*dx+dy*dy)*(10+6*(k%3)));
+                }
+                a=t*(.22f+.48f*billow+.065f*sinf(21*x+4*cosf(9*y))*sinf(17*y));
+                break;
+            }
+            case TRAIL_FLAME: {
+                float v=(y+1)*.5f;
+                float u=(x+.09f*sinf(10*v)*v)/(.45f+.35f*sinf(v*4));
+                a=expf(-3*u*u)*min(1.f,(1+y)*7)*(1-v*v);
+                break;
+            }
+            case TRAIL_BUBBLE:
+                a=.7f*expf(-180*(r-.78f)*(r-.78f))+t*.14f+
+                  expf(-35*((x+.38f)*(x+.38f)+(y+.45f)*(y+.45f))); break;
+            case TRAIL_FLASH: a=t*t*(expf(-48*x*x)+expf(-48*y*y)+.45f); break;
+            }
+            byte *p=pixels+4*(j*W+i);
+            p[0]=p[1]=p[2]=255;
+            p[3]=Q_rint(255*Q_clipf(a,0,1));
+        }
+    }
+    GL_ForceTexture(TMU_TEXTURE,TEXNUM_TRAIL);
+    qglTexImage2D(GL_TEXTURE_2D,0,GL_RGBA,W,H,0,GL_RGBA,GL_UNSIGNED_BYTE,pixels);
+    qglTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
+    qglTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_LINEAR);
+    Z_Free(pixels);
+    trail_ready=true;
+}
+
 static void GL_InitBeamTexture(void)
 {
+    trail_ready=false;
     byte pixels[16 * 16 * 4];
     byte *dst;
     float f;
@@ -1735,7 +1906,7 @@ bool GL_InitFramebuffers(void)
      * GLS_BLOOM_OUTPUT would sample uninitialized textures.  Smoke success
      * before this fix relied on other consumers (gl_bloom, godrays, render
      * scale, grading) already forcing the scene alive. */
-    const bool avfx_volfog_post = glr.avfx_volfog_post_alive;
+    const bool avfx_volfog_post = glr.avfx_volfog_post_alive || R_WorldStyle_NeedDepth();
     /* TZ 2026-06-19 P1b — realistic-water depth features need the scene FBO +
      * packed-depth attachment alive (same requirement as volfog) so opaque
      * geometry can write the packed depth that the pre-water snapshot copies. */
@@ -2112,8 +2283,9 @@ void GL_InitImages(void)
 
     IMG_GetPalette();
 
-    if (gl_upscale_pcx->integer)
-        HQ2x_Init();
+    // Small pickup icons also use the edge-aware scaler independently of
+    // the global setting for HUD pictures.
+    HQ2x_Init();
 
     GL_BuildIntensityTable();
 

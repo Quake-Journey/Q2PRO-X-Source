@@ -598,6 +598,7 @@ void UI_PersonalSearchCatalog(void);
 void UI_PersonalFitSearch(menuFrameWork_t *menu, vrect_t *field);
 void UI_OTXSearchCatalog(void);
 void UI_MenuSearchInit(void);
+void UI_PushMenuPath(menuFrameWork_t *menu, const char *setting);
 bool UI_IsMenuPage(const menuFrameWork_t *menu);
 bool UI_MenuBookDrawerAtCursor(void);
 bool UI_MenuSearchEnabled(const menuFrameWork_t *menu);

@@ -46,8 +46,8 @@ const q2prox_cvar_info_t q2prox_cvar_info_q2pro[] = {
     { "al_binaural_profile",            "binaural tuning profile",                                        "string",                    Q2P,
       "Имя профиля тонкой настройки бинаурального звука.",
       "строка" },
-    { "al_device",                      "Output device of the selected 64-bit OpenAL driver (al_provider 0..2); the 32-bit helper uses al_bridge_device. Format depends on the driver. Empty value means its default output device. Can be set to \"?\" to list the devices. Q2PRO-X HF1 saves it globally; a missing saved device falls back to the default and the choice is kept. The Sound driver page lists the devices.",                   "string",                    Q2P,
-      "Определяет имя используемого устройства OpenAL. Формат значения зависит от реализации OpenAL. Пустое значение означает устройство вывода звука по умолчанию. Можно задать \"?\", чтобы вывести список доступных устройств.",
+    { "al_device",                      "Output device of the selected 64-bit OpenAL driver (al_provider 0..2); the 32-bit helper uses al_bridge_device. Format depends on the driver. Empty value means its default output device. Can be set to \"?\" to list the devices. The choice is saved globally. If the device is unavailable, the default device is used and the saved choice is kept. The Sound driver page lists the devices.",                   "string",                    Q2P,
+      "Устройство вывода выбранного драйвера OpenAL. Пустая строка выбирает устройство по умолчанию. Значение \"?\" выводит список устройств. Выбор сохраняется для всех модов. Если устройство недоступно, игра временно использует стандартное. Список доступен в меню драйвера звука.",
       "строка" },
     { "al_eax",                         "enable EAX reverb subsystem",                                    "0|1",                       Q2P,
       "Включает подсистему EAX-реверберации. Необходимо для cl_weaponfx_vis_* а также для al_eax_preset / al_eax_wet и других EAX-cvar.",
@@ -1148,8 +1148,8 @@ const q2prox_cvar_info_t q2prox_cvar_info_q2pro[] = {
       "0..1" },
 
     /* --- Screen / HUD --- */
-    { "scr_alpha",                      "Opacity of the HUD elements. 0 is fully transparent, 1 is opaque. Default value is 1.",                                               "0..1",                      Q2P,
-      "Общая прозрачность HUD. Умножается на прозрачность каждого HUD-элемента (счётчики, иконки, чат).",
+    { "scr_alpha",                      "Opacity of the classic HUD and draw text. 0 hides them and 1 is opaque (default). Arena HUD and item timers use separate controls.",                                               "0..1",                      Q2P,
+      "Прозрачность штатного HUD и строк draw. При 0 они скрыты, при 1 полностью видны. У HUD арены и таймеров предметов свои настройки.",
       "0..1 (1 = полностью непрозрачно)" },
     { "scr_centertime",                 "centerprint duration (sec)",                                     "0..30",                     Q2P,
       "Длительность показа centerprint-сообщений в секундах. По умолчанию: 2.5.",

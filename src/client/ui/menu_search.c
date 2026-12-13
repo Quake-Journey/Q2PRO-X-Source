@@ -90,6 +90,71 @@ static void Search_AddPage(menuFrameWork_t *menu, int parent, const char *captio
     Q_strlcpy(page->caption, caption ? caption : "", sizeof(page->caption));
 }
 
+static void Search_OpenPath(menuFrameWork_t **path,int n)
+{
+    UI_MenuSearchReset();
+    // Retain the common branch, including drafts on the current page.
+    int shared = 0;
+    while (shared < n && shared < uis.menuDepth && uis.layers[shared] == path[n-1-shared])
+        shared++;
+    int ancestor = n - max(1, shared);
+    Search_ReturnTo(path[ancestor]);
+    if (uis.activeMenu != path[ancestor]) return;
+    for (int i = ancestor - 1; i >= 0; i--) {
+        menuFrameWork_t *parent = uis.activeMenu;
+        for (int j = 0; j < parent->nitems; j++) {
+            menuCommon_t *it = parent->items[j];
+            const char *dest = UI_MenuLinkTarget(it);
+            if (dest && !strcmp(dest, path[i]->name)) { Menu_SetFocus(it); break; }
+        }
+        UI_PushMenu(path[i]);
+        if (uis.activeMenu != path[i]) return;
+    }
+}
+
+// Reuse the search catalogue's shortest visible link chain. Only visit
+// ordinary pages here: dynamic slots are composed when their owner opens.
+void UI_PushMenuPath(menuFrameWork_t *dest, const char *setting)
+{
+    menuFrameWork_t *root=Search_Root(), *path[MAX_MENU_DEPTH];
+    int n=0;
+    // Keep va() and command arguments valid across visibility and page callbacks.
+    const cvar_t *cv=setting && *setting ? Cvar_FindVar(setting) : NULL;
+    UI_MenuSearchReset();
+    if (root && Cvar_VariableInteger("cl_menu_book_layout") && (!uis.menuDepth || uis.layers[0]==root)) {
+        Search_AddPage(root,-1,"");
+        for (int p=0;p<search.num_pages;p++) {
+            menuFrameWork_t *m=search.pages[p].menu;
+            if (m==dest) {
+                for (int i=p;i>=0;i=search.pages[i].parent) {
+                    if (n==MAX_MENU_DEPTH) { n=0; break; }
+                    path[n++]=search.pages[i].menu;
+                }
+                break;
+            }
+            if (!m->name || !strcmp(m->name,"opentdm_x") || !strncmp(m->name,"q2prox_personal",strlen("q2prox_personal")))
+                continue;
+            if (Menu_UpdateVisibility(m) && m==uis.activeMenu) Menu_Init(m);
+            for (int row=0;row<m->nitems;row++) {
+                const char *target=UI_MenuLinkTarget(m->items[row]);
+                menuFrameWork_t *child=target ? UI_FindMenu(target) : NULL;
+                if (child) Search_AddPage(child,p,"");
+            }
+        }
+    }
+    if (n) Search_OpenPath(path,n);
+    else UI_PushMenu(dest);
+    if (uis.activeMenu!=dest || !cv) return;
+    for (int i=0;i<dest->nitems;i++) {
+        menuCommon_t *item=dest->items[i];
+        if (UI_IsItemSelectable(item) && UI_ItemBoundCvar(item)==cv) {
+            Menu_SetFocus(item);
+            UI_TraceStart(NULL,item);
+            return;
+        }
+    }
+}
+
 static int Search_Match(const char *s)
 {
     if (!s || !*s) return 0;
@@ -240,23 +305,7 @@ static void Search_Open(void)
     }
     char name[MAX_STRING_CHARS];
     Q_strlcpy(name, found->name ? found->name : "", sizeof(name));
-    UI_MenuSearchReset();
-    // Retain the common branch, including drafts on the current page.
-    int shared = 0;
-    while (shared < n && shared < uis.menuDepth && uis.layers[shared] == path[n-1-shared])
-        shared++;
-    int ancestor = n - max(1, shared);
-    Search_ReturnTo(path[ancestor]);
-    for (int i = ancestor - 1; i >= 0; i--) {
-        menuFrameWork_t *parent = uis.activeMenu;
-        for (int j = 0; j < parent->nitems; j++) {
-            menuCommon_t *it = parent->items[j];
-            const char *dest = UI_MenuLinkTarget(it);
-            if (dest && !strcmp(dest, path[i]->name)) { Menu_SetFocus(it); break; }
-        }
-        UI_PushMenu(path[i]);
-        if (uis.activeMenu != path[i]) return;
-    }
+    Search_OpenPath(path,n);
     menuFrameWork_t *menu = uis.activeMenu;
     if (!menu || menu != path[0]) return;
     for (int j = 0; j < menu->nitems; j++) {

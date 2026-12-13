@@ -70,7 +70,8 @@ typedef struct crosshair_image_s {
 #define TEXNUM_CROSSHAIR(i)     AUTO_TEX(25 + (i))
 #define TEXNUM_CROSSHAIR_INVERT(i) AUTO_TEX(25 + CROSSHAIR_TEXTURES + (i))
 #define TEXNUM_ZOOM_BLUR        AUTO_TEX(25 + 2 * CROSSHAIR_TEXTURES)
-#define NUM_AUTO_TEXTURES       (26 + 2 * CROSSHAIR_TEXTURES)
+#define TEXNUM_TRAIL            AUTO_TEX(26 + 2 * CROSSHAIR_TEXTURES)
+#define NUM_AUTO_TEXTURES       (27 + 2 * CROSSHAIR_TEXTURES)
 #define AUTO_TEX(n)             gl_static.texnums[n]
 
 #define TEXNUM_DEFAULT          AUTO_TEX(0)
@@ -3330,6 +3331,7 @@ typedef struct {
     GLuint              texnum_arrays[MAX_TMUS];
     GLuint              texnumcube;
     glStateBits_t       state_bits;
+    glStateBits_t       shader_bits; // effective bits after runtime MRT/material selection
     /* `avfx_mirror_model_layer` changes blend-alpha ownership without changing
      * the numeric state bits.  Cache that scope beside the bits so an equal-bit
      * draw still reaches GL_CommonStateBits at each capture boundary. */
@@ -3768,6 +3770,7 @@ void R_AvfxReleaseSnowflakeAtlas(void);
 
 bool GL_InitFramebuffers(void);
 bool GL_NeedPostProcess(void);
+bool R_BindAdaptation(void);
 
 extern cvar_t *gl_intensity;
 
@@ -3868,6 +3871,16 @@ void GL_AvfxResetSnowBlanketCache(void);   /* renderer-restart cache reset (PO B
 void GL_DrawAvfxRunoffStreams(void);
 void GL_DrawAvfxFlowSheets(void);
 void GL_DrawBeams(void);
+void GL_DrawTrailQuads(const vec4_t plane, float strength);
+void GL_TrailTexture(void);
+static inline void GL_TrailUV(trail_tile_t tile, float uv[4])
+{
+    // One texel of separation at the tile boundaries.
+    uv[0] = ((tile % 4) + 0.005f) * 0.25f;
+    uv[1] = ((tile / 4) + 0.005f) * 0.50f;
+    uv[2] = uv[0] + 0.99f * 0.25f;
+    uv[3] = uv[1] + 0.99f * 0.50f;
+}
 void GL_DrawProjectileBeamsReflection(const vec4_t plane, float strength);
 void GL_DrawProjectileParticlesReflection(const vec4_t plane, float strength);
 void GL_DrawProjectileSpritesReflection(const vec4_t plane, float strength);

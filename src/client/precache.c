@@ -28,6 +28,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "live_item_timers.h"
 #include "predict_player.h"
 #include "vis_items.h"
+#include "arena_hud.h"
 #include "model_group.h"
 
 /*
@@ -458,6 +459,9 @@ void CL_PrepRefresh(void)
      * registration_sequence GC (a lazy per-frame register would be reaped). */
     CL_AVFX_RegisterModels();
 
+    // Registration reclaims unreferenced images even on same-map
+    // reconnects and consecutive demos, without restarting the renderer.
+    AH_RegisterMedia();
     VI_BuildCache();
     CL_ModelGroup_BuildCache();
 

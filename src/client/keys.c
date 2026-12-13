@@ -17,6 +17,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 
 #include "client.h"
+#include "arena_hud.h"
 #include "mod_ui.h"
 #include "client/q2prox_legacy_migration.h"
 #include "network_god.h"
@@ -1111,7 +1112,7 @@ void Key_EventWithUIKey(unsigned key, unsigned ui_key, bool down, unsigned time)
     // on-widget gear button. Only checked when no top-level overlay is
     // already active, so it never steals clicks from modhelp, the modern
     // server browser, or the cvar browser.
-    if (down && key == K_MOUSE1 && cls.key_dest != KEY_GAME && !ModUI_Interactive() && !MH_IsActive() && !SB_IsActive() && !CB_IsActive() && !DB_IsActive() && !GS_IsActive() && !DP_IsActive() && !OnlineMusic_OverlayIsActive() && !CTO_IsActive()) {
+    if (down && key == K_MOUSE1 && cls.key_dest != KEY_GAME && !AH_Picking() && !ModUI_Interactive() && !MH_IsActive() && !SB_IsActive() && !CB_IsActive() && !DB_IsActive() && !GS_IsActive() && !DP_IsActive() && !OnlineMusic_OverlayIsActive() && !CTO_IsActive()) {
         if (LH_HudHandleClick())
             return;
         if (OTH_HudHandleClick())

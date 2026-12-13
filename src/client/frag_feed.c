@@ -1,6 +1,7 @@
 /* Personal frag feedback: server event -> bounded state -> local presentation.
  * No game commands, score writes, prediction hooks or network requests. */
 #include "client.h"
+#include "arena_hud.h"
 #include "frag_feed.h"
 #include "frag_feed_parser.h"
 #include "console_font.h"
@@ -8,7 +9,7 @@
 #include "ui/ui.h"
 
 enum { FF_HIGHLIGHT, FF_NAMECOLOR, FF_KILLS, FF_DEATHS, FF_WEAPON,
-       FF_X, FF_Y, FF_SCALE, FF_TIME, FF_LINES, FF_COLOR, FF_BG, FF_BG_ALPHA,
+       FF_X, FF_Y, FF_SCALE, FF_TIME, FF_LINES, FF_COLOR, FF_BG, FF_BG_ALPHA, FF_ALPHA,
        FF_CVARS };
 static const struct { const char *name, *value; } ff_defaults[FF_CVARS] = {
     {"cl_fragfeed_highlight", "1"}, {"cl_fragfeed_name_color", "#8FE38B"},
@@ -17,7 +18,7 @@ static const struct { const char *name, *value; } ff_defaults[FF_CVARS] = {
     {"cl_fragfeed_y", "48"}, {"cl_fragfeed_scale", "1"},
     {"cl_fragfeed_time", "2"}, {"cl_fragfeed_lines", "3"},
     {"cl_fragfeed_color", "#E7EDF2"}, {"cl_fragfeed_background", "1"},
-    {"cl_fragfeed_background_alpha", "0.65"}
+    {"cl_fragfeed_background_alpha", "0.65"}, {"cl_fragfeed_alpha", "1"}
 };
 static cvar_t *ff_cv[FF_CVARS];
 typedef struct {
@@ -288,7 +289,7 @@ static void FF_ShortName(char *name, int cells)
     Q_strlcpy(name + n, "...", MAX_QPATH - n);
 }
 
-static void FF_DrawEvent(const ff_event_t *event, int width, int y, int xoff,
+static void FF_DrawEvent(const ff_event_t *event, int width, int height, int y, int xoff,
                          float alpha, bool ru)
 {
     const char *prefix = event->death ?
@@ -304,6 +305,8 @@ static void FF_DrawEvent(const ff_event_t *event, int width, int y, int xoff,
     FF_ShortName(name, max(available - FF_Cells(prefix) - FF_Cells(suffix), 3));
     int w = (FF_Cells(prefix) + FF_Cells(name) + FF_Cells(suffix)) * Con_FontW();
     int x = max(4, min((width - w) / 2 + xoff, width - w - 4));
+    if (alpha>0)
+        AH_PickBox(event->death ? AH_DEATH : AH_FEED,(vrect_t){x-4,y-3,w+8,Con_FontH()+6},width,height);
     if (ff_cv[FF_BG]->integer)
         R_DrawFill32(x - 4, y - 3, w + 8, Con_FontH() + 6,
             MakeColor(72, 80, 90, Q_rint(255 * alpha * Cvar_ClampValue(ff_cv[FF_BG_ALPHA], 0, 1))));
@@ -325,6 +328,9 @@ void FragFeed_Draw(int width, int height, float hud_scale,
     if (preview) {
         if (!ff_preview || cls.realtime - ff_preview_start >= 6000) return;
     } else if (!FF_Playing()) return;
+    float saved_alpha=alpha;
+    alpha = Cvar_ClampValue(ff_cv[FF_ALPHA],0,1);
+    if (alpha<=0) return;
     float scale = Cvar_ClampValue(ff_cv[FF_SCALE], 0.5f, 3);
     /* Keep even the largest requested text below the crosshair and inside a
      * small HUD workspace. A tiny viewport takes precedence over scale. */
@@ -337,6 +343,11 @@ void FragFeed_Draw(int width, int height, float hud_scale,
     int limit = Cvar_ClampInteger(ff_cv[FF_LINES], 1, 3);
     int stride = Con_FontH() + 9;
     y = min(y, height - stride * (preview ? 4 : limit) - 4);
+    if (!preview) {
+        int w=min(width,184), left=(width-w)/2+xoff;
+        if (AH_Position(AH_FEED,width,height,w,limit*stride,&left,&y))
+            xoff=left-(width-w)/2;
+    }
     if (preview && (cls.key_dest & KEY_MENU)) {
         /* A menu sample has its own panel above the status/help footer. The
          * normal game position remains independently adjustable. */
@@ -361,15 +372,15 @@ void FragFeed_Draw(int width, int height, float hud_scale,
         Con_DrawText(cx, y + stride, UI_IGNORECOLOR, ending);
         ff_event_t sample = {.weapon = Q2PX_OBIT_WEAPON_RAILGUN};
         Q_strlcpy(sample.name, "Example Player", sizeof(sample.name));
-        FF_DrawEvent(&sample, width, y + stride * 2, xoff, alpha, ru);
+        FF_DrawEvent(&sample, width, height, y + stride * 2, xoff, alpha, ru);
         sample.death = true; sample.weapon = Q2PX_OBIT_WEAPON_ROCKET_LAUNCHER;
         Q_strlcpy(sample.name, ru ? "Пример игрока" : "Sample Player", sizeof(sample.name));
-        FF_DrawEvent(&sample, width, y + stride * 3, xoff, alpha, ru);
+        FF_DrawEvent(&sample, width, height, y + stride * 3, xoff, alpha, ru);
     } else {
         float life = Cvar_ClampValue(ff_cv[FF_TIME], 0.5f, 10) * 1000;
         int row = 0;
         if (ff_death.active && ff_cv[FF_DEATHS]->integer) {
-            FF_DrawEvent(&ff_death, width, y, xoff, alpha, ru);
+            FF_DrawEvent(&ff_death, width, height, y, xoff, alpha, ru);
             row++;
         }
         for (int i = 0; i < 3 && row < limit; i++) {
@@ -377,10 +388,10 @@ void FragFeed_Draw(int width, int height, float hud_scale,
             unsigned age = cls.realtime - event->time;
             if (!event->active || !ff_cv[FF_KILLS]->integer || age >= life) continue;
             float fade = min(1.0f, (life - age) / 400);
-            FF_DrawEvent(event, width, y + row++ * stride, xoff, alpha * fade, ru);
+            FF_DrawEvent(event, width, height, y + row++ * stride, xoff, alpha * fade, ru);
         }
     }
     R_SetScale(hud_scale);
     R_ClearColor();
-    R_SetAlpha(alpha);
+    R_SetAlpha(saved_alpha);
 }

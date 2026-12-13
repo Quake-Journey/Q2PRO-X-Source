@@ -506,6 +506,39 @@
   "usage": "_ui_layout_info"
  },
  {
+  "name": "_ui_test_click",
+  "user": false,
+  "group": null,
+  "risk": null,
+  "title_en": null,
+  "title_ru": null,
+  "en": "Menu test. Simulates a click at screen coordinates or a specific mouse action. Available only during diagnostics.",
+  "ru": "Проверка меню. Имитирует щелчок по экранным координатам или отдельное действие мыши. Доступно только при диагностике.",
+  "usage": "_ui_test_click x y [down|move|up|right|wheelup|wheeldown]"
+ },
+ {
+  "name": "_ui_test_favorites_store",
+  "user": false,
+  "group": null,
+  "risk": null,
+  "title_en": null,
+  "title_ru": null,
+  "en": "Menu test. Switches favorites to a separate test file and loads it. Available only during diagnostics.",
+  "ru": "Проверка меню. Переключает избранное на отдельный тестовый файл и загружает его. Доступно только при диагностике.",
+  "usage": "_ui_test_favorites_store"
+ },
+ {
+  "name": "_ui_weather_info",
+  "user": false,
+  "group": null,
+  "risk": null,
+  "title_en": null,
+  "title_ru": null,
+  "en": "Menu test. Prints the active scene, frame count and drawing time. Available only during diagnostics.",
+  "ru": "Проверка меню. Выводит текущую сцену, число кадров и время отрисовки. Доступно только при диагностике.",
+  "usage": "_ui_weather_info"
+ },
+ {
   "name": "_ui_reload_menu_profile",
   "user": false,
   "group": null,
@@ -7159,5 +7192,93 @@
  "en": "Open the Windows client updater and read release notes in the menu language.",
  "ru": "Открыть обновлятор Windows-клиента и прочитать изменения на языке меню.",
  "usage": "client_update"
+},
+{
+ "name": "hud_layout_edit",
+ "user": true,
+ "group": "G_HUD",
+ "risk": "R_SESS",
+ "title_en": "Move HUD widgets",
+ "title_ru": "Передвинуть панели HUD",
+ "en": "Choose a profile in HUD panel positions. In game, drag a panel with the left mouse button. Release to save its position in this profile. The top edge changes color on overlap. Press Enter, Esc or right-click to exit.",
+ "ru": "Выбери профиль в «Расположение панелей HUD». В игре перетащи панель левой кнопкой мыши. Отпусти кнопку, чтобы сохранить позицию в выбранном профиле. При пересечении верхний край меняет цвет. Выход по Enter, Esc или ПКМ.",
+ "usage": "hud_layout_edit"
+},
+{
+ "name": "hud_layout_reset",
+ "user": true,
+ "group": "G_HUD",
+ "risk": "R_SESS",
+ "title_en": "Reset HUD layout",
+ "title_ru": "Сбросить позиции панелей HUD",
+ "en": "Reset every panel in this profile to its default position. Keep the other profiles, colors and sizes.",
+ "ru": "Вернёт все панели выбранного профиля на исходные места. Остальные профили, цвета и размеры сохранятся.",
+ "usage": "hud_layout_reset"
+},
+{
+ "name": "route_start",
+ "user": true,
+ "group": "G_HUD",
+ "risk": "R_SESS",
+ "title_en": "Mark route start",
+ "title_ru": "Отметить старт",
+ "en": "Set the start at your position and replace the old route. Add optional checkpoints and a finish next.",
+ "ru": "Отмечает старт в текущей позиции и заменяет предыдущий маршрут. После этого задай отсечки и финиш.",
+ "usage": "route_start"
+},
+{
+ "name": "route_gate",
+ "user": true,
+ "group": "G_HUD",
+ "risk": "R_SESS",
+ "title_en": "Add checkpoint",
+ "title_ru": "Добавить отсечку",
+ "en": "Add a checkpoint at your position. Use up to eight, at least 56 map units from the previous point.",
+ "ru": "Добавляет промежуточную точку на месте игрока. Допустимо до восьми отсечек. Расстояние от предыдущей точки — от 56 единиц карты.",
+ "usage": "route_gate"
+},
+{
+ "name": "route_finish",
+ "user": true,
+ "group": "G_HUD",
+ "risk": "R_SESS",
+ "title_en": "Mark route finish",
+ "title_ru": "Отметить финиш",
+ "en": "Finish the route at your position. Return to the start and cross the points in order to record a time.",
+ "ru": "Завершает маршрут в текущей позиции. Вернись к старту и пройди точки по порядку, чтобы получить время.",
+ "usage": "route_finish"
+},
+{
+ "name": "route_clear",
+ "user": true,
+ "group": "G_HUD",
+ "risk": "R_SESS",
+ "title_en": "Clear practice route",
+ "title_ru": "Очистить маршрут",
+ "en": "Remove the current route points and stop the timer. Saved records are kept.",
+ "ru": "Убирает все точки текущего маршрута и останавливает таймер. Сохранённые рекорды остаются.",
+ "usage": "route_clear"
+},
+{
+ "name": "+world_original",
+ "user": false,
+ "group": "G_VIS",
+ "risk": "R_SESS",
+ "title_en": "Original surfaces",
+ "title_ru": "Исходные поверхности",
+ "en": "Hold to temporarily remove the selected architecture style.",
+ "ru": "Удерживайте клавишу для просмотра исходной архитектуры без стилизации.",
+ "usage": "+world_original"
+},
+{
+ "name": "-world_original",
+ "user": false,
+ "group": "G_VIS",
+ "risk": "R_SESS",
+ "title_en": "Restore style",
+ "title_ru": "Вернуть стиль",
+ "en": "Release to restore the selected style.",
+ "ru": "Вернуть выбранный стиль при отпускании клавиши.",
+ "usage": "-world_original"
 }
 ]

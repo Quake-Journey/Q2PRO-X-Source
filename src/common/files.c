@@ -1696,7 +1696,9 @@ int FS_Write(const void *buf, size_t len, qhandle_t f)
 
 static unsigned default_lookup_flags(unsigned flags)
 {
-    if (!(flags & FS_PATH_MASK) || !fs_game->string[0])
+    // A mod's final save runs after the game cvar changes but before the
+    // old search paths are replaced. Keep explicit GAME lookups local then.
+    if (!(flags & FS_PATH_MASK) || !*FS_ActiveGame())
         flags |= FS_PATH_MASK;
 
     if (!(flags & FS_DIR_MASK) || !sys_homedir->string[0])

@@ -1,11 +1,73 @@
 #include "../client.h"
 #include "../menu_colors.h"
+#include "../arena_hud.h"
 #include "../model_group.h"
 #include "ui.h"
 
 enum { WORLD_NONE, WORLD_PICK, WORLD_COMPARE };
 enum { PICK_AIM, PICK_WEAPON, PICK_HUD, PICK_COUNT };
-enum { PICK_MODEL=PICK_COUNT, PICK_BRUSH, PICK_PROJECTILE };
+enum { PICK_MODEL=PICK_COUNT, PICK_BRUSH, PICK_PROJECTILE, PICK_SYMBOL, PICK_PANEL };
+typedef struct {
+    const char *page,*setting,*en,*ru;
+} hud_link_t;
+
+// The label, menu and focus travel together for mouse and keyboard.
+static const hud_link_t panel_links[AH_KIND_COUNT]={
+    [AH_SPEED]={"q2prox_arena_hud","scr_motion_graph","Speed graph","График скорости"},
+    [AH_VITALS]={"q2prox_arena_hud","scr_vitals","Health and armor","Здоровье и броня"},
+    [AH_ROUTE]={"q2prox_routes","cl_practice_route","Route practice","Тренировка маршрутов"},
+    [AH_STATUS]={"q2prox_loadout","scr_loadout_status_alpha","Arena status","Состояние и наблюдение"},
+    [AH_LOADOUT]={"q2prox_loadout","scr_loadout_weapons_alpha","Weapon bar","Полоса оружия"},
+    [AH_LAGHAX]={"q2prox_laghax","cl_laghax_hud","LagHax HUD","Панель LagHax"},
+    [AH_LATENCY]={"q2prox_esports_baseq2","cl_esports_baseq2_meter","Render / Input / GPU","Задержка Render / Input / GPU"},
+    [AH_LATENCY_TDM]={"q2prox_esports_opentdm","cl_esports_opentdm_meter","Render / Input / GPU","Задержка Render / Input / GPU"},
+    [AH_LATENCY_TDM_X]={"q2prox_esports_opentdm_x","cl_esports_opentdm_x_meter","Render / Input / GPU","Задержка Render / Input / GPU"},
+    [AH_LATENCY_FFA]={"q2prox_esports_openffa","cl_esports_openffa_meter","Render / Input / GPU","Задержка Render / Input / GPU"},
+    [AH_TEAM]={"q2prox_opentdm_teamhud","cl_opentdm_team_hud","OpenTDM team HUD","Командная панель OpenTDM"},
+    [AH_PERF]={"q2prox_perf_hud","cl_perf_hud","Performance HUD","Панель производительности"},
+    [AH_NETWORK]={"q2prox_network_god_hud","cl_network_god_hud","Network God HUD","Панель Network God"},
+    [AH_FEED]={"q2prox_fragfeed","cl_fragfeed_kills","Frag notifications","Уведомления о фрагах"},
+    [AH_DEATH]={"q2prox_fragfeed","cl_fragfeed_deaths","Death notification","Уведомление о гибели"},
+    [AH_DIAGNOSTICS]={"g_interface_size","scr_scale","Diagnostic HUD scale","Масштаб панели диагностики"},
+    [AH_RECORDED_TRAINING]={"g_interface_alpha","scr_alpha","Training score opacity","Прозрачность счёта тренировки"},
+    [AH_DRAW_TEXT]={"q2prox_draw","cl_draw_font_mode","Q2PRO draw text","Строки draw"},
+    [AH_TIMERS]={"q2prox_draw","cl_timers_font_mode","Item timers","Таймеры предметов"},
+    [AH_LAGGRAPH]={"g_interface_size","scr_lag_draw","Ping graph","График пинга"},
+    [AH_MOD_HUD]={"g_interface_size","scr_scale","Mod HUD and scores","HUD и счёт мода"},
+    [AH_MOD_SCORE]={"g_interface_size","scr_scale","Scoreboard","Таблица счёта"},
+    [AH_PICKUP]={"g_interface_pickup_notify","cl_pickup_icon_override","Pickup notification","Уведомление о подборе"},
+    [AH_TRAINING]={"q2prox_sp_dm_training","cl_sp_mutate_dm_score_hud","Training score","Счёт тренировки"},
+    [AH_AUTOPORT]={"q2prox_advanced_network","cl_net_clientport_autoprobe_indicator","Port scan","Подбор порта"},
+    [AH_CHAT]={"g_hud_fonts","cl_hud_font_mode","HUD chat","Чат на экране"},
+    [AH_DEMOBAR]={"g_interface_size","scr_demobar","Demo progress","Ход демозаписи"},
+    [AH_PLAYER]={"q2prox_demoplayer","cl_demoplayer_overlay","Demo player","Проигрыватель демо"},
+    [AH_ANALYTICS]={"q2prox_demoanalytics","cl_demo_analytics_overview_alpha","Demo analytics","Аналитика демо"},
+    [AH_DEMO_TIMERS]={"q2prox_demoitemtimers","cl_demo_item_timers_world","Demo item timers","Таймеры предметов демо"}
+};
+
+static hud_link_t panel_link(int id)
+{
+    arena_widget_t kind=AH_PickKind(id);
+    if (kind==AH_KIND_COUNT) return (hud_link_t){0};
+    // Recorded stats can include the training readout, but only a local
+    // Q2PRO-X game exposes the training controls. Its opacity still applies.
+    if (kind==AH_TRAINING && !Menu_Q2ProxGameDllActive()) kind=AH_RECORDED_TRAINING;
+    hud_link_t link=panel_links[kind];
+    if (kind==AH_MOD_HUD || kind==AH_MOD_SCORE) {
+        const char *mod=!Q_stricmp(cl.gamedir,"opentdm-x") ? "opentdm_x" :
+                        !Q_stricmp(cl.gamedir,"opentdm") ? "opentdm" :
+                        !Q_stricmp(cl.gamedir,"openffa") ? "openffa" : NULL;
+        if (mod) {
+            const char *part=kind==AH_MOD_SCORE ? "score" : "hud";
+            link.setting=va("cl_modui_%s_override",mod);
+            if (Cvar_VariableInteger(link.setting)) {
+                link.page=va("q2prox_modui_%s_%s",mod,part);
+                link.setting=va("cl_modui_%s_%s_font_inherit",mod,part);
+            } else link.page=va("q2prox_modui_%s",mod);
+        }
+    }
+    return link;
+}
 static struct {
     model_group_t group;
     vrect_t rect;
@@ -37,8 +99,8 @@ static uint32_t accent(int a) { return MenuColors_Get(MENU_COLOR_ACCENT,MakeColo
 
 static void corners(vrect_t r, uint32_t color)
 {
-    int k = min(8,min(r.width,r.height)/3);
-    if (k < 1) return;
+    if (r.width<=0 || r.height<=0) return;
+    int k = Q_clip(min(r.width,r.height)/3,1,8);
     for (int i=0;i<4;i++) {
         int right=i&1, bottom=i&2;
         int x=r.x+(right ? r.width-1 : 0), y=r.y+(bottom ? r.height-1 : 0);
@@ -131,6 +193,11 @@ static const char *pick_label(int i)
         [MODEL_GROUP_HEALTH]={"Health","Аптечка"}, [MODEL_GROUP_AMMO]={"Ammo","Боеприпасы"},
         [MODEL_GROUP_POWERUPS]={"Powerup","Усилитель"}, [MODEL_GROUP_KEYS]={"Key","Ключ"}
     };
+    if (i>=PICK_PANEL) {
+        hud_link_t link=panel_link(i-PICK_PANEL);
+        if (link.en) return tr(link.en,link.ru);
+    }
+    if (i==PICK_SYMBOL) return tr("Pickup icon","Значок предмета");
     if (i==PICK_BRUSH) return tr("Map mechanism","Механизм карты");
     if (i==PICK_PROJECTILE) return tr("Projectile","Снаряд");
     if (i==PICK_MODEL) {
@@ -188,6 +255,15 @@ static void pick_under_mouse(void)
 {
     target=-1;
     if (!uis.mouseInside) return;
+    for (int id=AH_PickCount()-1;id>=0;id--) {
+        vrect_t r;
+        if (AH_PickRect(id,width(),height(),&r) && under_cursor(r)) {
+            target=PICK_PANEL+id;
+            scene_pick.rect=r;
+            return;
+        }
+    }
+    if (mx()<0 || my()<0 || mx()>=width() || my()>=height()) return;
     for (int i=0;i<PICK_COUNT;i++) {
         vrect_t r=pick_area(i);
         if (under_cursor(caption_rect(r.x+r.width/2,i==PICK_AIM?r.y+r.height+2:r.y+3,pick_label(i)))) {
@@ -240,7 +316,7 @@ static void pick_under_mouse(void)
             target=PICK_BRUSH;
         } else {
             if (!R_PickMenuModel(ent,fd->vieworg,direction,&nearest,mins,maxs)) continue;
-            target=ent->flags&RF_Q2PX_PROJECTILE?PICK_PROJECTILE:PICK_MODEL;
+            target=ent->item_symbol?PICK_SYMBOL:ent->flags&RF_Q2PX_PROJECTILE?PICK_PROJECTILE:PICK_MODEL;
             scene_pick.group=ent->model_group;
         }
         scene_pick.rect=model_screen_rect(mins,maxs,axis,cx,cy,fx,fy);
@@ -252,31 +328,21 @@ static void open_pick(void)
     const char *page=NULL,*setting=NULL;
     if (target<0) return;
     if (target<PICK_COUNT) page=targets[target];
-    else if (target==PICK_BRUSH) page="q2prox_world_style_surfaces";
-    else if (target==PICK_PROJECTILE) page="q2prox_weaponfx";
-    else switch (scene_pick.group) {
-        case MODEL_GROUP_PLAYERS: page="q2prox_vis_players"; break;
-        case MODEL_GROUP_WEAPONS: page="q2prox_vis_weapons"; break;
-        case MODEL_GROUP_NONE: page="q2prox_renderer_lighting"; setting="gl_modulate_entities"; break;
-        default:
-            page="q2prox_model_group_modulation";
-            setting=va("gl_modulate_group_%s",CL_ModelGroup_Name(scene_pick.group));
-            break;
+    else if (target>=PICK_PANEL) {
+        hud_link_t link=panel_link(target-PICK_PANEL);
+        if (!link.page) return;
+        page=link.page;
+        setting=link.setting;
+    }
+    else {
+        // Every selected world entity shares a single entry point, regardless
+        // of the model group or how the pickup is currently rendered.
+        page="q2prox_vis";
     }
     menuFrameWork_t *dest=UI_FindMenu(page);
     if (!dest) return;
-    cvar_t *cv=setting?Cvar_FindVar(setting):NULL;
     mode=WORLD_NONE;
-    UI_PushMenu(dest);
-    if (!cv || uis.activeMenu!=dest) return;
-    for (int i=0;i<dest->nitems;i++) {
-        menuCommon_t *it=dest->items[i];
-        if (it->type==MTYPE_SLIDER && ((menuSlider_t *)it)->cvar==cv && UI_IsItemSelectable(it)) {
-            Menu_SetFocus(it);
-            UI_TraceStart(NULL,it);
-            break;
-        }
-    }
+    UI_PushMenuPath(dest,setting);
 }
 
 void UI_VisualMouse(void)
@@ -287,6 +353,18 @@ void UI_VisualMouse(void)
         split=Q_clipf(held ? .5f+(mx()-drag_origin)/(float)max(1,width()) :
                               mx()/(float)max(1,width()),0,1);
     }
+}
+
+static void cycle_pick(int step)
+{
+    int n=PICK_COUNT+AH_PickCount();
+    int pos=target>=PICK_PANEL?target-PICK_PANEL+PICK_COUNT:target;
+    if (target<0 || (target>=PICK_COUNT && target<PICK_PANEL)) pos=step>0?-1:0;
+    do {
+        pos=(pos+n+step)%n;
+    } while (pos>=PICK_COUNT && !AH_PickRect(pos-PICK_COUNT,width(),height(),&scene_pick.rect));
+    target=pos<PICK_COUNT?pos:PICK_PANEL+pos-PICK_COUNT;
+    scene_pick.keyboard=true;
 }
 
 bool UI_VisualKey(int key,bool down)
@@ -310,9 +388,9 @@ bool UI_VisualKey(int key,bool down)
     if (key==K_ESCAPE || key==K_MOUSE2) { mode=WORLD_NONE; held=0; drag_split=false; return true; }
     if (mode==WORLD_PICK) {
         if (key==K_TAB || key==K_RIGHTARROW || key==K_DOWNARROW) {
-            target=target>=PICK_COUNT?0:(target+1)%PICK_COUNT; scene_pick.keyboard=true;
+            cycle_pick(1);
         } else if (key==K_LEFTARROW || key==K_UPARROW) {
-            target=target<=0 || target>=PICK_COUNT?PICK_COUNT-1:target-1; scene_pick.keyboard=true;
+            cycle_pick(-1);
         } else if (key==K_ENTER || key==K_KP_ENTER || (key==K_MOUSE1 && uis.mouseInside)) {
             if (key==K_MOUSE1 || !scene_pick.keyboard) pick_under_mouse();
             open_pick();
@@ -339,11 +417,35 @@ static void draw_sample(const crosshair_sample_t *s,int left,int right)
     R_ClearColor(); R_SetClipRect(NULL);
 }
 
+// Some HUDs can occupy the black bars. The scene and its labels stay
+// in content coordinates, only these outlines span the entire window.
+static void panel_outline(vrect_t r,bool selected)
+{
+    bool outside=r.x<0 || r.y<0 || r.x+r.width>width() || r.y+r.height>height();
+    if (outside) {
+        R_SetPresentationRect(0,0,0,0);
+        r.x+=Q_rint(scr_present.x*uis.scale);
+        r.y+=Q_rint(scr_present.y*uis.scale);
+    }
+    if (selected) {
+        R_DrawFill32(r.x,r.y,r.width,r.height,accent(32));
+        corners(r,MakeColor(255,255,255,255));
+        corners((vrect_t){r.x-2,r.y-2,r.width+4,r.height+4},accent(255));
+    } else corners(r,accent(170));
+    if (outside) R_SetPresentationRect(scr_present.x,scr_present.y,scr_present.width,scr_present.height);
+}
+
 void UI_VisualDraw(void)
 {
     int w=width(),h=height();
     if (mode==WORLD_PICK) {
+        if (scene_pick.keyboard && target>=PICK_PANEL &&
+            !AH_PickRect(target-PICK_PANEL,w,h,&scene_pick.rect)) cycle_pick(1);
         if (!scene_pick.keyboard) pick_under_mouse();
+        for (int id=0;id<AH_PickCount();id++) {
+            vrect_t r;
+            if (AH_PickRect(id,w,h,&r)) panel_outline(r,false);
+        }
         for (int i=0;i<PICK_COUNT;i++) {
             vrect_t r=pick_area(i);
             if (i==target) R_DrawFill32(r.x,r.y,r.width,r.height,accent(24));
@@ -352,9 +454,17 @@ void UI_VisualDraw(void)
         }
         if (target>=PICK_COUNT) {
             vrect_t r=scene_pick.rect;
-            corners(r,MakeColor(255,255,255,255));
-            corners((vrect_t){r.x-2,r.y-2,r.width+4,r.height+4},accent(255));
-            caption(r.x+r.width/2,r.y>30?r.y-24:r.y+r.height+2,pick_label(target));
+            if (target>=PICK_PANEL) panel_outline(r,true);
+            else {
+                corners(r,MakeColor(255,255,255,255));
+                corners((vrect_t){r.x-2,r.y-2,r.width+4,r.height+4},accent(255));
+            }
+            const char *label=pick_label(target);
+            vrect_t tag=caption_rect(0,0,label);
+            if (target>=PICK_PANEL && (r.x>=tag.width+6 || r.x+r.width+tag.width+6<=w)) {
+                int x=r.x+r.width+tag.width+6<=w?r.x+r.width+6:r.x-tag.width-6;
+                caption(x+tag.width/2,r.y+(r.height-tag.height)/2,label);
+            } else caption(r.x+r.width/2,r.y>tag.height+5?r.y-tag.height-4:r.y+r.height+4,label);
         }
         caption(w/2,4,tr("Point at a model or HUD element   Esc: back","Наведи на модель или элемент интерфейса   Esc — назад"));
     } else {
@@ -552,6 +662,22 @@ void UI_VisualInfo(void)
     if (!S_QualificationFixtures() || strcmp(Cmd_Argv(1),"visual")) return;
     Com_Printf("UI_VISUAL mode=%d target=%d split=%.3f held=%d trace=%d guides=%d\n",
                mode,target,split,held,UI_TraceActive(),guides_enabled->integer);
+    if (uis.activeMenu) {
+        menuCommon_t *item=Menu_ItemAtCursor(uis.activeMenu);
+        const cvar_t *cv=item ? UI_ItemBoundCvar(item) : NULL;
+        Com_Printf("UI_PICK_FOCUS menu=%s setting=%s\n",UI_GetActiveMenuName(),cv ? cv->name : "-");
+    }
+    if (mode==WORLD_PICK) {
+        for (int id=0;id<AH_PickCount();id++) {
+            vrect_t r;
+            if (!AH_PickRect(id,width(),height(),&r)) continue;
+            hud_link_t link=panel_link(id);
+            Com_Printf("UI_PICK_HUD id=%d selected=%d page=%s setting=%s window=%d,%d,%d,%d\n",
+                       id,target==PICK_PANEL+id,link.page,link.setting,
+                       scr_present.x+Q_rint(r.x/uis.scale),scr_present.y+Q_rint(r.y/uis.scale),
+                       Q_rint(r.width/uis.scale),Q_rint(r.height/uis.scale));
+        }
+    }
     if (mode==WORLD_PICK && target>=PICK_COUNT)
         Com_Printf("UI_PICK_HIT kind=%d group=%s rect=%d,%d,%d,%d\n",target,
                    target==PICK_MODEL?CL_ModelGroup_Name(scene_pick.group):"-",

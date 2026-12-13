@@ -20,6 +20,9 @@ itself.
 */
 
 #include "client.h"
+#include "arena_hud.h"
+#include "custom_font.h"
+#include "interface_font.h"
 #include "live_item_timers.h"
 #include "live_item_timer_auth.h"
 #include "common/q2prox_modcfg_catalog.h"
@@ -227,6 +230,7 @@ static cvar_t *cl_it_reset_on_pov_change; /* clear timers on spectator switch */
 static cvar_t *cl_it_hud_x;          /* -1 = auto (top-right)                */
 static cvar_t *cl_it_hud_y;          /* -1 = auto                            */
 static cvar_t *cl_it_hud_scale;
+static cvar_t *timer_font;
 static cvar_t *cl_it_hud_alpha;
 static cvar_t *cl_it_hud_max;        /* max simultaneous cells               */
 static cvar_t *cl_it_warn_s;         /* warn window (seconds before respawn) */
@@ -1549,6 +1553,8 @@ void LiveIT_Init(void)
 {
     memset(&lit, 0, sizeof(lit));
 
+    timer_font = Cvar_Get("cl_timers_font_mode", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    CustomFont_Bind(CUSTOM_FONT_TIMERS, "cl_timers_font");
     cl_it                = Cvar_Get("cl_it",                "0",    LIT_CVAR);
     cl_it_auto_own       = Cvar_Get("cl_it_auto_own",       "1",    LIT_CVAR);
     cl_it_hud            = Cvar_Get("cl_it_hud",            "1",    LIT_CVAR);
@@ -2216,7 +2222,7 @@ static int lit_sort_cap(int *order, int n, unsigned now)
     return n;
 }
 
-static int lit_mod_column_width(int width, int height)
+int LiveIT_ModColumnWidth(int width, int height)
 {
     q2px_modcfg_target_t mod;
     if (!Q2PROX_ModCfgTargetFromGameDir(cl.gamedir, &mod))
@@ -2232,6 +2238,18 @@ static int lit_mod_column_width(int width, int height)
     default: return 0;
     }
     return (int)ceilf(column * ModUI_FittedHudScale(width, height));
+}
+
+// All timer labels are short ASCII strings. Keep the existing fixed cells,
+// colors and per-strip layout even when the user selects a proportional font.
+static void lit_draw_text(int x, int y, const char *s, int font)
+{
+    if (!timer_font || timer_font->integer<1 || timer_font->integer>3) {
+        R_DrawString(x, y, 0, MAX_STRING_CHARS, s, font);
+        return;
+    }
+    for (; *s; s++, x+=LIT_CHAR_W)
+        IFaceFont_DrawRoleByte(CUSTOM_FONT_TIMERS,x,y,(byte)*s,LIT_CHAR_W,LIT_CHAR_H,font);
 }
 
 /* Return the occupied height so the next automatic group stacks below it. */
@@ -2254,7 +2272,7 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y_start,
     int  label_h = labels ? (LIT_CHAR_H + 3) : 0;
     int  total_h = cell_h + label_h;
 
-    int inset = x_req < 0 ? lit_mod_column_width(hud_width, hud_height) : 0;
+    int inset = x_req < 0 ? LiveIT_ModColumnWidth(hud_width, hud_height) : 0;
     int right = hud_width - inset - 8;
     int columns = inset ? Q_clip((right + gap) / (cell_w + gap), 1, n) : n;
     int rows = (n + columns - 1) / columns;
@@ -2265,6 +2283,8 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y_start,
     if (x0 > hud_width - strip_w) x0 = hud_width - strip_w;
     if (x0 < 0) x0 = 0;
     y_start = max(0, min(y_start, hud_height - strip_h));
+    if (!cl_it_hud_split || !cl_it_hud_split->integer)
+        AH_Position(AH_TIMERS,hud_width,hud_height,strip_w,strip_h,&x0,&y_start);
 
     float alpha = cl_it_hud_alpha ? Cvar_ClampValue(cl_it_hud_alpha, 0, 1) : 1.0f;
     uint8_t a8 = (uint8_t)(alpha * 255.0f + 0.5f);
@@ -2275,6 +2295,7 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y_start,
         int item_idx = t->item_idx;
         int cx = x0 + (k % columns) * (cell_w + gap);
         int y0 = y_start + (k / columns) * (total_h + gap);
+        if (a8) AH_PickText((vrect_t){cx,y0,cell_w,total_h},true);
 
         /* accent color: explicit cl_it_<id>_color if set, else the item's
          * natural default color (Red Armor = red, etc.) */
@@ -2392,7 +2413,7 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y_start,
             char od[8];
             Q_snprintf(od, sizeof(od), "%d", t->ordinal);
             R_SetColor(MakeColor(255, 255, 255, a8));
-            R_DrawString(in_l, y0 + LIT_BORDER_T + 1, 0, MAX_STRING_CHARS, od, font_pic);
+            lit_draw_text(in_l, y0 + LIT_BORDER_T + 1, od, font_pic);
         }
 
         /* optional short EN abbreviation, centered in the left content half */
@@ -2402,7 +2423,7 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y_start,
             int ax = in_l + (lhw - aw) / 2;
             if (ax < in_l) ax = in_l;
             R_SetColor(MakeColor(180, 200, 220, a8));
-            R_DrawString(ax, y0 + cell_h, 0, MAX_STRING_CHARS, ab, font_pic);
+            lit_draw_text(ax, y0 + cell_h, ab, font_pic);
         }
 
         /* countdown / state text in the right half of the icon row */
@@ -2428,7 +2449,7 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y_start,
         int lx = text_x + (text_w - tw_px) / 2;
         int ly = y0 + (cell_h - LIT_CHAR_H) / 2;
         R_SetColor(col);
-        R_DrawString(lx, ly, 0, MAX_STRING_CHARS, label, font_pic);
+        lit_draw_text(lx, ly, label, font_pic);
     }
     return strip_h;
 }

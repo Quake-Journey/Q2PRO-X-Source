@@ -31,6 +31,7 @@
 
 #include "menu_colors.h"
 #include "client.h"
+#include "arena_hud.h"
 #include "ui/ui.h"
 #include "interface_font.h"       /* Q2PRO-X 2026-04-28: cl_browser_font_mode chrome gate */
 #include "demo_player_overlay.h"
@@ -3674,6 +3675,8 @@ static void dp_draw_item_strip(int overlay_a8, int font_pic)
     dp_strip_draw_rect_w =            (int)(strip_w_hud / scale + 0.5f);
     dp_strip_draw_rect_h =            (int)(cell_h      / scale + 0.5f);
     dp_strip_draw_rect_valid = true;
+    AH_PickWindow(AH_DEMO_TIMERS,(vrect_t){dp_strip_draw_rect_x,dp_strip_draw_rect_y,
+                                          dp_strip_draw_rect_w,dp_strip_draw_rect_h});
 
     /* Edit-mode visual feedback: bright yellow outline around the
      * whole strip so the user can see the drag target. */
@@ -3961,6 +3964,7 @@ void DP_Draw(int hud_width, int hud_height, int font_pic)
         return;
 
     dp_draw_player(progress, paused, frame, mode, a8, font_pic);
+    if (a8) AH_PickBox(AH_PLAYER,(vrect_t){dp_bar_x,dp_bar_y,dp_bar_w,dp_bar_h},hud_width,hud_height);
 }
 
 /* ------------------------------------------------------------------ */

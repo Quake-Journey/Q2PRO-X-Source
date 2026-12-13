@@ -40,6 +40,7 @@ def main():
     scope = screen[screen.index('typedef struct { int width,height;float scale; } modhud_scope_t;'):screen.index('static void SCR_DrawCenterString(void)')]
     scope = 'static struct { int hud_width,hud_height;float hud_scale;int font_pic,sb_pics[2][11]; } scr;\n' + scope
     number = screen[screen.index('static void HUD_DrawNumber('):screen.index('#define DISPLAY_ITEMS')]
+    scope += screen[screen.index('static bool picking_scores, picking_pickup;'):screen.index('static void SCR_PickTextLine(', screen.index('void SCR_PickModHud('))]
     scope += '\n#define DIGIT_WIDTH 16\n#define ICON_HEIGHT 24\n#define STAT_MINUS 10\n' + number
     draw.write_text('#define MODUI_DRAW_TEST\n' + owner + fixture + frame + scope +
                     (ROOT / 'tests/test_q2prox_mod_ui_draw.c').read_text(encoding='utf-8'), encoding='utf-8')

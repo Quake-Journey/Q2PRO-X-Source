@@ -864,6 +864,12 @@ void UI_MouseEvent(int x, int y)
     // click in the bar gets swallowed.
     int cx, cy;
     uis.mouseInside = SCR_WindowToContent(x, y, &cx, &cy);
+    if (!uis.mouseInside && UI_VisualWorldMode()==1 &&
+        x>=0 && y>=0 && x<r_config.width && y<r_config.height) {
+        cx=x-scr_present.x;
+        cy=y-scr_present.y;
+        uis.mouseInside=true;
+    }
 
     int old_x = uis.mouseCoords[0], old_y = uis.mouseCoords[1];
     uis.mouseCoords[0] = Q_rint(cx * uis.scale) - UI_MenuBookViewport().x;
@@ -1010,8 +1016,16 @@ draw_cursor:
     // dim pulse and defeat the burn-in protection)
     if ((r_config.flags & (QVF_FULLSCREEN | QVF_DESKTOPFS)) &&
         !SCR_OledCursorSuppressed()) {
-        R_DrawPic(uis.mouseCoords[0] + UI_MenuBookViewport().x - uis.cursorWidth / 2,
-                  uis.mouseCoords[1] + UI_MenuBookViewport().y - uis.cursorHeight / 2, uis.cursorHandle);
+        int x=uis.mouseCoords[0]+UI_MenuBookViewport().x;
+        int y=uis.mouseCoords[1]+UI_MenuBookViewport().y;
+        bool full=UI_VisualWorldMode()==1 && (scr_present.x || scr_present.y);
+        if (full) {
+            R_SetPresentationRect(0,0,0,0);
+            x+=Q_rint(scr_present.x*uis.scale);
+            y+=Q_rint(scr_present.y*uis.scale);
+        }
+        R_DrawPic(x-uis.cursorWidth/2,y-uis.cursorHeight/2,uis.cursorHandle);
+        if (full) R_SetPresentationRect(scr_present.x,scr_present.y,scr_present.width,scr_present.height);
     }
 
     if (ui_debug->integer) {
@@ -1211,7 +1225,11 @@ static void UI_PushMenu_f(void)
 
     menu = UI_FindMenu(s);
     if (menu) {
-        UI_PushMenu(menu);
+        if (!strcmp(Cmd_Argv(2),"--path") && Cmd_From()!=FROM_STUFFTEXT) {
+            char setting[MAX_QPATH];
+            Q_strlcpy(setting,Cmd_Argv(3),sizeof(setting));
+            UI_PushMenuPath(menu,setting);
+        } else UI_PushMenu(menu);
     } else {
         Com_Printf("No such menu: %s\n", s);
     }

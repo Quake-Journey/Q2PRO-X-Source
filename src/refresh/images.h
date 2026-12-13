@@ -70,6 +70,8 @@ typedef struct image_s {
     uint16_t        upload_width, upload_height; // after power of two and picmip
     unsigned        registration_sequence;
     unsigned        texnum, texnum2; // gl texture binding
+    unsigned        icon_smooth[2]; // filtered pickup colour and matching alpha mask
+    float           icon_span; // fraction of the longest side occupied by the pickup
     struct crosshair_image_s *crosshair;
     float           sl, sh, tl, th;
     float           aspect;
@@ -90,6 +92,9 @@ extern unsigned r_registration_sequence;
 extern uint32_t d_8to24table[256];
 
 image_t *IMG_Find(const char *name, imagetype_t type, imageflags_t flags);
+byte *IMG_ReadSkinRGBA(const image_t *skin, int *w, int *h);
+qhandle_t IMG_FindPickupIcon(const char *model);
+qhandle_t IMG_CreatePickupIcon(const char *model, byte *rgba, int width, int height);
 void IMG_FreeUnused(void);
 void IMG_FreeMapScoped(void);
 void IMG_FreeMenuScenery(qhandle_t handle);

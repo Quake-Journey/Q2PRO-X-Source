@@ -71,7 +71,7 @@ static const struct {
     [SKY_YLETTERS] = {"yletters", "wind_loop", 0, {243, 165, 141}},
 };
 
-static cvar_t *theme, *background_alpha, *effect_alpha, *sound, *volume;
+static cvar_t *theme, *background_alpha, *effect_alpha, *game_alpha, *sound, *volume;
 static struct {
     menu_weather_t scene, loaded;
     bool high_resolution;
@@ -95,9 +95,16 @@ static menu_weather_t current_scene(void)
 
 bool UI_WeatherBackdrop(void) { return weather.backdrop; }
 
+// Keep the two original layer settings unchanged across map transitions.
+static float weather_opacity(const cvar_t *layer)
+{
+    float gain=cls.state==ca_active && cl.frame.valid ? Q_clipf(game_alpha->value,0,1) : 1;
+    return gain*Q_clipf(layer->value,0,1);
+}
+
 bool UI_WeatherSeeThrough(void)
 {
-    return current_scene() && background_alpha->value < 1;
+    return current_scene() && weather_opacity(background_alpha)<1;
 }
 
 static float cloud_light(unsigned age);
@@ -107,7 +114,7 @@ static void weather_info(void)
     Com_Printf("MENU_WEATHER scene=%d drawn=%d quads=%u frames=%u avg_submit_us=%.2f shader=%d age=%u bg=%.2f fx=%.2f flash=%.2f\n",
                weather.scene, weather.backdrop, weather.quads, weather.frames,
                weather.frames ? (double)weather.submit_us / weather.frames : 0,
-               weather.shader, weather.age, background_alpha->value, effect_alpha->value,
+               weather.shader, weather.age, weather_opacity(background_alpha), weather_opacity(effect_alpha),
                weather.scene==SKY_THUNDER ? cloud_light(weather.age) : 0);
     Com_Printf("MENU_WEATHER_WORK draws=%u\n", weather.total_draws);
 }
@@ -134,6 +141,7 @@ void UI_WeatherInit(void)
     cvar_t *old = Cvar_Get("cl_menu_weather_transparency","0",CVAR_NOARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     background_alpha = Cvar_Get("cl_menu_weather_visibility_bg","1",flags);
     effect_alpha = Cvar_Get("cl_menu_weather_visibility_fx","1",flags);
+    game_alpha = Cvar_Get("cl_menu_weather_visibility_game","1",flags);
     if (old->value) {
         float opacity = 1.f-Q_clipf(old->value*.01f,0,1);
         if (!have_bg) Cvar_SetValue(background_alpha,opacity,FROM_CODE);
@@ -510,7 +518,7 @@ static void new_scene_effects(menu_weather_t scene, int w, int h, float t, float
 void UI_WeatherPanelLight(int x,int y,int w,int h)
 {
     if (!weather.backdrop || !weather.fx || w<=0 || h<=0) return;
-    float alpha=Q_clipf(effect_alpha->value,0,1);
+    float alpha=weather_opacity(effect_alpha);
     if (!alpha) return;
     float t=weather.age*.001f, cx=.64f, cy=.18f, level;
     int red,green,blue;
@@ -595,6 +603,10 @@ void UI_WeatherDraw(unsigned realtime)
         if (weather.loaded && (!theme || !theme->integer)) UI_WeatherFreeScenery();
         return;
     }
+    if (!weather_opacity(background_alpha) && !weather_opacity(effect_alpha)) {
+        weather.backdrop=true;
+        return;
+    }
     if (scene != weather.scene) {
         weather.scene = scene;
         weather.start = realtime;
@@ -635,9 +647,9 @@ void UI_WeatherDraw(unsigned realtime)
     }
     if (!scene || !weather.plate) return;
     weather.backdrop = true;
-    float bg=Q_clipf(background_alpha->value,0,1), fx=Q_clipf(effect_alpha->value,0,1);
+    float bg=weather_opacity(background_alpha), fx=weather_opacity(effect_alpha);
     weather.age=realtime-weather.start;
-    if ((!bg && !fx) || !r_config.width || !r_config.height) return;
+    if (!r_config.width || !r_config.height) return;
     uint64_t begin = weather.measure ? Sys_Microseconds() : 0;
     unsigned age = realtime - weather.start;
     float t = age * .001f;

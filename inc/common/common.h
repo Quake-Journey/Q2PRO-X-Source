@@ -44,7 +44,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  * cache MUST move together: otherwise ANGLE may accept an old D3D binary
  * after the GLSL/program contract has changed.  Bump this once whenever a
  * cached shader/program contract becomes incompatible. */
-#define Q2PROX_SHADER_CACHE_EPOCH 206u
+#define Q2PROX_SHADER_CACHE_EPOCH 207u
 #define COM_Q2PROX_CFG      COM_Q2PROX_DIR "/q2pro-x.cfg"
 /* Persistent user bindings owned by Q2PRO-X.  The legacy q2config.cfg is an
  * immutable import source in 1.5; automatic maintenance must never rewrite

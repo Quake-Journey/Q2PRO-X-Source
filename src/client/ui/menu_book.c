@@ -230,6 +230,25 @@ menuCommon_t *UI_BookSelectedLink(int level)
     return selected;
 }
 
+// The open page may also offer a quick link already present one level
+// above it. Keep the parent tab in place. Never drop a selected link,
+// personal group or dynamic target with its own identity.
+static bool Book_RepeatedLeaf(int level, const menuCommon_t *item)
+{
+    if (!level || level+1!=uis.menuDepth) return false;
+    const char *dest=UI_ScriptMenuTarget(item);
+    if (!dest || !strncmp(dest,"q2prox_personal",strlen("q2prox_personal")) ||
+        !strcmp(dest,"opentdm_x")) return false;
+    const menuFrameWork_t *parent=uis.layers[level-1];
+    if (parent->name && !strcmp(dest,parent->name)) return true;
+    for (int j=0;j<parent->nitems;j++) {
+        const menuCommon_t *row=parent->items[j];
+        const char *other=UI_ScriptMenuTarget(row);
+        if (other && !strcmp(other,dest)) return true;
+    }
+    return false;
+}
+
 static void Book_Collect(book_layout_t *layout, int level)
 {
     const menuFrameWork_t *menu = uis.layers[level];
@@ -241,6 +260,7 @@ static void Book_Collect(book_layout_t *layout, int level)
             continue;
 
         const bool active = item == selected;
+        if (!active && Book_RepeatedLeaf(level,item)) continue;
         if (layout->count == tab_capacity) {
             tab_capacity = max(64, tab_capacity * 2);
             tab_buffer = Z_Realloc(tab_buffer, tab_capacity * sizeof(*tab_buffer));

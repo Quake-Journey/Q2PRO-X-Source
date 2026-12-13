@@ -25,6 +25,8 @@ void R_WorldStyle_SetupFrame(void);
 
 /* Effective style for the current session, renderer and user settings. */
 bool R_WorldStyle_Active(void);
+bool R_WorldStyle_NeedDepth(void);
+void R_WorldStyle_Composite(GLuint program);
 
 /* Affirmative architecture test: a face owned by the BSP (world/brush face
  * array or the geometry-rounding faces), not sky/liquid, with no AVFX overlay,

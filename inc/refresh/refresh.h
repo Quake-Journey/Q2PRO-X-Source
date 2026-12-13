@@ -189,6 +189,7 @@ typedef struct {
     float       squash;     // largest squash of the cycle at amount 1
     float       bob;        // cosmetic EF_BOB offset inside origin[2]; the hop replaces it
     float       bob_amp;    // amplitude of that bob; 0 = none
+    bool        occluded;   // veto enlarged overlay copies along with the animation
     bool        rotating;   // EF_ROTATE: the footprint is the yaw-invariant circle
     float       oz, ooz;    // ordinary origin[2] / oldorigin[2]
     /* written by the refresh resolver */
@@ -207,6 +208,11 @@ typedef struct entity_s {
      * entity is added, so the refresh can find that entity's animated wound
      * fragments without inferring identity from skinnum (TZ 4.3). */
     int                 q2prox_contact_entnum;
+    qhandle_t           item_symbol; // optional local sprite on a classified pickup
+    float               item_symbol_size;
+    float               item_symbol_alpha;
+    bool                item_symbol_smooth;
+    bool                item_symbol_visible; // resolved from ordinary geometry, never sprite size
     int                 menu_model_number; // packet entity's base draw for the on-screen settings picker
 
     /*
@@ -332,6 +338,23 @@ typedef struct {
     float   white;              // highest of RGB
 } lightstyle_t;
 
+// World-space quads in drawing order. The menu projects the same vertices.
+typedef enum {
+    TRAIL_LINE, TRAIL_HALO, TRAIL_DOT, TRAIL_RING,
+    TRAIL_CLOUD, TRAIL_FLAME, TRAIL_BUBBLE, TRAIL_FLASH,
+    TRAIL_TILE_COUNT
+} trail_tile_t;
+
+typedef struct {
+    vec3_t pos[4];
+    color_t color;
+    trail_tile_t tile;
+} trail_quad_t;
+
+void R_DrawTrailPreview(const trail_quad_t *quads, int count,
+                        float cx, float cy, float scale);
+
+
 typedef struct {
     int         x, y, width, height;// in virtual screen coordinates
     float       fov_x, fov_y;
@@ -377,8 +400,7 @@ typedef struct {
     int                  num_vis_overlays;
     struct r_vis_overlay_s *vis_overlays;
 
-    /* Item animation: number of entity/overlay records carrying a pose
-     * candidate this frame; 0 keeps the resolver idle (no scan, no query). */
+    /* Pickups requesting animation or a symbol. Zero keeps the resolver idle. */
     int                  num_item_poses;
 
     /* Q2PRO-X AVFX Phase 3a — flat AVFX surface overlay queue.
@@ -480,6 +502,8 @@ typedef struct {
      * effective Surface Objects gate is off. */
     int                       num_avfx_grass;
     struct r_avfx_grass_s    *avfx_grass;
+    int num_trail_quads;
+    const trail_quad_t *trail_quads;
 } refdef_t;
 
 /* Q2PRO-X 2026-04-26 perf — Phase 2 of Option O.
@@ -2001,6 +2025,9 @@ qhandle_t R_UpdateMenuFontAtlas(int width, int height, byte *pixels);
 qhandle_t R_UpdateInterfaceFontAtlas(int role, int width, int height, byte *pixels);
 qhandle_t R_UpdateMenuFontPreviewAtlas(int width, int height, byte *pixels);
 
+qhandle_t R_RegisterPickupIcon(qhandle_t model);
+qhandle_t R_ArenaMarks(void);
+void R_DrawArenaIcon(qhandle_t pic, int glyph, float x, float y, float w, float h);
 qhandle_t R_RegisterImage(const char *name, imagetype_t type,
                           imageflags_t flags);
 void    R_SetSky(const char *name, float rotate, bool autorotate, const vec3_t axis);

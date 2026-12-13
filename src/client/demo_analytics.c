@@ -20,6 +20,7 @@ in-world particles land in Patch 4.
 */
 
 #include "client.h"
+#include "arena_hud.h"
 #include "demo_analytics.h"
 #include "demo_item_timers.h"
 #include "interface_font.h"
@@ -1188,6 +1189,7 @@ void DA_DrawOverview(int hud_w, int hud_h, int font_pic)
     float panel_alpha = cl_demo_analytics_overview_alpha
                       ? cl_demo_analytics_overview_alpha->value : 0.75f;
     da_draw_panel_bg(px, py, panel_w, panel_h, panel_alpha);
+    if (panel_alpha>0) AH_PickBox(AH_ANALYTICS,(vrect_t){px,py,panel_w,panel_h},hud_w,hud_h);
 
     /* Header line: mode + source + counts.  Trusted local labels.
      * Q2PRO-X 2026-04-26 Phase 3 (partial): route through Iskra when

@@ -38,6 +38,7 @@ typedef enum {
 #define VIS_STYLE_SHELL_TINT 3
 
 void VI_Init(void);
+bool VI_ApplySymbol(entity_t *ent, int number, int modelindex, vis_item_class_t cls);
 void VI_Shutdown(void);
 void VI_BuildCache(void);           // rebuild after configstring load
 void VI_UpdateModelClass(int idx);  // refresh single model after late update

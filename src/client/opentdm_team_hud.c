@@ -22,6 +22,7 @@
  */
 
 #include "client.h"
+#include "arena_hud.h"
 #include "opentdm_team_hud.h"
 #include "opentdm_roster.h"
 #include "ping_adaptation_core.h"   /* shared OpenTDM spectator-string grammar */
@@ -1410,6 +1411,7 @@ void OTH_Draw(int hud_w, int hud_h, qhandle_t font_pic)
         int rect_w = (int)(FULL_W * inv_scale + 0.5f);
         int rect_h = (int)(FULL_H * inv_scale + 0.5f);
         OTH_SetHudDrawRect(rect_x, rect_y, rect_w, rect_h);
+        if (protected_alpha>0) AH_PickWindow(AH_TEAM,(vrect_t){rect_x,rect_y,rect_w,rect_h});
     }
 }
 

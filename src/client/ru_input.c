@@ -897,6 +897,28 @@ static const char *const en_menusettings[] = { "menusettings", NULL };
 static const char *const ru_menusettings[] = { "\xed\xe0\xf1\xf2\xf0\xee\xe9\xea\xe8\xec\xe5\xed\xfe", NULL };
 static const char *const en_colorthemes[] = { "colorthemes", NULL };
 static const char *const ru_colorthemes[] = { "\xf6\xe2\xe5\xf2\xee\xe2\xfb\xe5\xf2\xe5\xec\xfb", NULL };
+static const char *const en_loadouthud[] = { "loadouthud", NULL };
+static const char *const ru_loadouthud[] = { "\xe0\xf0\xf1\xe5\xed\xe0\xeb", NULL };
+static const char *const en_arenahud[] = { "arenahud", NULL };
+static const char *const ru_arenahud[] = { "\xef\xe0\xed\xe5\xeb\xe8", NULL };
+static const char *const en_routes[] = { "routes", NULL };
+static const char *const ru_routes[] = { "\xec\xe0\xf0\xf8\xf0\xf3\xf2", NULL };
+static const char *const en_itemsymbols[] = { "itemsymbols", NULL };
+static const char *const ru_itemsymbols[] = { "\xe7\xed\xe0\xf7\xea\xe8", NULL };
+static const char *const en_duelstats[] = { "duelstats", NULL };
+static const char *const ru_duelstats[] = { "\xe8\xf2\xee\xe3\xe8\xe4\xf3\xfd\xeb\xe8", NULL };
+static const char *const en_sightedit[] = { "sightedit", NULL };
+static const char *const ru_sightedit[] = { "\xf0\xe5\xe4\xe0\xea\xf2\xee\xf0\xef\xf0\xe8\xf6\xe5\xeb\xe0", NULL };
+static const char *const en_zoomsight[] = { "zoomsight", NULL };
+static const char *const ru_zoomsight[] = { "\xe7\xf3\xec\xef\xf0\xe8\xf6\xe5\xeb", NULL };
+static const char *const en_zoomblur[] = { "zoomblur", NULL };
+static const char *const ru_zoomblur[] = { "\xe7\xf3\xec\xe1\xeb\xfe\xf0", NULL };
+static const char *const en_clientupdates[] = { "clientupdates", NULL };
+static const char *const ru_clientupdates[] = { "\xee\xe1\xed\xee\xe2\xeb\xe5\xed\xe8\xff", NULL };
+static const char *const en_eyeadapt[] = { "eyeadapt", NULL };
+static const char *const ru_eyeadapt[] = { "\xe0\xe4\xe0\xef\xf2\xe0\xf6\xe8\xff", NULL };
+static const char *const en_shadowsao[] = { "shadowsao", NULL };
+static const char *const ru_shadowsao[] = { "\xea\xee\xed\xf2\xe0\xea\xf2\xed\xfb\xe5\xf2\xe5\xed\xe8", NULL };
 static const char *const en_worldstyle[] = { "worldstyle", NULL };
 static const char *const ru_worldstyle[] = { "\xf3\xef\xf0\xee\xf9\xe5\xed\xe8\xe5", NULL };
 static const char *const en_itemmotion[] = { "itemmotion", NULL };
@@ -1009,6 +1031,72 @@ static quick_command_internal_t quick_commands[] = {
         "Open Interface colour presets.", "Открывает раздел «Цветовые пресеты интерфейса».",
         NULL, NULL, "pushmenu g_appearance_presets", NULL },
       en_colorthemes, ru_colorthemes },
+    { { "loadouthud", G_VISUALS, A_MENU,
+        "/loadouthud", "/арсенал",
+        "Arena HUD", "HUD арены",
+        "Health, armor, owned weapons and ammunition.", "Здоровье, броня, имеющееся оружие и боезапас.",
+        NULL, NULL, "pushmenu q2prox_loadout", NULL },
+      en_loadouthud, ru_loadouthud },
+    { { "arenahud", G_VISUALS, A_MENU,
+        "/arenahud", "/панели",
+        "Movement and HUD", "Движение и HUD",
+        "Speed graph, health, armor and HUD layouts.", "Скорость, здоровье, броня и компоновка панелей.",
+        NULL, NULL, "pushmenu q2prox_arena_hud", NULL },
+      en_arenahud, ru_arenahud },
+    { { "routes", G_VISUALS, A_MENU,
+        "/routes", "/маршрут",
+        "Route practice", "Тренировка маршрутов",
+        "Local start, checkpoints and finish.", "Старт, отсечки и финиш в локальной игре.",
+        NULL, NULL, "pushmenu q2prox_routes", NULL },
+      en_routes, ru_routes },
+    { { "itemsymbols", G_VISUALS, A_MENU,
+        "/itemsymbols", "/значки",
+        "Pickup icons", "Значки предметов",
+        "Set distance and per-group item symbols.", "Вид предметов по группам и дистанция смены.",
+        NULL, NULL, "pushmenu q2prox_symbols", NULL },
+      en_itemsymbols, ru_itemsymbols },
+    { { "duelstats", G_VISUALS, A_MENU,
+        "/duelstats", "/итогидуэли",
+        "Duel comparison", "Сравнение в дуэли",
+        "Enable the two-player summary in game statistics.", "Включить сравнение двух игроков в статистике матчей.",
+        NULL, NULL, "pushmenu q2prox_game_statistics", NULL },
+      en_duelstats, ru_duelstats },
+    { { "sightedit", G_VISUALS, A_MENU,
+        "/sightedit", "/редакторприцела",
+        "Crosshair designer", "Редактор прицела",
+        "Edit the regular crosshair and target response.", "Форма и реакция обычного прицела на цель.",
+        NULL, NULL, "pushmenu g_crosshair_design", NULL },
+      en_sightedit, ru_sightedit },
+    { { "zoomsight", G_VISUALS, A_MENU,
+        "/zoomsight", "/зумприцел",
+        "Zoom crosshair", "Зум-прицел",
+        "Zoom reticle size, shape and target response.", "Размер, форма и реакция зум-прицела на цель.",
+        NULL, NULL, "pushmenu g_zoom_crosshair_design", NULL },
+      en_zoomsight, ru_zoomsight },
+    { { "zoomblur", G_VISUALS, A_MENU,
+        "/zoomblur", "/зумблюр",
+        "Peripheral zoom blur", "Размытие при зуме",
+        "Set the clear radius and peripheral blur strength.", "Радиус чёткой области и сила размытия по краям.",
+        NULL, NULL, "pushmenu g_zoom_crosshair_design", NULL },
+      en_zoomblur, ru_zoomblur },
+    { { "clientupdates", G_VISUALS, A_MENU,
+        "/clientupdates", "/обновления",
+        "Client updates", "Обновления клиента",
+        "Open the update settings and release notes.", "Параметры обновления клиента и список изменений.",
+        NULL, NULL, "pushmenu q2prox_client_updates", NULL },
+      en_clientupdates, ru_clientupdates },
+    { { "eyeadapt", G_VISUALS, A_MENU,
+        "/eyeadapt", "/адаптация",
+        "Eye adaptation", "Адаптация зрения",
+        "Open HDR exposure and adaptation settings.", "Настройки экспозиции HDR и адаптации зрения.",
+        NULL, NULL, "pushmenu q2prox_hdr", NULL },
+      en_eyeadapt, ru_eyeadapt },
+    { { "shadowsao", G_VISUALS, A_MENU,
+        "/shadowsao", "/контактныетени",
+        "Contact shadows", "Контактные тени",
+        "Set the strength and radius of ambient occlusion.", "Интенсивность и радиус затемнения стыков.",
+        NULL, NULL, "pushmenu q2prox_world_style", NULL },
+      en_shadowsao, ru_shadowsao },
     { { "worldstyle", G_VISUALS, A_MENU,
         "/worldstyle", "/упрощение",
         "Visual simplification", "Визуальное упрощение",
@@ -1363,9 +1451,9 @@ static quick_command_internal_t quick_commands[] = {
       en_predict, ru_predict },
     { { "weaponfx",    G_GAMEPLAY, A_MENU,
         "/weaponfx",   "/частиоружия",
-        "Weapon parts","Части оружия",
-        "Predict-aware muzzle/projectile/impact filter.",
-        "Видимость муляжа выстрелов / снарядов / попаданий.",
+        "Weapon effects", "Эффекты оружия",
+        "Rocket and rail trails, flash, projectile and impact visibility.",
+        "Следы ракеты и рейла, видимость вспышек, снарядов и попаданий.",
         NULL, NULL, "pushmenu q2prox_weaponfx", NULL },
       en_weaponfx, ru_wfx },
     { { "movement",    G_GAMEPLAY, A_MENU,
@@ -1498,9 +1586,9 @@ static quick_command_internal_t quick_commands[] = {
       en_particles, ru_particles },
     { { "railtrail",   G_VISUALS, A_MENU,
         "/railtrail",  "/рейлтрейл",
-        "Rail trail",  "Рейл-трейл",
-        "Rail trail visual settings.",
-        "Настройки трейла рельсы.",
+        "Rail trail",  "След рейла",
+        "Beam style, duration, colours and animated rail effects.",
+        "Вид луча, длительность, цвета и анимированные эффекты рейла.",
         NULL, NULL, "pushmenu g_railtrail", NULL },
       en_railtrail, ru_railtrail },
     { { "skins",       G_VISUALS, A_MENU,
@@ -2193,6 +2281,26 @@ static bool qa_token_equals(const char *a, size_t alen, const char *b)
     return true;
 }
 
+static void enqueue_quick_command(const quick_command_internal_t *qi)
+{
+    const char *cmd=qi->pub.console_action;
+    Cbuf_AddText(&cmd_buffer,cmd);
+    if (!strncmp(cmd,"pushmenu ",9) && !strpbrk(cmd+9," ;\r\n")) {
+        Cbuf_AddText(&cmd_buffer," --path");
+        const char *alias=qi->pub.en_primary;
+        if (!strcmp(alias,"/arenahud")) Cbuf_AddText(&cmd_buffer," scr_motion_graph");
+        else if (!strcmp(alias,"/loadouthud")) Cbuf_AddText(&cmd_buffer," scr_loadout");
+        else if (!strcmp(alias,"/routes")) Cbuf_AddText(&cmd_buffer," cl_practice_route");
+        else if (!strcmp(alias,"/itemsymbols")) Cbuf_AddText(&cmd_buffer," cl_item_symbols");
+        else if (!strcmp(alias,"/worldstyle")) Cbuf_AddText(&cmd_buffer," gl_world_style_enable");
+        else if (!strcmp(alias,"/shadowsao")) Cbuf_AddText(&cmd_buffer," gl_world_ssao");
+        else if (!strcmp(alias,"/duelstats")) Cbuf_AddText(&cmd_buffer," cl_duel_summary");
+        else if (!strcmp(alias,"/zoomblur")) Cbuf_AddText(&cmd_buffer," cl_zoom_blur");
+        else if (!strcmp(alias,"/eyeadapt")) Cbuf_AddText(&cmd_buffer," gl_hdr_adaptation");
+    }
+    Cbuf_AddText(&cmd_buffer,"\n");
+}
+
 bool Q2PROX_QuickAlias_Try(const char *line)
 {
     if (!line || !*line)
@@ -2226,16 +2334,14 @@ bool Q2PROX_QuickAlias_Try(const char *line)
         if (qi->en_aliases) {
             for (int j = 0; qi->en_aliases[j]; j++)
                 if (qa_token_equals(tok, toklen, qi->en_aliases[j])) {
-                    Cbuf_AddText(&cmd_buffer, qi->pub.console_action);
-                    Cbuf_AddText(&cmd_buffer, "\n");
+                    enqueue_quick_command(qi);
                     return true;
                 }
         }
         if (qi->cp1251_aliases) {
             for (int j = 0; qi->cp1251_aliases[j]; j++)
                 if (qa_token_equals(tok, toklen, qi->cp1251_aliases[j])) {
-                    Cbuf_AddText(&cmd_buffer, qi->pub.console_action);
-                    Cbuf_AddText(&cmd_buffer, "\n");
+                    enqueue_quick_command(qi);
                     return true;
                 }
         }

@@ -1236,6 +1236,8 @@ static const dli_file_t *gs_selected_file(const dli_match_row_t **out_row)
 /* the same walk the tab was built from.                               */
 /* ------------------------------------------------------------------ */
 
+static cvar_t *cl_duel_summary;
+static struct { int y, ms; } duel_jump[2];
 static dli_detail_t gs_detail;
 static bool     gs_detail_valid;
 static int      gs_detail_sig_tab = -1;
@@ -1419,6 +1421,7 @@ static const char *gs_reason_label(int reason, bool ru)
 typedef struct {
     char line[GS_MAX_DETAIL][200];
     int  n;
+    int  jump_line[2];
     int  recent_first;      /* first line index that is a recent row */
 } gs_detail_text_t;
 
@@ -1432,6 +1435,82 @@ static void gs_dl(gs_detail_text_t *t, const char *fmt, ...)
     Q_vsnprintf(t->line[t->n], sizeof(t->line[0]), fmt, ap);
     va_end(ap);
     t->n++;
+}
+
+static int gs_pickup_count(const dli_snapshot_t *s,const dli_part_t *p,const char *name)
+{
+    if (!p || !p->score_authoritative || p->first_pickup_fact<0) return -1;
+    int count=0, index=p->first_pickup_fact;
+    for (int j=0;j<s->num_pickup_facts && index>=0;j++) {
+        if (index>=s->num_pickup_facts) return -1;
+        const dli_pickup_fact_t *f=&s->pickup_facts[index];
+        if (!Q_stricmp(f->name,name)) count+=f->count;
+        index=f->next;
+    }
+    return count;
+}
+
+static void gs_compare(gs_detail_text_t *t,const char *title,int a,int b,bool smaller)
+{
+    if (a<0 && b<0) return;
+    char x[24]="--",y[24]="--";
+    if (a>=0) Q_snprintf(x,sizeof(x),"%d",a);
+    if (b>=0) Q_snprintf(y,sizeof(y),"%d",b);
+    int lead=(a<0 || b<0 || a==b) ? 0 : (a>b ? 1 : -1)*(smaller ? -1 : 1);
+    gs_dl(t,"%5s %s %s %s %s",x,lead==1 ? "<" : " ",title,lead==-1 ? ">" : " ",y);
+}
+
+/* Never manufacture a second POV from a DM2 or rank a spectator as a
+ * participant. Use the final table alone when it is the only evidence. */
+static void gs_duel(gs_detail_text_t *t,const dli_match_row_t *r,bool ru)
+{
+    if (!cl_duel_summary->integer || r->mode!=DLI_MODE_DUEL) return;
+    const dli_snapshot_t *s=DLI_GetSnapshot();
+    if (!s || r->epoch_index<0 || r->epoch_index>=s->num_epochs) return;
+    const dli_epoch_t *e=&s->epochs[r->epoch_index];
+    if (e->first_part<0 || e->num_parts<0 || e->num_parts>s->num_parts-e->first_part) return;
+    const dli_part_t *p[2]={NULL,NULL};
+    const char *names[2]={NULL,NULL};
+    int n=0;
+    for (int i=0;i<e->num_parts;i++) {
+        const dli_part_t *a=&s->parts[e->first_part+i];
+        if (a->track_index<0 || a->track_index>=s->num_tracks) continue;
+        const dli_track_t *track=&s->tracks[a->track_index];
+        if (track->chase_spectator || (!a->active_in_epoch && !a->rank_from_scoreboard && !a->kills && !a->deaths)) continue;
+        if (n==2) return;
+        p[n]=a;
+        names[n]=track->alias_count ? track->aliases[0] : "?";
+        n++;
+    }
+    if (n<2) {
+        if (gs_detail.num_board==2) {
+            gs_dl(t,"%s  %d / %d  %s",gs_detail.board[0].name,gs_detail.board[0].score,
+                  gs_detail.board[1].score,gs_detail.board[1].name);
+            gs_dl(t,"%s",ru ? "Нет данных второй камеры" : "Second POV unavailable");
+        }
+        return;
+    }
+    gs_dl(t,"%s  /  %s",names[0],names[1]);
+    if (p[0]->rank_from_scoreboard && p[1]->rank_from_scoreboard) {
+        int a=p[0]->rank_score,b=p[1]->rank_score;
+        gs_dl(t,"%5d %s %s %s %d",a,a>b ? "<" : " ",ru ? "счёт" : "score",b>a ? ">" : " ",b);
+    }
+    if (p[0]->kills || p[1]->kills || p[0]->deaths || p[1]->deaths) {
+        gs_compare(t,ru ? "фраги" : "frags",p[0]->kills,p[1]->kills,false);
+        gs_compare(t,ru ? "смерти" : "deaths",p[0]->deaths,p[1]->deaths,true);
+        gs_compare(t,ru ? "серия" : "streak",p[0]->best_streak,p[1]->best_streak,false);
+    }
+    static const char *const pickups[]={"Mega Health","Body Armor","Combat Armor","Jacket Armor"};
+    static const char *const short_name[]={"MH","RA","YA","GA"};
+    for (size_t i=0;i<q_countof(pickups);i++)
+        gs_compare(t,short_name[i],gs_pickup_count(s,p[0],pickups[i]),gs_pickup_count(s,p[1],pickups[i]),false);
+    for (int i=0;i<2;i++) {
+        if (p[i]->best_streak<2 || p[i]->best_streak_ms<0) continue;
+        int sec=p[i]->best_streak_ms/1000;
+        t->jump_line[i]=t->n+1;
+        duel_jump[i].ms=p[i]->best_streak_ms;
+        gs_dl(t,"> %02d:%02d  %s  x%d",sec/60,sec%60,names[i],p[i]->best_streak);
+    }
 }
 
 static void gs_detail_recent_lines(gs_detail_text_t *t, bool ru, bool relation)
@@ -1510,6 +1589,7 @@ static void gs_draw_detail(int x, int y, int w, int a, int font_pic, bool ru)
     static gs_detail_text_t t;
     memset(&t, 0, sizeof(t));
     t.recent_first = -1;
+    duel_jump[0].y=duel_jump[1].y=-100000;
 
     gs_view_ensure();
     gs_detail_ensure();
@@ -1534,6 +1614,7 @@ static void gs_draw_detail(int x, int y, int w, int a, int font_pic, bool ru)
         gs_date_short(d, sizeof(d), r->date);
         gs_size_short(sz, sizeof(sz), r->file_size);
         gs_dl(&t, "%s  %s", d, r->map);
+        gs_duel(&t,r,ru);
         gs_dl(&t, "%s: %s", ru ? "результат" : "result",
               gs_L_result(r->result));
         gs_dl(&t, "%s: %s", ru ? "откуда известен" : "provenance",
@@ -1713,6 +1794,10 @@ static void gs_draw_detail(int x, int y, int w, int a, int font_pic, bool ru)
                               : MenuColors_Get(MENU_COLOR_WINDOW_TEXT, gs_color(200, 208, 228, 255));
         if (t.recent_first >= 0 && i >= t.recent_first)
             c = MenuColors_Get(MENU_COLOR_WINDOW_TEXT, gs_color(178, 196, 226, 255));
+        for (int k=0;k<2;k++) if (t.jump_line[k]==i+1) {
+            duel_jump[k].y=y+row*gs_row_h;
+            c=MenuColors_Get(MENU_COLOR_WINDOW_ACCENT,gs_color(109,215,243,255));
+        }
         gs_text(x, y + row * gs_row_h + (gs_row_h - gs_font_h) / 2, w, t.line[i],
                 c, font_pic);
     }
@@ -3083,6 +3168,19 @@ bool GS_KeyEvent(int key, bool down)
             return true;
         }
 
+        if (cl_duel_summary->integer && gs_detail_valid && gs_detail.kind==DLI_DETAIL_MATCH) {
+            for (int k=0;k<2;k++) {
+                if (!gs_hit(gs_detail_recent_x,duel_jump[k].y,gs_detail_recent_w,gs_detail_recent_h)) continue;
+                int row=gs_find_row(gs_detail.match.file_index,gs_detail.match.epoch_index);
+                if (row>=0) {
+                    int sec=max(0,duel_jump[k].ms/1000-2);
+                    gs_play_row(row);
+                    if (!gs_visible && sec)
+                        Cbuf_AddText(&cmd_buffer,va("wait; wait; seek %d\n",sec));
+                }
+                return true;
+            }
+        }
         /* A recent row in the pane is a real match, so it opens like one:
          * one click jumps to it in the Matches tab, a double click plays it. */
         for (int i = 0; i < gs_detail_recent_n; i++) {
@@ -3362,6 +3460,7 @@ static const cmdreg_t gs_cmds[] = {
 
 void GS_Init(void)
 {
+    cl_duel_summary = Cvar_Get("cl_duel_summary", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_game_stats_alpha = Cvar_Get("cl_game_stats_alpha", "0.85",
                                    CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_game_stats_scale = Cvar_Get("cl_game_stats_scale", "1.5",

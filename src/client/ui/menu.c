@@ -17,6 +17,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 */
 
 #include "../mod_ui.h"
+#include "../arena_hud.h"
+#include "../trail_fx.h"
 #include "../client.h"
 #include "ui.h"
 #include "common/q2prox_cmd_catalog.h"
@@ -6171,6 +6173,27 @@ static void Menu_DrawButtonPreview(menuFrameWork_t *menu)
     Q2PX_MusicButtons_DrawPreview(uis.width/2,anchor->y);
 }
 
+static void Menu_DrawTrailPreview(menuFrameWork_t *menu)
+{
+    if (!menu->name || menu->nitems<8 || strncmp(menu->name,"q2prox_fx",9)) return;
+    bool rocket=!strncmp(menu->name+9,"rocket",6);
+    const menuCommon_t *first=menu->items[1], *control=menu->items[7];
+    int top=first->y, height=control->y-top-2;
+    int mid=uis.width/2, half=min(154,uis.width/3);
+    if (height<4 || top<0 || top+height>uis.height) return;
+    R_DrawFill32(mid-half,top,half,height,MakeColor(32,40,52,255));
+    R_DrawFill32(mid,top,half,height,MakeColor(102,112,123,255));
+    clipRect_t rc={.left=mid-half,.right=mid+half,.top=top,.bottom=top+height};
+    R_SetClipRect(&rc);
+    if (!Trail_Preview(rocket,uis.realtime,mid-half,top,half*2,height)) {
+        R_SetColor(U32_WHITE);
+        UI_DrawMenuText(mid,top+(height-UI_MenuRowHeight())/2,UI_CENTER,
+                        CL_MenuRussianDisplayEnabled() ? "Штатный след" : "Original trail");
+        R_ClearColor();
+    }
+    R_SetClipRect(NULL);
+}
+
 static void Menu_DrawCrosshairPreview(menuFrameWork_t *menu)
 {
     if (!menu->name || menu->nitems < 6) return;
@@ -6299,6 +6322,7 @@ static void Menu_DrawModern(menuFrameWork_t *menu)
     const bool is_main = MenuModern_IsMainMenu(menu);
 
     MenuModern_DrawBackdrop(menu);
+    SCR_DrawArenaMenuLayer(uis.scale, Menu_StatusHeight(menu));
     MusicViz_Draw(uis.width, uis.height);
     MenuModern_DrawIntroLightShadow(menu, false);
     UI_MenuBookCapturePage(menu);
@@ -6334,6 +6358,7 @@ static void Menu_DrawModern(menuFrameWork_t *menu)
     Menu_DrawLogoPreview(menu);
     Menu_DrawVersionPreview(menu);
     Menu_DrawButtonPreview(menu);
+    Menu_DrawTrailPreview(menu);
     Menu_DrawCrosshairPreview(menu);
     MenuModern_DrawFocusStrip(menu);
 
@@ -6418,6 +6443,7 @@ static void Menu_DrawLegacy(menuFrameWork_t *menu)
     {
         int x = 0, y = 0, w = uis.width, h = uis.height;
         const bool panel_only = Menu_AlphaPanelOnly() || UI_WeatherBackdrop();
+        if (panel_only) SCR_DrawArenaMenuLayer(uis.scale, Menu_StatusHeight(menu));
         if (!panel_only || MenuModern_PanelRect(menu, &x, &y, &w, &h)) {
             /* Legacy appearance shares the chosen opacity area too. A
              * transparent script colour must not override the global style. */
@@ -6429,6 +6455,7 @@ static void Menu_DrawLegacy(menuFrameWork_t *menu)
                 UI_DrawMenuKeepAspectPic(x, y, w, h, menu->image);
             UI_WeatherPanelLight(x,y,w,h);
         }
+        if (!panel_only) SCR_DrawArenaMenuLayer(uis.scale, Menu_StatusHeight(menu));
     }
 
 //
@@ -6438,6 +6465,7 @@ static void Menu_DrawLegacy(menuFrameWork_t *menu)
     Menu_DrawLogoPreview(menu);
     Menu_DrawVersionPreview(menu);
     Menu_DrawButtonPreview(menu);
+    Menu_DrawTrailPreview(menu);
     Menu_DrawCrosshairPreview(menu);
     {
         const char *title = Menu_ResolveTitle(menu);

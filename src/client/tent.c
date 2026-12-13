@@ -18,6 +18,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 // cl_tent.c -- client side temporary entities
 
 #include "client.h"
+#include "trail_fx.h"
 #include "common/mdfour.h"
 #include "ghost.h"
 #include "predict_player.h"
@@ -676,6 +677,7 @@ qhandle_t   cl_mod_muzzles[MFLASH_TOTAL];
 qhandle_t   cl_img_flare;
 
 static cvar_t   *cl_muzzleflashes;
+static cvar_t   *cl_bullet_impact_smoke;
 static cvar_t   *cl_hit_markers;
 
 #define MAX_FOOTSTEP_SFX    15
@@ -1127,23 +1129,22 @@ void CL_AddMuzzleFX(const vec3_t origin, const vec3_t angles, cl_muzzlefx_t fx, 
         ex->ent.angles[2] = Q_rand() % 360;
 }
 
-/*
-=================
-CL_SmokeAndFlash
-=================
-*/
-void CL_SmokeAndFlash(const vec3_t origin)
+// Gun smoke is an animated model, separate from the dust particles.
+// Other callers (monster muzzles and AVFX) always keep their smoke.
+static void CL_SmokeFlashModels(const vec3_t origin, bool smoke)
 {
     explosion_t *ex;
 
-    ex = CL_AllocExplosion();
-    VectorCopy(origin, ex->ent.origin);
-    ex->type = ex_misc;
-    ex->frames = 4;
-    ex->ent.bloom_category = BLOOM_WEAPON_FX;
-    ex->ent.flags = RF_TRANSLUCENT | RF_NOSHADOW;
-    ex->start = cl.prevservertime;
-    ex->ent.model = cl_mod_smoke;
+    if (smoke) {
+        ex = CL_AllocExplosion();
+        VectorCopy(origin, ex->ent.origin);
+        ex->type = ex_misc;
+        ex->frames = 4;
+        ex->ent.bloom_category = BLOOM_WEAPON_FX;
+        ex->ent.flags = RF_TRANSLUCENT | RF_NOSHADOW;
+        ex->start = cl.prevservertime;
+        ex->ent.model = cl_mod_smoke;
+    }
 
     ex = CL_AllocExplosion();
     VectorCopy(origin, ex->ent.origin);
@@ -1153,6 +1154,16 @@ void CL_SmokeAndFlash(const vec3_t origin)
     ex->frames = 2;
     ex->start = cl.prevservertime;
     ex->ent.model = cl_mod_flash;
+}
+
+void CL_SmokeAndFlash(const vec3_t origin)
+{
+    CL_SmokeFlashModels(origin, true);
+}
+
+void CL_BulletImpactFlash(const vec3_t origin)
+{
+    CL_SmokeFlashModels(origin, !cl_bullet_impact_smoke || cl_bullet_impact_smoke->integer);
 }
 
 /* TZ #1 v3 hotfix #5b 2026-05-27 — short spark dlight at impact points.
@@ -1939,8 +1950,9 @@ done:
     CL_ParticleFamily_End();
 }
 
-static void CL_RailTrail(void)
+static void CL_RailTrail(bool wall_allowed)
 {
+    if (Trail_Rail(te.pos1,te.pos2,wall_allowed)) return;
     CL_Q2PX_ProjectileParticlesBegin();
     /* Q2PRO-X compat — two-pass legacy migration floor:
      *
@@ -2030,6 +2042,8 @@ void CL_GhostRocketExplosion(const vec3_t pos, bool in_water)
     }
 
     if (part_ok && !(cl_disable_particles->integer & NOPART_ROCKET_EXPLOSION)) {
+        if (vis_ok && !in_water && !(cl_disable_explosions->integer & NOEXP_ROCKET))
+            Trail_Blast(pos);
         CL_Q2PX_ProjectileParticlesBegin();
         CL_ExplosionParticles(PFAM_EXPLOSION_ROCKET, pos);
         CL_Q2PX_ProjectileParticlesEnd();
@@ -2119,7 +2133,7 @@ void CL_GhostRailTrail(const vec3_t start, const vec3_t end)
     VectorCopy(end,   te.pos2);
     te.type = TE_RAILTRAIL;
 
-    CL_RailTrail();
+    CL_RailTrail(WFX_Visible(WFX_SRC_OWN_PREDICTED,WFX_C_IMPACT_WALL));
 
     VectorCopy(saved_pos1, te.pos1);
     VectorCopy(saved_pos2, te.pos2);
@@ -2142,7 +2156,7 @@ void CL_GhostShotgunHit(const vec3_t pos, const vec3_t normal, bool in_fluid)
         CL_ParticleEffect(PFAM_SPLASH_WATER, pos, normal, 0x74, 8);
     } else {
         CL_ParticleEffect(PFAM_GUN_PUFF, pos, normal, 0, 20);
-        CL_SmokeAndFlash(pos);
+        CL_BulletImpactFlash(pos);
     }
 }
 
@@ -2198,7 +2212,7 @@ void CL_OwnHit_EmitVisual(const q2px_own_hit_event_t *event)
         CL_ParticleEffect(PFAM_ARMOR_SPARKS, event->pos, event->dir, 0xe0, 6);
         CL_Q2PROX_SparkDlight(event->pos, 1.0f, 0.75f, 0.30f);
         if (event->visual == Q2PX_OWN_HIT_ARMOR_BULLET_SPARK)
-            CL_SmokeAndFlash(event->pos);
+            CL_BulletImpactFlash(event->pos);
         break;
     }
 }
@@ -2340,7 +2354,7 @@ void CL_ParseTEnt(void)
 
         if (te.type != TE_SPARKS) {
             if (visual_ok && te.type == TE_GUNSHOT)
-                CL_SmokeAndFlash(te.pos1);
+                CL_BulletImpactFlash(te.pos1);
 
             /* AVFX and sound stay outside the deferred visual bundle. */
             if (!is_own) { /* predicted ricochet owns audio even when hidden */
@@ -2383,7 +2397,7 @@ void CL_ParseTEnt(void)
         wfx_te_action_t act = WFX_ClassifyTE(GhostShotgun_ShouldSuppress(), WFX_C_IMPACT_WALL);
         if (act == WFX_TE_DRAW) {
             CL_ParticleEffect(PFAM_GUN_PUFF, te.pos1, te.dir, 0, 20);
-            CL_SmokeAndFlash(te.pos1);
+            CL_BulletImpactFlash(te.pos1);
             /* TZ #1 v3 hotfix #5b 2026-05-27 — orange shotgun sparks. */
             CL_Q2PROX_SparkDlight(te.pos1, 1.0f, 0.75f, 0.30f);
             /* Local muzzle attribution can distinguish Shotgun vs Super
@@ -2566,6 +2580,8 @@ void CL_ParseTEnt(void)
          * GhostRail dup check. Legacy SKIP still dedups predicted-drawn
          * beams. User-hidden hitscan hides visual but keeps the audio. */
         bool is_own = GhostRail_ShouldSuppress();
+        if (RocketDiag_Enabled())
+            RocketDiag_Log("SERVER_RAIL", "match=%d type=%d",is_own,te.type);
         wfx_te_action_t act = WFX_ClassifyTE(is_own, WFX_C_HITSCAN);
 
         /* Q2PRO-X 2026-05-12 (PO follow-up) — AVFX water-impact must
@@ -2583,7 +2599,7 @@ void CL_ParseTEnt(void)
         if (act == WFX_TE_SKIP)
             break;
         if (act == WFX_TE_DRAW)
-            CL_RailTrail();
+            CL_RailTrail(WFX_AllowServer(is_own,WFX_C_IMPACT_WALL));
         if (!is_own) /* visual visibility must not replay predicted audio */
             S_StartTaggedSound(te.pos2, 0, 0, cl_sfx_railg, 1, ATTN_NORM, 0, WSG_RAILGUN);
         /* AVFX water impact: moved above the WFX_TE_SKIP early exit
@@ -2662,6 +2678,7 @@ void CL_ParseTEnt(void)
          * drops both visual and sound when a predicted explosion already
          * played (predicted owns the audio in that case). */
         bool is_own = GhostRocket_ShouldSuppressExplosion(te.pos1);
+        bool rocket_visual = true;
         wfx_te_action_t vis_act = WFX_ClassifyTE(is_own, WFX_C_EXPLOSION_VISUAL);
         RocketDiag_Log("SERVER_EXPLOSION_DECISION", "type=%d match=%d action=%d skip=%d soundhandle=%d pos=%.3f,%.3f,%.3f",
             te.type, is_own, vis_act, vis_act == WFX_TE_SKIP,
@@ -2682,6 +2699,7 @@ void CL_ParseTEnt(void)
                 ? local_wsg : WSG_ROCKETLAUNCHER;
             if (local_wsg == WSG_NONE && is_own)
                 local_wsg = WSG_ROCKETLAUNCHER;
+            rocket_visual = visual_wsg == WSG_ROCKETLAUNCHER;
             CL_AVFX_ExplosiveImpact(visual_wsg, local_wsg,
                                     matched_context ? local_start : NULL,
                                     te.pos1, te.dir);
@@ -2707,6 +2725,8 @@ void CL_ParseTEnt(void)
         }
 
         if (part_ok && !(cl_disable_particles->integer & NOPART_ROCKET_EXPLOSION)) {
+            if (vis_ok && rocket_visual && te.type == TE_ROCKET_EXPLOSION && !(cl_disable_explosions->integer & NOEXP_ROCKET))
+                Trail_Blast(te.pos1);
             CL_Q2PX_ProjectileParticlesBegin();
             CL_ExplosionParticles(PFAM_EXPLOSION_ROCKET, te.pos1);
             CL_Q2PX_ProjectileParticlesEnd();
@@ -3002,6 +3022,7 @@ CL_ClearTEnts
 */
 void CL_ClearTEnts(void)
 {
+    Trail_Clear();
     CL_HitSound_Reset();
     CL_ClearBeams();
     CL_ClearExplosions();
@@ -3019,7 +3040,9 @@ static void CL_RailClear_f(void)
 
 void CL_InitTEnts(void)
 {
+    Trail_Init();
     Cmd_AddCommand("cl_q2px_rail_clear", CL_RailClear_f);
+    cl_bullet_impact_smoke = Cvar_Get("cl_bullet_impact_smoke", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_muzzleflashes = Cvar_Get("cl_muzzleflashes", "1", 0);
     cl_hit_markers = Cvar_Get("cl_hit_markers", "2", 0);
     CL_HitSound_Init();

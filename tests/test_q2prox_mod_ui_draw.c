@@ -1,5 +1,15 @@
 /* Draw the production window and HUD through a recording renderer. The menu
  * metrics deliberately include the large leading of a CJK Windows family. */
+static int hud_pick_count;
+static arena_widget_t hud_pick_kind;
+static bool hud_picking;
+bool AH_Picking(void) { return hud_picking; }
+void AH_PickBox(arena_widget_t kind, vrect_t rect, int width, int height)
+{
+    assert(rect.width>0 && rect.height>0);
+    hud_pick_kind=kind;
+    hud_pick_count++;
+}
 uiStatic_t uis;
 static uint32_t draw_color=U32_WHITE;
 static float draw_scale, glyph_y, glyph_h;
@@ -124,6 +134,14 @@ int main(void)
     ModUI_DrawText(64,28,0,"player",8,8,1);assert(ink_left==64); /* other line */
     /* Bottom health/ammo/armor occupy a fixed right-aligned field beside the
      * icon. Changing 9 -> 10 -> 100 must not move its right edge. */
+    hud_picking=true;
+    hud_pick_count=0;
+    ModUI_Surface(2);ModUI_DrawText(16,28,0,"health",8,8,1);
+    assert(hud_pick_count==1 && hud_pick_kind==AH_MOD_HUD);
+    ModUI_Surface(1);ModUI_DrawText(16,28,0,"score",8,8,1);
+    assert(hud_pick_count==2 && hud_pick_kind==AH_MOD_SCORE);
+    ModUI_Surface(2);
+    hud_picking=false;
     float number_right=0;
     const int values[]={9,10,100,-1};
     for(int i=0;i<q_countof(values);i++) {

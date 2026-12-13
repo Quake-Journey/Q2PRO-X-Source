@@ -174,6 +174,7 @@ client_src = [
   'src/client/predict.c',
   'src/client/refresh.c',
   'src/client/screen.c',
+    'src/client/arena_hud.c',
   'src/client/crosshair_design.c',
   'src/client/crosshair_target.c',
   'src/client/server_timing.c',
@@ -189,6 +190,7 @@ client_src = [
   'src/client/q2prox_particle_fixture.c',
   'src/client/q2prox_pickup_icons.c',
   'src/client/frag_feed.c',
+  'src/client/trail_fx.c',
   'src/client/q2prox_sp_geo_deform_bridge.c',
   'src/client/q2prox_sp_monster_variants.c',
   'src/client/q2prox_sp_snake_combat_bridge.c',
@@ -947,7 +949,7 @@ brand_build_date = run_command(
   '-c', 'import datetime; print(datetime.date.today().isoformat())',
   check: true,
 ).stdout().strip()
-config.set_quoted('BRAND_VERSION',   '1.6.1 HF4 by ly, ' + brand_build_date)
+config.set_quoted('BRAND_VERSION',   '1.6.1 HF5 by ly, ' + brand_build_date)
 config.set_quoted('BRAND_COMPANY',   'QuakeJourney')
 config.set_quoted('BRAND_COPYRIGHT', 'Copyright © ' + brand_build_date.substring(0, 4) + ' QuakeJourney')
 config.set_quoted('CPUSTRING',    cpu)

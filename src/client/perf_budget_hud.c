@@ -47,6 +47,7 @@ the Free Software Foundation; either version 2 of the License, or
  */
 
 #include "client.h"
+#include "arena_hud.h"
 #include "perf_budget_hud.h"
 #include "avfx.h"
 #include "avfx_jobs.h"
@@ -1735,7 +1736,7 @@ bool PBH_IsActive(void)
      * open menu. When the option is off it steps aside for the menu even on a
      * loaded map, and comes back when the menu closes. */
     if (cl_perf_hud_show_in_menu && !cl_perf_hud_show_in_menu->integer &&
-        (cls.key_dest & KEY_MENU))
+        (cls.key_dest & KEY_MENU) && !AH_Picking())
         return false;
 
     return true;
@@ -2032,6 +2033,7 @@ void PBH_Draw(int hud_w, int hud_h, qhandle_t font_pic)
         pbh.rect_w = (int)(FULL_W * inv + 0.5f);
         pbh.rect_h = (int)(FULL_H * inv + 0.5f);
         pbh.rect_valid = true;
+        if (a>0) AH_PickWindow(AH_PERF,(vrect_t){pbh.rect_x,pbh.rect_y,pbh.rect_w,pbh.rect_h});
         pbh.cfg_x = (int)(cfg_x * inv + 0.5f) + wx;
         pbh.cfg_y = (int)(cfg_y * inv + 0.5f) + wy;
         pbh.cfg_w = (int)(cfg_w * inv + 0.5f);

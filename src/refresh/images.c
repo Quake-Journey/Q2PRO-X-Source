@@ -2606,7 +2606,11 @@ qhandle_t R_UpdateInterfaceFontAtlas(int role, int width, int height, byte *pixe
         "pics/__q2prox_hud_native_font.png",
         "pics/__q2prox_tdm_score_font.png", "pics/__q2prox_tdm_hud_font.png",
         "pics/__q2prox_tdmx_score_font.png", "pics/__q2prox_tdmx_hud_font.png",
-        "pics/__q2prox_ffa_score_font.png", "pics/__q2prox_ffa_hud_font.png"
+        "pics/__q2prox_ffa_score_font.png", "pics/__q2prox_ffa_hud_font.png",
+        "pics/__q2prox_esports_base_font.png", "pics/__q2prox_esports_tdm_font.png",
+        "pics/__q2prox_esports_ffa_font.png", "pics/__q2prox_esports_tdmx_font.png",
+        "pics/__q2prox_loadout_font.png",
+        "pics/__q2prox_draw_font.png", "pics/__q2prox_timers_font.png"
     };
     if (role < 0 || role >= q_countof(names)) return 0;
     return update_menu_font_image(names[role], width, height, pixels);
@@ -2614,6 +2618,58 @@ qhandle_t R_UpdateInterfaceFontAtlas(int role, int width, int height, byte *pixe
 
 qhandle_t R_UpdateMenuFontPreviewAtlas(int width, int height, byte *pixels)
 { return update_menu_font_image("pics/__q2prox_menu_font_preview.png", width, height, pixels); }
+
+byte *IMG_ReadSkinRGBA(const image_t *skin, int *w, int *h)
+{
+    image_t src={.type=IT_SKIN};
+    Q_strlcpy(src.name,skin->name,sizeof(src.name));
+    const char *ext=COM_FileExtension(src.name);
+    if (*ext!='.') return NULL;
+    for (int i=0;i<IM_MAX;i++) {
+        if (Q_stricmp(ext+1,img_loaders[i].ext)) continue;
+        byte *data=NULL;
+        if (try_image_format(i,&src,&data)<0) return NULL;
+        *w=src.upload_width;
+        *h=src.upload_height;
+        if (*w && *h) return data;
+        IMG_FreePixels(data);
+    }
+    return NULL;
+}
+
+// Use a private key so neither HUD replacement packs nor a world sprite
+// registered under the same basename can alias this cached illustration.
+qhandle_t IMG_FindPickupIcon(const char *model)
+{
+    char name[MAX_QPATH];
+    if (Q_concat(name,sizeof(name),"*icon/",model)>=sizeof(name)) return 0;
+    size_t base=COM_FileExtension(name)-name;
+    unsigned hash=FS_HashPathLen(name,base,RIMAGES_HASH);
+    image_t *image=lookup_image(name,IT_SPRITE,hash,base,0);
+    if (!image || !image->upload_width) return 0;
+    image->registration_sequence=r_registration_sequence;
+    return image-r_images;
+}
+
+qhandle_t IMG_CreatePickupIcon(const char *model, byte *rgba, int width, int height)
+{
+    char name[MAX_QPATH];
+    if (Q_concat(name,sizeof(name),"*icon/",model)>=sizeof(name)) return 0;
+    image_t *image=alloc_image();
+    if (!image) return 0;
+    Q_strlcpy(image->name,name,sizeof(image->name));
+    image->baselen=COM_FileExtension(name)-name;
+    image->registration_sequence=r_registration_sequence;
+    image->type=IT_SPRITE;
+    image->flags=IF_TRANSPARENT;
+    image->width=image->upload_width=width;
+    image->height=image->upload_height=height;
+    image->aspect=(float)width/height;
+    unsigned hash=FS_HashPathLen(name,image->baselen,RIMAGES_HASH);
+    List_Append(&r_imageHash[hash],&image->entry);
+    IMG_Load(image,rgba);
+    return image-r_images;
+}
 
 qhandle_t R_RegisterImage(const char *name, imagetype_t type, imageflags_t flags)
 {

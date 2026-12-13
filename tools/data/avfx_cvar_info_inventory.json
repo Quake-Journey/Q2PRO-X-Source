@@ -1,7 +1,7 @@
 {
   "browser_capacity": "dynamic",
   "cvar_info_entries_avfx": 1656,
-  "cvar_info_entries_total": 4283,
+  "cvar_info_entries_total": 4441,
   "documented_avfx_names": [
     "cl_avfx",
     "cl_avfx_air_alpha_scale",

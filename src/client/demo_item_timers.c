@@ -8,6 +8,7 @@ See demo_item_timers.h for the public API.
 */
 
 #include "client.h"
+#include "arena_hud.h"
 #include "demo_item_timers.h"
 #include "interface_font.h"
 #include "refresh/refresh.h"
@@ -1503,6 +1504,7 @@ void DIT_DrawScreenLabels(int hud_w, int hud_h, int font_pic)
         uint32_t pill_rgba = MakeColor(0, 0, 0,
                                        (byte)(vis_a8 * 160 / 255));
         R_DrawFill32(sx - tw / 2, sy - th / 2, tw, th, pill_rgba);
+        AH_PickBox(AH_DEMO_TIMERS,(vrect_t){sx-tw/2,sy-th/2,tw,th},hud_w,hud_h);
 
         /* Text/ring colour — adaptive mode overrides; otherwise per-item
          * manual cvar, falling back to the kind-tinted legacy colour. */

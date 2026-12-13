@@ -868,6 +868,13 @@ static void dmf_on_print(void *ud, int time_ms, int level, const char *text)
     if (kt) {
         dli_part_t *p = dmf_part_for(b, b->cur_epoch, b->track_of_slot[killer]);
         if (p) {
+            if (killer != victim) {
+                if (!p->streak) p->streak_ms=time_ms;
+                if (++p->streak>p->best_streak) {
+                    p->best_streak=p->streak;
+                    p->best_streak_ms=p->streak_ms;
+                }
+            }
             p->kills++;
             dli_weapon_fact_t *wf = dmf_weapon_fact_for(
                 b, p, dmf_weapon_from_obituary(Q2PROX_Obituary_Weapon(text)));
@@ -877,6 +884,7 @@ static void dmf_on_print(void *ud, int time_ms, int level, const char *text)
     if (vt) {
         dli_part_t *p = dmf_part_for(b, b->cur_epoch, b->track_of_slot[victim]);
         if (p) {
+            p->streak=0;
             p->deaths++;
             dli_weapon_fact_t *wf = dmf_weapon_fact_for(
                 b, p, dmf_weapon_from_obituary(Q2PROX_Obituary_Weapon(text)));

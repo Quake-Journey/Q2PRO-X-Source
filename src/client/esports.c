@@ -1,5 +1,6 @@
 /* Session-only competitive rendering and local input-to-present telemetry. */
 #include "client.h"
+#include "arena_hud.h"
 #include "client/ui.h"
 #include "client/esports.h"
 #include "common/q2prox_modcfg_catalog.h"
@@ -26,8 +27,8 @@ static struct {
     bool dragging;
 } editor;
 
-bool CL_EsportsEditing(void) { return editor.profile != NULL; }
-void CL_EsportsEditorClose(void) { memset(&editor, 0, sizeof(editor)); }
+bool CL_EsportsEditing(void) { return editor.profile != NULL || AH_Editing(); }
+void CL_EsportsEditorClose(void) { AH_EditClose(); memset(&editor, 0, sizeof(editor)); }
 static esports_profile_t *cmd_profile(void)
 {
     q2px_modcfg_target_t target;
@@ -50,6 +51,7 @@ static void reset_position_f(void)
 static int travel(int size, int panel) { return max(0, size - panel - 2 * MARGIN); }
 void CL_EsportsEditorMouse(int content_x, int content_y)
 {
+    if (AH_Editing()) { AH_EditMouse(content_x,content_y); return; }
     float scale = SCR_GetHudScale();
     if (scale <= 0) scale = 1;
     editor.mx = Q_rint(content_x * scale);
@@ -62,6 +64,7 @@ void CL_EsportsEditorMouse(int content_x, int content_y)
 }
 void CL_EsportsEditorKey(int key, bool down, bool inside)
 {
+    if (AH_Editing()) { AH_EditKey(key,down,inside); return; }
     if (down && (key == K_ENTER || key == K_KP_ENTER || key == K_ESCAPE || key == K_MOUSE2)) {
         CL_EsportsEditorClose();
     } else if (key == K_MOUSE1) {
@@ -262,6 +265,15 @@ static void draw_panel(esports_profile_t *profile, int width, int height, qhandl
     if (width < PANEL_WIDTH || height < PANEL_HEIGHT) return;
     int x = min(MARGIN, width - PANEL_WIDTH) + Q_rint(travel(width, PANEL_WIDTH) * Q_clipf(profile->pos_x->value, 0, 100) / 100);
     int y = min(MARGIN, height - PANEL_HEIGHT) + Q_rint(travel(height, PANEL_HEIGHT) * Q_clipf(profile->pos_y->value, 0, 100) / 100);
+    if (!preview) {
+        AH_Position(AH_LATENCY,width,height,PANEL_WIDTH,PANEL_HEIGHT,&x,&y);
+        static const arena_widget_t target[Q2PX_MODCFG_TARGET_COUNT]={
+            [Q2PX_MODCFG_TARGET_BASEQ2]=AH_LATENCY, [Q2PX_MODCFG_TARGET_OPENFFA]=AH_LATENCY_FFA,
+            [Q2PX_MODCFG_TARGET_OPENTDM]=AH_LATENCY_TDM, [Q2PX_MODCFG_TARGET_OPENTDM_X]=AH_LATENCY_TDM_X
+        };
+        if (profile->opacity->value>0)
+            AH_PickBox(target[profile-profiles],(vrect_t){x,y,PANEL_WIDTH,PANEL_HEIGHT},width,height);
+    }
     if (preview) {
         editor.rect = (vrect_t){ x, y, PANEL_WIDTH, PANEL_HEIGHT };
         R_DrawFill32(x-1, y-1, PANEL_WIDTH+2, 1, U32_WHITE);
@@ -330,5 +342,6 @@ void CL_EsportsDraw(qhandle_t font)
 
 void CL_EsportsEditorDraw(qhandle_t font)
 {
+    if (AH_Editing()) { AH_EditDraw(font); return; }
     draw_in_hud_space(editor.profile, font, true);
 }

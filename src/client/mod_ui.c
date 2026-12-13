@@ -1,5 +1,6 @@
 /* HF5: server-owned menu contents/actions, client-owned presentation. */
 #include "client.h"
+#include "arena_hud.h"
 #include "refresh/refresh.h"
 #include "common/q2prox_mod_ui.h"
 #include "mod_ui.h"
@@ -756,10 +757,12 @@ int ModUI_DrawText(int x,int y,int flags,const char *text,int cw,int ch,qhandle_
     int len=ModUI_TextGlyphs(text,exact,glyphs,q_countof(glyphs));
     if((flags&UI_CENTER)==UI_CENTER) x-=len*cw/2; else if(flags&UI_RIGHT) x-=len*cw;
     int logical_end=x+len*cw;
-    if(measuring_panel) {
-        int first=0,last=len;
+    int first=0,last=len;
+    if(measuring_panel || AH_Picking()) {
         while(first<last && glyphs[first].byte==' ') first++;
         while(last>first && glyphs[last-1].byte==' ') last--;
+    }
+    if(measuring_panel) {
         if(last>first) {
             /* MVD_LayoutFollow emits one string, "[channel] Chasing name".
              * A live relay can send the same layout. Ignore nickname contents
@@ -794,6 +797,12 @@ int ModUI_DrawText(int x,int y,int flags,const char *text,int cw,int ch,qhandle_
         /* Ink-only bounds omit side bearings on both sides of the seam.
          * Keep at least a quarter-em word space after that trimming. */
         x=Q_rint(text_flow.ink+(x-text_flow.x)*Q_clipf(space,min(cw,ch*.25f),cw)/cw);
+    }
+    if (AH_Picking() && (saved>>24) && first<last) {
+        // Preserve the short fixed cells used by stacked OpenFFA scores.
+        // Long right-aligned team names can have a screenful of padding.
+        if (len<=5) { first=0; last=len; }
+        SCR_PickModHud(surface==1,(vrect_t){x+first*cw,y,(last-first)*cw,ch});
     }
     float ink_end=x;
     for(int i=0;i<len;i++,x+=cw) {
@@ -948,6 +957,7 @@ bool ModUI_DrawScoreboard(const char *layout,int w,int h,qhandle_t font)
     byte a=(byte)(Q_clipf(Cvar_VariableValue("cl_menu_alpha"),0,1)*((saved>>24)&255));
     uint32_t bg=style_color(s,3,MENU_COLOR_PANEL,MakeColor(14,18,26,a));
     uint32_t edge=style_color(s,4,MENU_COLOR_ACCENT,MakeColor(90,160,210,a));
+    if (a) AH_PickBox(AH_MOD_SCORE,(vrect_t){left,top,table_w*fit,panel_h*fit},w,h);
     R_DrawFill32(left,top,table_w*fit,panel_h*fit,bg);
     R_DrawFill32(left,top,table_w*fit,max(1,fit*2),edge);
     R_SetColor(saved);

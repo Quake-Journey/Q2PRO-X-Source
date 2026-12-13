@@ -1,10 +1,10 @@
 # About this repository
 
-This repository is a clean developer copy of the accepted **Q2PRO-X 1.6.1 HF4 by
+This repository is a clean developer copy of the accepted **Q2PRO-X 1.6.1 HF5 by
 ly** client source. It starts a new history; the internal development and
 recovery repositories remain authoritative and are not linked from here.
 
-* Accepted 1.6.1 HF4 source commit: `02bc23052fa01c25fbcfa27cfec1129a149bb5ec`.
+* Accepted 1.6.1 HF5 source commit: `cf1521f391fec6e9300281ac83d90eae3a8adf9a`.
 * Every file of this tree is listed in `EXPORT_MANIFEST.json` with size,
   SHA-256, purpose and provenance (the source Git blob, an export transform,
   or an export-authored file).

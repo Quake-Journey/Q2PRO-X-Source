@@ -18,6 +18,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 // cl_fx.c -- entity effects parsing and management
 
 #include "client.h"
+#include "trail_fx.h"
 #include "shared/m_flash.h"
 #include "ghost.h"
 #include "weaponfx.h"
@@ -1545,6 +1546,7 @@ static const particle_color_family_t pfam_diminishing_trail_[DT_COUNT] = {
 
 void CL_DiminishingTrail(centity_t *ent, const vec3_t end, diminishing_trail_t type)
 {
+    if (type==DT_ROCKET && Trail_Rocket(ent,end)) return;
     static const byte  colors[DT_COUNT] = { 0xe8, 0xdb, 0x04, 0x04, 0xd8 };
     static const float alphas[DT_COUNT] = { 0.4f, 0.4f, 0.2f, 0.2f, 0.4f };
     vec3_t      move;

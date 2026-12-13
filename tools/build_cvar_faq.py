@@ -43,6 +43,10 @@ def main():
     }
     feature_sources = {path: (args.tree / path).read_text(encoding="utf-8")
                        for path, _ in guards.values() if (args.tree / path).is_file()}
+    # Client additions travel with their source worktree. Validate every
+    # link and player-facing string with the canonical FAQ checker.
+    client_items = args.tree / 'tools/data/q2prox_faq_161.json'
+    data['items'].extend(json.loads(client_items.read_text(encoding="utf-8")))
     kept = []
     for item in data["items"]:
         guard = guards.get(item["id"])
@@ -51,11 +55,9 @@ def main():
         else:
             kept.append(item)
     with tempfile.TemporaryDirectory() as tmp:
-        checked = source
-        if len(kept) != len(data["items"]):
-            data["items"] = kept
-            checked = Path(tmp) / "filtered.json"
-            checked.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        data["items"] = kept
+        checked = Path(tmp) / "filtered.json"
+        checked.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         report = check_faq.check(str(checked), str(args.tree), "HEAD")
         if report.errors:
             raise SystemExit("\n".join(report.errors))
@@ -77,6 +79,7 @@ def main():
     args.output.write_text("\n".join(lines), encoding="utf-8")
     if args.depfile:
         paths = [source, source.parent / "source-references.json", Path(check_faq.__file__), Path(faq_sources.__file__)]
+        paths.append(client_items)
         paths += [args.tree / f for f in faq_sources.CVAR_TABLE_FILES + faq_sources.CMD_FILES +
                   faq_sources.MENU_FILES + [faq_sources.QUICK_FILE] + list(feature_sources) if (args.tree / f).exists()]
         paths += list((args.tree/"src/client").glob("q2prox_cvar_info_*.inc"))

@@ -56,7 +56,9 @@ void CustomFont_Bind(custom_font_role_t role, const char *prefix)
     Q_snprintf(name,sizeof(name),"%s_%s",prefix,#member); \
     f->member=Cvar_Get(name,def,CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL); \
     f->member->changed=changed
-    BIND(mode,"1"); BIND(family,"Segoe UI"); BIND(file,""); BIND(bold,"0");
+    const char *default_mode = (role == CUSTOM_FONT_DRAW || role == CUSTOM_FONT_TIMERS) ? "0" :
+                               role == CUSTOM_FONT_LOADOUT ? "4" : "1";
+    BIND(mode,default_mode); BIND(family,"Segoe UI"); BIND(file,""); BIND(bold,"0");
 #undef BIND
     f->dirty=true;
 }

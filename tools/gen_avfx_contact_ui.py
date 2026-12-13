@@ -173,23 +173,17 @@ P_BUDGET = "q2prox_avfx_contact_budgets"
 
 add("cl_avfx_contact", "toggle", P_GENERAL,
     "Player Contact Effects", "Контактные эффекты игрока",
-    "Master switch for the whole Player Contact layer: blood on living "
-    "opponents, sprays and fountains, stains and pools on the world, corpse "
-    "leakage, BFG vaporization and weapon-specific impact marks. It is a child "
-    "of the AVFX master, so cl_avfx 0 switches everything here off as well. Off "
-    "means exactly zero work: no queueing, no attribution, no traces, no ticks, "
-    "no particles, no marks and no shader submits.",
-    "Главный выключатель всего слоя контактных эффектов: кровь на живых "
-    "противниках, брызги и фонтаны, пятна и лужи на мире, вытекание из ран у "
-    "трупов, испарение от BFG и следы попаданий, зависящие от оружия. Это "
-    "потомок мастера AVFX, поэтому cl_avfx 0 выключает и всё здесь. При "
-    "выключении не выполняется ровно никакой работы: ни очередей, ни "
-    "атрибуции, ни трассировок, ни тиков, ни частиц, ни следов, ни шейдеров.",
+    "Show AVFX blood, stains, debris and impact marks. Requires AVFX. "
+    "Turning this off preserves your settings. To hide ordinary bullet smoke, "
+    "turn off Bullet impact smoke under Standard particles.",
+    "Включает кровь, пятна, обломки и следы попаданий AVFX. Требуется включённый AVFX. "
+    "При выключении настройки сохраняются. Обычный дым от пуль отключается отдельно "
+    "в разделе «Стандартные частицы».",
     "0=off | 1=on (default)", "0=выкл. | 1=вкл. (по умолчанию)",
-    short_en="Master switch for the whole Player Contact layer. It is a child "
-             "of the AVFX master, and off means exactly zero work.",
-    short_ru="Главный выключатель всего слоя контактных эффектов. Это потомок "
-             "мастера AVFX; при выключении не выполняется никакой работы.")
+    short_en="Toggle all contact effects without resetting their settings. Requires AVFX. "
+             "For bullet smoke, see Standard particles > Weapons and trails.",
+    short_ru="Включает и выключает контактные эффекты без сброса настроек. Требуется AVFX. "
+             "Дым от пуль и дроби настраивается в «Стандартные частицы» → «Оружие и следы».")
 
 for suffix, en, ru, desc_en, desc_ru, default in (
     ("player", "Current player", "От текущего игрока",
@@ -729,13 +723,15 @@ def build_menu(simple, weapons):
     by_name = {d["name"]: d for d in simple}
     out = [MARK_BEGIN]
 
+    master = widget_row("cl_avfx_contact", T["cl_avfx_contact"], by_name["cl_avfx_contact"])
     # ---- hub ----
     out += [
         "begin q2prox_avfx_contact_presets",
         '    title "AVFX Player Contact Presets"',
         '    title-ru "Пресеты контактов игрока AVFX"',
         "    style --no-compact",
-        '    section --name-ru "Factory" "Factory"',
+        master,
+        '    section --name-ru "Заводские" "Factory"',
         '    action --q2prox --status "Balanced Factory profile: the shipped '
         'defaults for every contact setting." --status-ru "Заводской профиль '
         '«Сбалансированный»: поставляемые значения по умолчанию для всех '
@@ -853,6 +849,7 @@ def build_menu(simple, weapons):
         '    title "Player Contact Effects"',
         '    title-ru "Контактные эффекты игрока"',
         "    style --no-compact",
+        master,
         '    action --q2prox --status "Choose live and demo contact sources." --status-ru "Источники эффектов в игре и демках." --name-ru "Где действуют эффекты..." "Effect sources..." pushmenu q2prox_avfx_contact_sources',
         '    action --q2prox --status "Layer master, quality, distance and '
         'every blood control." --status-ru "Мастер слоя, качество, дистанция и '

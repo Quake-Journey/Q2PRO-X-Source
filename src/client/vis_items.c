@@ -541,8 +541,195 @@ static const struct {
     [VI_KEY]            = { "cl_vis_keys",           "cl_vis_keys_color",           "#ff00ff" },
 };
 
+static cvar_t *symbols, *symbol_range, *symbol_size, *symbol_group[5];
+static cvar_t *symbol_scale[q_countof(symbol_group)];
+static cvar_t *symbol_alpha, *symbol_smooth;
+static struct { qhandle_t image; float proportion; bool loaded; } symbol_cache[MAX_VIS_MODELS];
+static struct { int modelindex; bool far; } symbol_state[MAX_EDICTS];
+
+static const char *symbol_name(vis_item_class_t cls, int index)
+{
+    static const char *const common[VI_COUNT] = {
+        [VI_HEALTH_SMALL]="i_smallhealth", [VI_HEALTH_MEDIUM]="i_mediumhealth",
+        [VI_HEALTH_LARGE]="i_largehealth", [VI_HEALTH_MEGA]="i_megahealth",
+        [VI_ARMOR_SHARD]="i_armorshard", [VI_ARMOR_JACKET]="i_jacketarmor",
+        [VI_ARMOR_COMBAT]="i_combatarmor", [VI_ARMOR_BODY]="i_bodyarmor",
+        [VI_ARMOR_SCREEN]="i_powerscreen", [VI_ARMOR_SHIELD]="i_powershield",
+    };
+    static const struct { const char *part, *pic; } extra[] = {
+        {"/shells/","a_shells"}, {"/grenades/","a_grenades"}, {"/bullets/","a_bullets"},
+        {"/cells/","a_cells"}, {"/slugs/","a_slugs"}, {"/rockets/","a_rockets"},
+        {"/quaddama/","p_quad"}, {"/invulner/","p_invulnerability"}, {"/silencer/","p_silencer"},
+        {"/breather/","p_rebreather"}, {"/enviro/","p_envirosuit"}, {"/adrenal/","p_adrenaline"},
+        {"/band/","p_bandolier"}, {"/pack/","i_pack"}
+    };
+    if (common[cls]) return common[cls];
+    const char *path=cl.configstrings[cl.csr.models+index];
+    if (path)
+        for (size_t i=0;i<q_countof(extra);i++)
+            if (strstr(path,extra[i].part)) return extra[i].pic;
+    return NULL;
+}
+
+typedef struct {
+    int style;
+    color_t base, color;
+    float brightness, emit, scale, shell, tint;
+} vi_item_style_t;
+
+static vi_item_style_t VI_ItemStyle(vis_item_class_t cls)
+{
+    if (s_colors_dirty)
+        VI_RefreshColors();
+
+    int style = cl_vis_items_style ? cl_vis_items_style->integer : VIS_STYLE_SHELL_TINT;
+    color_t color = s_class_rgba[cls];
+
+    // Two-pass brightness model:
+    // - base_gain = min(brightness, 1.0): dims the base overlay color for brightness < 1
+    // - emit_gain = max(brightness - 1.0, 0.0): additive emissive glow for brightness > 1
+    float brightness = cl_vis_items_brightness ? Q_clipf(cl_vis_items_brightness->value, 0.0f, 10.0f) : 1.0f;
+    float base_gain = Q_clipf(brightness, 0.0f, 1.0f);
+    float emit_gain = Q_clipf(brightness - 1.0f, 0.0f, 9.0f);
+    float emit_alpha = Q_clipf(emit_gain / 4.0f, 0.0f, 1.0f);
+
+    // Compute dimmed base color (for brightness < 1.0).
+    color_t base_color = color;
+    if (base_gain < 1.0f) {
+        base_color.u8[0] = (byte)(color.u8[0] * base_gain);
+        base_color.u8[1] = (byte)(color.u8[1] * base_gain);
+        base_color.u8[2] = (byte)(color.u8[2] * base_gain);
+    }
+
+    float sscale = cl_vis_items_shell_scale ? Q_clipf(cl_vis_items_shell_scale->value, 0.01f, 4.0f) : 1.0f;
+    // Match the existing live multiplayer thickness caps for both representations.
+    if (cl.maxclients > 1 && !Q2PROX_DemoVisualActive()) {
+        if (vi_deathmatch_integer() >= 1)
+            sscale = Q_clipf(sscale, 0.01f, 0.1f);
+        else if (sscale > 1.0f)
+            sscale = 1.0f;
+    }
+
+    float shell_alpha = cl_vis_items_shell_alpha
+                        ? Q_clipf(cl_vis_items_shell_alpha->value, 0.05f, 0.95f)
+                        : 0.30f;
+    float tint_alpha  = cl_vis_items_alpha
+                        ? Q_clipf(cl_vis_items_alpha->value, 0.05f, 0.95f)
+                        : 0.25f;
+
+    return (vi_item_style_t){ style, base_color, color, brightness, emit_alpha, sscale, shell_alpha, tint_alpha };
+}
+
+static void VI_StyleSymbol(entity_t *ent, vis_item_class_t cls)
+{
+    // Reuse the entity's overlay payload without setting 3D mesh render flags.
+    ent->vis_shell_alpha = ent->vis_tint_alpha = 0;
+    ent->vis_emit_shell_alpha = ent->vis_emit_tint_alpha = 0;
+    if (!VI_IsEnabled() || !VI_ShouldHighlight(cls))
+        return;
+    const vi_item_style_t s = VI_ItemStyle(cls);
+    if (s.brightness <= 0)
+        return;
+    ent->vis_tint_rgba = s.base;
+    ent->vis_emit_rgba = s.color;
+    if (s.style == VIS_STYLE_SHELL || s.style == VIS_STYLE_SHELL_TINT) {
+        ent->vis_shell_alpha = s.shell;
+        ent->vis_shell_scale = s.scale;
+        ent->vis_emit_shell_alpha = s.emit;
+    }
+    if (s.style == VIS_STYLE_TINT || s.style == VIS_STYLE_SHELL_TINT) {
+        ent->vis_tint_alpha = s.tint;
+        ent->vis_emit_tint_alpha = s.emit * 0.35f;
+    }
+}
+
+// Compare the longest side of the rest pose, never the rotating screen
+// projection. Reference spans keep a typical pickup near its former size
+// after removing transparent margins (health, armor, weapon, ammo, power).
+static float VI_SymbolProportion(qhandle_t model, vis_item_class_t cls, int group)
+{
+    static const float reference[] = { 24, 44, 60, 22, 42 };
+    vec3_t mins, maxs;
+    float ratio = 1;
+
+    if (R_GetModelBounds(model, mins, maxs)) {
+        float span = max(maxs[0] - mins[0], maxs[1] - mins[1]);
+        span = max(span, maxs[2] - mins[2]);
+        if (span > 0 && isfinite(span))
+            ratio = Q_clipf(span / reference[group], 0.25f, 1.5f);
+    }
+
+    // Keep shards distinct even if a replacement pack uses oversized
+    // bounds or the same mesh for a shard and a full armor pickup.
+    if (cls == VI_ARMOR_SHARD)
+        return min(ratio, 0.36f);
+    if (cls >= VI_ARMOR_JACKET && cls <= VI_ARMOR_BODY)
+        return max(ratio, 0.65f);
+    return ratio;
+}
+
+bool VI_ApplySymbol(entity_t *ent,int number,int index,vis_item_class_t cls)
+{
+    if (!symbols || !symbols->integer || cls<=VI_NONE || cls>=VI_COUNT ||
+        index<2 || index>=MAX_VIS_MODELS || index>=cl.csr.max_models ||
+        number<=0 || number>=MAX_EDICTS) return false;
+    int group=cls<=VI_HEALTH_MEGA ? 0 : cls<=VI_ARMOR_SHIELD ? 1 :
+              cls<=VI_WEAPON_BFG ? 2 : cls==VI_AMMO ? 3 : 4;
+    int mode=symbol_group[group]->integer;
+    if (!mode) mode=symbols->integer;
+    if (mode<1 || mode>2) return false;
+    if (mode==2) {
+        float threshold=Q_clipf(symbol_range->value,64,2048);
+        if (symbol_state[number].modelindex==index && symbol_state[number].far)
+            threshold*=0.86f;
+        symbol_state[number].modelindex=index;
+        symbol_state[number].far=DistanceSquared(cl.refdef.vieworg,ent->origin)>=threshold*threshold;
+        if (!symbol_state[number].far) return false;
+    }
+    if (!symbol_cache[index].loaded) {
+        const char *pic=symbol_name(cls,index);
+        if (cls>=VI_WEAPON_SHOTGUN && cls<=VI_WEAPON_BFG) {
+            // Missing or unsupported mesh: retain the ordinary pickup.
+            symbol_cache[index].image=R_RegisterPickupIcon(ent->model);
+        } else if (pic) {
+            char path[MAX_QPATH];
+            Q_snprintf(path,sizeof(path),"pics/%s.pcx",pic);
+            symbol_cache[index].image=R_RegisterImage(path,IT_SPRITE,IF_OPTIONAL);
+            if (!symbol_cache[index].image && cls==VI_HEALTH_MEGA)
+                symbol_cache[index].image=R_RegisterImage("pics/p_megahealth.pcx",IT_SPRITE,IF_OPTIONAL);
+        }
+        symbol_cache[index].proportion = VI_SymbolProportion(ent->model, cls, group);
+        symbol_cache[index].loaded=true;
+    }
+    if (!symbol_cache[index].image) return false;
+    VI_StyleSymbol(ent, cls);
+    ent->item_symbol=symbol_cache[index].image;
+    ent->item_symbol_size = Q_clipf(symbol_size->value, 8, 48)
+                          * Q_clipf(symbol_scale[group]->value, 0.25f, 3.0f)
+                          * symbol_cache[index].proportion;
+    ent->item_symbol_alpha = Q_clipf(symbol_alpha->value, 0, 1);
+    ent->item_symbol_smooth = symbol_smooth->integer != 0;
+    return true;
+}
+
 void VI_Init(void)
 {
+    const int symbol_flags=CVAR_ARCHIVE|CVAR_Q2PROXCFG_GLOBAL;
+    symbols=Cvar_Get("cl_item_symbols", "0", symbol_flags);
+    symbol_range=Cvar_Get("cl_item_symbol_distance","384",symbol_flags);
+    symbol_size=Cvar_Get("cl_item_symbol_size","24",symbol_flags);
+    symbol_alpha = Cvar_Get("cl_item_symbol_alpha", "1", symbol_flags);
+    symbol_smooth = Cvar_Get("cl_item_symbol_smooth", "1", symbol_flags);
+    symbol_group[0]=Cvar_Get("cl_item_symbol_health","0",symbol_flags);
+    symbol_group[1]=Cvar_Get("cl_item_symbol_armor","0",symbol_flags);
+    symbol_group[2]=Cvar_Get("cl_item_symbol_weapon","0",symbol_flags);
+    symbol_group[3]=Cvar_Get("cl_item_symbol_ammo","0",symbol_flags);
+    symbol_group[4]=Cvar_Get("cl_item_symbol_power","0",symbol_flags);
+    symbol_scale[0] = Cvar_Get("cl_item_symbol_health_scale", "1", symbol_flags);
+    symbol_scale[1] = Cvar_Get("cl_item_symbol_armor_scale", "1", symbol_flags);
+    symbol_scale[2] = Cvar_Get("cl_item_symbol_weapon_scale", "1", symbol_flags);
+    symbol_scale[3] = Cvar_Get("cl_item_symbol_ammo_scale", "1", symbol_flags);
+    symbol_scale[4] = Cvar_Get("cl_item_symbol_power_scale", "1", symbol_flags);
     cl_vis_enable       = Cvar_Get("cl_vis_enable",       "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_LOCAL);
     cl_vis_singleplayer = Cvar_Get("cl_vis_singleplayer", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_LOCAL);
     cl_vis_items        = Cvar_Get("cl_vis_items",        "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_LOCAL);
@@ -697,6 +884,8 @@ void VI_Shutdown(void)
 
 void VI_BuildCache(void)
 {
+    memset(symbol_cache,0,sizeof(symbol_cache));
+    memset(symbol_state,0,sizeof(symbol_state));
     memset(s_model_class, 0, sizeof(s_model_class));
     memset(s_class_count, 0, sizeof(s_class_count));
 
@@ -736,6 +925,7 @@ void VI_UpdateModelClass(int modelindex)
     if (modelindex < 2 || modelindex >= MAX_VIS_MODELS)
         return;
     const char *name = cl.configstrings[cl.csr.models + modelindex];
+    memset(&symbol_cache[modelindex],0,sizeof(symbol_cache[modelindex]));
     vis_item_class_t old_cls = s_model_class[modelindex];
     vis_item_class_t new_cls = VI_ClassifyPath(name);
     if (old_cls != new_cls) {
@@ -936,44 +1126,13 @@ void VI_AddHighlightEntity(const entity_t *original, vis_item_class_t cls)
      * the per-entity loop sent down the highlight path. */
     s_vi_perf_cur.items_classified++;
 
-    if (s_colors_dirty)
-        VI_RefreshColors();
-
-    int style = cl_vis_items_style ? cl_vis_items_style->integer : VIS_STYLE_SHELL_TINT;
-    color_t color = s_class_rgba[cls];
-
-    // Two-pass brightness model:
-    // - base_gain = min(brightness, 1.0): dims the base overlay color for brightness < 1
-    // - emit_gain = max(brightness - 1.0, 0.0): additive emissive glow for brightness > 1
-    float brightness = cl_vis_items_brightness ? Q_clipf(cl_vis_items_brightness->value, 0.0f, 10.0f) : 1.0f;
-    float base_gain = Q_clipf(brightness, 0.0f, 1.0f);
-    float emit_gain = Q_clipf(brightness - 1.0f, 0.0f, 9.0f);
-    float emit_alpha = Q_clipf(emit_gain / 4.0f, 0.0f, 1.0f);
-
+    const vi_item_style_t settings = VI_ItemStyle(cls);
+    const int style = settings.style;
+    const color_t base_color = settings.base, color = settings.color;
+    const float brightness = settings.brightness, emit_alpha = settings.emit;
+    const float sscale = settings.scale, shell_alpha = settings.shell, tint_alpha = settings.tint;
     if (brightness <= 0.0f)
         return;
-
-    // Compute dimmed base color (for brightness < 1.0).
-    color_t base_color = color;
-    if (base_gain < 1.0f) {
-        base_color.u8[0] = (byte)(color.u8[0] * base_gain);
-        base_color.u8[1] = (byte)(color.u8[1] * base_gain);
-        base_color.u8[2] = (byte)(color.u8[2] * base_gain);
-    }
-
-    float sscale = cl_vis_items_shell_scale ? Q_clipf(cl_vis_items_shell_scale->value, 0.01f, 4.0f) : 1.0f;
-    /* Multiplayer safety: clamp item shell thickness to prevent
-     * geometry protrusion on a real server. Demo playback lifts
-     * the clamp — the user isn't playing competitively against
-     * anyone, they're watching a recording, and a fat contour
-     * that protrudes through walls is a legitimate visibility aid
-     * (spot the item behind the wall). Treat demos like SP. */
-    if (cl.maxclients > 1 && !Q2PROX_DemoVisualActive()) {
-        if (vi_deathmatch_integer() >= 1)
-            sscale = Q_clipf(sscale, 0.01f, 0.1f);
-        else if (sscale > 1.0f)
-            sscale = 1.0f;
-    }
 
     // Helper to set shell flags for renderer compatibility.
     #define SET_SHELL_BITS(ent, c) do { \
@@ -984,15 +1143,6 @@ void VI_AddHighlightEntity(const entity_t *original, vis_item_class_t cls)
         else \
             (ent).flags |= RF_SHELL_BLUE; \
     } while(0)
-
-    /* Pre-compute shell/tint alphas — used by both the legacy two-
-     * entity path and the new single combined entity path. */
-    float shell_alpha = cl_vis_items_shell_alpha
-                        ? Q_clipf(cl_vis_items_shell_alpha->value, 0.05f, 0.95f)
-                        : 0.30f;
-    float tint_alpha  = cl_vis_items_alpha
-                        ? Q_clipf(cl_vis_items_alpha->value, 0.05f, 0.95f)
-                        : 0.25f;
 
     /* Q2PRO-X 2026-04-26 perf: when style=3 (shell+tint), emit a SINGLE
      * RF_VIS_COMBINED entity so mesh.c can run both passes after one

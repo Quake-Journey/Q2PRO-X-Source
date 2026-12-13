@@ -340,6 +340,15 @@ def row_range(name_en, name_ru, status_en, status_ru, cvar):
             f'"{name_en}" {cvar} 0 1 0.02')
 
 
+def bullet_smoke_row():
+    # A model, not an RGB particle family. Keep family resets independent.
+    return row_toggle(
+        "Bullet impact smoke", "Дым от попаданий пуль и дроби",
+        "Show smoke puffs at bullet and pellet impacts. Turning this off keeps flashes, dust and marks. Independent of AVFX.",
+        "Показывает клубы дыма при попадании пуль и дроби. При выключении остаются вспышки, пыль и следы. Работает независимо от AVFX.",
+        "cl_bullet_impact_smoke")
+
+
 def family_rows(f, indent_reset=True):
     cv = CAT.cvars_for(f)
     rows = [
@@ -449,18 +458,14 @@ def build_menu_pages():
     L.append('    section --name-ru "Связанные страницы" "Related pages"')
     L.append(row_action(
         "Particles & effect visibility...", "Частицы и видимость эффектов...",
-        "The broad particle master, the legacy per-effect switches, own "
-        "blood/armor and water warp.",
-        "Общий выключатель частиц, старые переключатели отдельных эффектов, "
-        "своя кровь и броня, искажение воды.",
+        "Choose which particles and explosion sprites to show. Adjust particle and beam appearance.",
+        "Выбери видимые частицы и спрайты взрывов. Настрой вид частиц и лучей.",
         "pushmenu g_particles"))
     L.append(row_action(
-        "Rail trail setup...", "Настроить след Railgun...",
-        "Rail beam style, duration, core and spiral width, and the core and "
-        "spiral colour lists.",
-        "Стиль луча Railgun, длительность, ширина ядра и спирали, списки "
-        "цветов ядра и спирали.",
-        "pushmenu g_railtrail"))
+        "Weapon effects...", "Эффекты оружия...",
+        "Customize rocket and rail trails and filter effects by source and type.",
+        "Настрой следы ракеты и рейла и выбери, чьи эффекты показывать.",
+        "pushmenu q2prox_weaponfx --path"))
     L.append("    blank")
     L.append(row_action(
         "Reset all standard particles", "Сбросить все стандартные частицы",
@@ -482,6 +487,8 @@ def build_menu_pages():
         L.append(f'    title "Standard Particles: {en_title}"')
         L.append(f'    title-ru "Стандартные частицы: {ru_title.lower()}"')
         L.append("    style --no-compact")
+        if key == "weapons":
+            L.append(bullet_smoke_row())
         L.append('    section --name-ru "Семейства" "Families"')
         for f in fam_by_page(key):
             L.append(row_action(
@@ -514,6 +521,8 @@ def build_menu_pages():
             L.append(f'    title "{f["en"]}"')
             L.append(f'    title-ru "{f["ru"]}"')
             L.append("    style --no-compact")
+            if f["key"] == "gun_puff":
+                L.append(bullet_smoke_row())
             L.extend(family_rows(f))
             L.append(row_action(
                 f"Back to {en_title}...", f"Назад в «{ru_title}»...",

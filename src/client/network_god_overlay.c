@@ -35,6 +35,7 @@ the Free Software Foundation; either version 2 of the License, or
 
 #include "menu_colors.h"
 #include "client.h"
+#include "arena_hud.h"
 #include "network_god_overlay.h"
 #include "interface_font.h"
 
@@ -4199,6 +4200,7 @@ void CL_NetworkGod_HudDraw(int hud_w, int hud_h, qhandle_t font)
         ov.hud_win_w = (int)(w / eff + 0.5f);
         ov.hud_win_h = (int)(h / eff + 0.5f);
         ov.hud_rect_valid = true;
+        AH_PickWindow(AH_NETWORK,(vrect_t){ov.hud_win_x,ov.hud_win_y,ov.hud_win_w,ov.hud_win_h});
     }
 
     if (ov.hud_edit)

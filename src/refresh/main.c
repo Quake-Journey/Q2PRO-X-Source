@@ -22,6 +22,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
  */
 
 #include "gl.h"
+#include "images.h"
 #include "gl_gpu_query_ring.h"
 #include "avfx_liquid_planar.h"
 #include "../client/avfx.h"
@@ -1397,14 +1398,55 @@ void GL_RotateForEntity(void)
     GL_ForceMatrix(glr.entmatrix);
 }
 
+static void GL_SpriteQuad(const vec3_t center, const vec3_t down, const vec3_t up,
+                          const vec3_t left, const vec3_t right)
+{
+    VectorAdd3(center, down, left,  tess.vertices);
+    VectorAdd3(center, up,   left,  tess.vertices +  5);
+    VectorAdd3(center, down, right, tess.vertices + 10);
+    VectorAdd3(center, up,   right, tess.vertices + 15);
+
+    tess.vertices[ 3] = 0; tess.vertices[ 4] = 1;
+    tess.vertices[ 8] = 0; tess.vertices[ 9] = 0;
+    tess.vertices[13] = 1; tess.vertices[14] = 1;
+    tess.vertices[18] = 1; tess.vertices[19] = 0;
+
+    GL_LockArrays(4);
+    qglDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    GL_UnlockArrays();
+}
+
+static void GL_ItemMask(GLuint mask, color_t color, float opacity, bool additive,
+                        const vec3_t center, const vec3_t down, const vec3_t up,
+                        const vec3_t left, const vec3_t right, float radius)
+{
+    if (opacity <= 0) return;
+    GL_StateBits(GLS_DEPTHMASK_FALSE | glr.fog_bits | (additive ? GLS_BLEND_ADD : GLS_BLEND_BLEND));
+    GL_BindTexture(TMU_TEXTURE, mask);
+    GL_Color(color.u8[0] / 255.0f, color.u8[1] / 255.0f, color.u8[2] / 255.0f, opacity);
+    if (radius <= 0) {
+        GL_SpriteQuad(center, down, up, left, right);
+        return;
+    }
+    // Offset only in the billboard plane. Keep the same depth test as the
+    // pickup. The original sprite covers the interior of the contour.
+    for (int i = 0; i < 4; i++) {
+        vec3_t point;
+        VectorMA(center, (i & 1) ? radius : -radius, glr.viewaxis[1 + i/2], point);
+        GL_SpriteQuad(point, down, up, left, right);
+    }
+}
+
 static void GL_DrawSpriteModelEx(const model_t *model, bool depth_disable,
                                  float alpha_scale)
 {
     const entity_t *e = glr.ent;
-    const mspriteframe_t *frame = &model->spriteframes[e->frame % model->numframes];
-    const image_t *image = frame->image;
+    const mspriteframe_t *frame=model?&model->spriteframes[e->frame % model->numframes]:NULL;
+    const image_t *image=frame?frame->image:IMG_ForHandle(e->item_symbol);
+    const bool smooth = !frame && e->item_symbol_smooth && image->icon_smooth[0];
     const float alpha = ((e->flags & RF_TRANSLUCENT) ? e->alpha : 1.0f)
-                      * Q_clipf(alpha_scale, 0.0f, 1.0f);
+                      * Q_clipf(alpha_scale, 0.0f, 1.0f)
+                      * (frame ? 1.0f : e->item_symbol_alpha);
     const float scale = e->scale ? e->scale : 1.0f;
     glStateBits_t bits = GLS_DEPTHMASK_FALSE | glr.fog_bits;
     vec3_t up, down, left, right;
@@ -1412,7 +1454,8 @@ static void GL_DrawSpriteModelEx(const model_t *model, bool depth_disable,
     if (depth_disable)
         bits |= GLS_DEPTHTEST_DISABLE;
 
-    if (alpha == 1.0f) {
+    // Coverage at an anti-aliased edge is fractional even at full opacity.
+    if (!smooth && alpha == 1.0f) {
         if (image->flags & IF_TRANSPARENT) {
             if (image->flags & IF_PALETTED)
                 bits |= GLS_ALPHATEST_ENABLE;
@@ -1423,32 +1466,64 @@ static void GL_DrawSpriteModelEx(const model_t *model, bool depth_disable,
         bits |= GLS_BLEND_BLEND;
     }
 
+    vec3_t center;
+    float radius = 0;
+    if (frame) {
+        VectorCopy(e->origin,center);
+        VectorScale(glr.viewaxis[1], frame->origin_x * scale, left);
+        VectorScale(glr.viewaxis[1], (frame->origin_x - frame->width) * scale, right);
+        VectorScale(glr.viewaxis[2], -frame->origin_y * scale, down);
+        VectorScale(glr.viewaxis[2], (frame->height - frame->origin_y) * scale, up);
+    } else {
+        float hw,hh;
+        if (!R_ItemSymbolRect(e,center,&hw,&hh)) return;
+        if (e->vis_shell_alpha > 0)
+            radius = min(0.20f * min(hw, hh), 1.8f * sqrtf(e->vis_shell_scale));
+        VectorScale(glr.viewaxis[1],hw,left);
+        VectorScale(glr.viewaxis[1],-hw,right);
+        VectorScale(glr.viewaxis[2],-hh,down);
+        VectorScale(glr.viewaxis[2],hh,up);
+    }
+
     GL_LoadMatrix(glr.viewmatrix);
     GL_LoadUniforms();
-    GL_BindTexture(TMU_TEXTURE, image->texnum);
     GL_BindArrays(VA_SPRITE);
-    GL_StateBits(bits);
     GL_ArrayBits(GLA_VERTEX | GLA_TC);
+    const GLuint mask = frame ? 0 : (smooth ? image->icon_smooth[1] : image->texnum2);
+    if (mask && radius > 0) {
+        GL_ItemMask(mask, e->vis_tint_rgba, alpha * e->vis_shell_alpha, false,
+                    center, down, up, left, right, radius);
+        GL_ItemMask(mask, e->vis_emit_rgba, alpha * e->vis_emit_shell_alpha, true,
+                    center, down, up, left, right, radius);
+    }
+    GL_BindTexture(TMU_TEXTURE, smooth ? image->icon_smooth[0] : image->texnum);
+    // The blended icon leaves the BSP receiver classification behind it
+    // intact. Without a cutout the final pencil/SSAO pass paints that wall
+    // over a fully opaque pickup. Clear just the class at covered texels,
+    // keeping the scene color, packed depth RGB and hardware depth intact.
+    // The normal blended pass below still owns the antialiased edge.
+    if (!frame && alpha == 1.0f && R_WorldStyle_NeedDepth() &&
+        glr.framebuffer_bound && gls.framebuffer == FBO_SCENE &&
+        !glr.avfx_mirror_model_layer && !glr.avfx_environment_capture) {
+        static const GLenum receiver_only[3] = { GL_NONE, GL_NONE, GL_COLOR_ATTACHMENT2 };
+        GL_StateBits(GLS_DEPTHMASK_FALSE | GLS_ALPHATEST_ENABLE | GLS_AVFX_VOLFOG_DEPTH_MRT);
+        GL_Color(1, 1, 1, 1);
+        qglDrawBuffers(3, receiver_only);
+        qglColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+        GL_SpriteQuad(center, down, up, left, right);
+        qglColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        gls.drawbuffers_dirty = true; // GL_StateBits below drops the explicit MRT bit
+    }
+    GL_StateBits(bits);
     GL_Color(1, 1, 1, alpha);
-
-    VectorScale(glr.viewaxis[1], frame->origin_x * scale, left);
-    VectorScale(glr.viewaxis[1], (frame->origin_x - frame->width) * scale, right);
-    VectorScale(glr.viewaxis[2], -frame->origin_y * scale, down);
-    VectorScale(glr.viewaxis[2], (frame->height - frame->origin_y) * scale, up);
-
-    VectorAdd3(e->origin, down, left,  tess.vertices);
-    VectorAdd3(e->origin, up,   left,  tess.vertices +  5);
-    VectorAdd3(e->origin, down, right, tess.vertices + 10);
-    VectorAdd3(e->origin, up,   right, tess.vertices + 15);
-
-    tess.vertices[ 3] = 0; tess.vertices[ 4] = 1;
-    tess.vertices[ 8] = 0; tess.vertices[ 9] = 0;
-    tess.vertices[13] = 1; tess.vertices[14] = 1;
-    tess.vertices[18] = 1; tess.vertices[19] = 0;
-
-    GL_LockArrays(4);
-    qglDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-    GL_UnlockArrays();
+    GL_SpriteQuad(center, down, up, left, right);
+    if (mask && e->vis_tint_alpha > 0) {
+        GL_ItemMask(mask, e->vis_tint_rgba, alpha * e->vis_tint_alpha, false,
+                    center, down, up, left, right, 0);
+        GL_ItemMask(mask, e->vis_emit_rgba, alpha * e->vis_emit_tint_alpha, true,
+                    center, down, up, left, right, 0);
+        GL_Color(1, 1, 1, 1);
+    }
 }
 
 static void GL_DrawSpriteModel(const model_t *model)
@@ -1691,6 +1766,7 @@ unsigned r_vis_overlay_drained_legacy;  /* surfaced via vis_perf */
 
 static void GL_DrawVisOverlay_Single(const r_vis_overlay_t *ov)
 {
+    if (ov->item_pose.occluded) return;
     model_t *model = MOD_ForHandle(ov->model);
     if (!model || model->type != MOD_ALIAS)
         return;
@@ -2330,6 +2406,7 @@ static void GL_RenderVisOverlays(void)
 
     for (int i = 0; i < glr.fd.num_vis_overlays && i < VIS_INST_MAX; i++) {
         const r_vis_overlay_t *ov = &glr.fd.vis_overlays[i];
+        if (ov->item_pose.occluded) continue;
 
         model_t *model = MOD_ForHandle(ov->model);
         if (!model || model->type != MOD_ALIAS) {
@@ -3626,6 +3703,9 @@ static void GL_DrawEntities(entity_t *ent)
     GL_RestoreEngineVertexArrays();
 
     for (; ent; ent = ent->next) {
+        if (ent->item_pose.occluded &&
+            (ent->flags & (RF_VIS_SHELL | RF_VIS_TINT | RF_VIS_COMBINED | RF_SHELL_MASK)))
+            continue;
         glr.ent = ent;
 
         // convert angles to axis
@@ -3660,6 +3740,12 @@ static void GL_DrawEntities(entity_t *ent)
             continue;
         }
 
+        if (ent->item_symbol && ent->item_symbol_alpha <= 0)
+            continue;  // no icon, highlight, or fallback model at opacity zero
+        if (ent->item_symbol && ent->item_symbol_visible && model->type==MOD_ALIAS) {
+            GL_DrawSpriteModelEx(NULL,false,1.0f);
+            continue;
+        }
         switch (model->type) {
         case MOD_ALIAS:
             GL_DrawAliasModelDeferredCel(model);
@@ -3977,7 +4063,7 @@ static void GL_DrawBloom(bool waterwarp)
      * regardless of `gl_showbloom` because the volfog uniform gate
      * (`u_avfx_volfog_p0.x > 0.001`) controls whether the branch runs,
      * not the texture binding. */
-    if (glr.avfx_volfog_post_alive)
+    if ((glr.avfx_volfog_post_alive || R_WorldStyle_NeedDepth()))
         GL_ForceTexture(TMU_AVFX_VOLFOG_DEPTH, TEXNUM_PP_DEPTH);
 
     /* D4-D 2026-06-07 — bind the half-res cloud transmittance texture so the
@@ -11515,7 +11601,7 @@ static void GL_ApplyRenderScale(int native_w, int native_h, bool force_texture_p
                           || glr.avfx_stars_post_alive
                           || glr.avfx_meteors_post_alive
                           || glr.avfx_meteor_impacts_post_alive
-                          || glr.avfx_volfog_post_alive   /* P1j-D1 hotfix #6 — Codex Fix 1: volfog needs texture path so the scene + packed-depth attachments exist */
+                          || (glr.avfx_volfog_post_alive || R_WorldStyle_NeedDepth())   /* P1j-D1 hotfix #6 — Codex Fix 1: volfog needs texture path so the scene + packed-depth attachments exist */
                           || glr.avfx_volclouds_post_alive  /* P1j-D2 F3 — volclouds half-res FBO requires the texture path */
                           || glr.avfx_water_depth_capture_alive
                           || glr.avfx_scene_reflect_alive
@@ -11730,69 +11816,31 @@ static void GL_RenderScaleInfo_f(void)
     Com_Printf("-------------------------\n");
 }
 
-/*
- * ============================================================================
- * Q2PRO-X 1.4 HDR AUTO-EXPOSURE / EYE ADAPTATION — RESERVED / NO-OP in 1.4
- * ============================================================================
- * STATUS (2026-06-11): the runtime path here is DISABLED.  `gl_hdr_auto_exposure`
- * is reserved/no-op in the 1.4 release; manual `gl_hdr_exposure` is the only
- * exposure control.  Do NOT re-enable this code without the GPU-resident
- * rewrite below.
- *
- * WHY: the original implementation metered scene luminance on the GPU and read
- * the result back per frame (glReadPixels into a PBO ring + map).  On ANGLE/
- * D3D11 that readback forces a driver sync that stalls the render thread in
- * proportion to in-flight GPU work → a hard freeze on heavy views (snow/ash/
- * stars/sky; rain fine).  Codex REJECTED the readback path entirely
- * (MD/reports/2026-06/report_chatgpt_2026-06-11_hdr_autoexposure_freeze_diag_answers.md).  Rule:
- * O:\Claude2\q2pro\memory\feedback_no_gpu_sync_in_perframe_passes_angle.md.
- *
- * HOW IT IS NEUTRALIZED: `R_HDRAutoExposureFrame_` returns immediately (zero GL
- * work — no meter pass, no PBO, no fence, no map) and `R_HDRAutoExposureEV_`
- * returns 0 (manual bias only).  The meter/downsample/PBO helper functions and
- * the s_ae struct below are kept ONLY as a starting point for the deferred
- * GPU-resident re-land; they are not exercised at runtime in 1.4.
- *
- * FUTURE (AE-Fix2, GPU-resident, NO readback): meter -> downsample -> a GPU
- * adaptation pass ping-ponging a 1x1 EV texture -> the tone-map shader samples
- * that texture to apply exposure.  Full design + pickup points:
- * O:\Claude2\q2pro\TO-DO\deferred\tz_future_hdr_auto_exposure_gpu_resident_AE-Fix2.md.
- * (Superseded TZ: tz_2026-06-10_hdr_auto_exposure_eye_adaptation.md — its
- * PBO-readback shape is the rejected one.)
- */
-
+/* The meter, reduction, previous and current EV never leave the GPU.
+ * The former reserved cvar can be present in existing cfgs. Only the new
+ * user opt-in is authoritative. */
+static cvar_t *gl_hdr_adaptation;
 #define AE_METER_W      128
 #define AE_METER_H      72
 #define AE_MAX_LEVELS   12
-#define AE_PBO_RING     3
+
 
 static struct {
     /* GL objects (released in R_AvfxReleaseFileStaticGLObjects_) */
     GLuint  meter_program, down_program;
     GLint   meter_loc_rect;             /* vec4 scene-UV sub-rect */
     bool    programs_failed;            /* sticky compile/link failure */
-    GLuint  vao, vbo;                   /* fullscreen triangle */
+    GLuint  vao;                        /* attribute-free fullscreen triangle */
     int     levels;                     /* chain length incl. meter level */
     int     lw[AE_MAX_LEVELS], lh[AE_MAX_LEVELS];
     GLuint  tex[AE_MAX_LEVELS], fbo[AE_MAX_LEVELS];
     bool    chain_ok, chain_failed;
-    GLuint  pbo[AE_PBO_RING];
-    int     pbo_frame[AE_PBO_RING];     /* frame counter at issue, -1 = free */
-    GLsync  pbo_fence[AE_PBO_RING];     /* per-readback fence; NULL = none */
-    bool    pbos_ok, pbos_failed;
-    int     frame_counter;
-
-    /* CPU adaptation state */
-    bool    have_adapted;               /* false -> snap on next valid sample */
-    bool    was_enabled;                /* enable-edge detection */
-    float   adapted_ev;                 /* smoothed, clamped auto term */
-    float   target_ev;                  /* last clamped target (diagnostics) */
-    float   meter_avg_luma;             /* last decoded scene avg luminance */
-    float   meter_avg_log2;
-    unsigned last_ms;                   /* dt source for smoothing */
-    int     last_latency;               /* frames between issue and consume */
+    GLuint adapt_program;
+    GLint adapt_limits, adapt_prev;
+    int index;
+    bool have_adapted, was_enabled, ready;
+    unsigned last_ms;
     const char *reason;                 /* gl_hdr_info status string */
-    const char *sample_status;          /* ok | stale | held */
 } s_ae;
 
 /* forward decl — the named-pass binary-cache helper lives further down */
@@ -11802,9 +11850,9 @@ static GLuint avfx_named_program_get_(const char *id, const char *vs, const char
 /* Shared fullscreen-triangle vertex shader (version header prepended by the
  * compile helper). */
 static const char ae_vs_src[] =
-    "layout(location = 0) in vec2 a_pos;\n"
     "out vec2 v_uv;\n"
     "void main() {\n"
+    "    vec2 a_pos = vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0);\n"
     "    v_uv = a_pos * 0.5 + 0.5;\n"
     "    gl_Position = vec4(a_pos, 0.0, 1.0);\n"
     "}\n";
@@ -11814,7 +11862,7 @@ static const char ae_vs_src[] =
  * (center_weight ~2.0 at screen center fading to 1.0, mixed at 0.30). */
 static const char ae_meter_fs_src[] =
     "precision highp float;\n"     /* ES requires it; desktop GLSL accepts it */
-    "uniform sampler2D u_scene;\n"
+    "uniform highp sampler2D u_scene;\n"
     "uniform vec4 u_rect;\n"            /* scene-UV sub-rect x0,y0,x1,y1 */
     "in vec2 v_uv;\n"
     "layout(location = 0) out vec4 o_color;\n"
@@ -11841,7 +11889,7 @@ static const char ae_meter_fs_src[] =
  * linear quantities, so bilinear taps average them correctly. */
 static const char ae_down_fs_src[] =
     "precision highp float;\n"     /* ES requires it; desktop GLSL accepts it */
-    "uniform sampler2D u_src;\n"
+    "uniform highp sampler2D u_src;\n"
     "in vec2 v_uv;\n"
     "layout(location = 0) out vec4 o_color;\n"
     "void main() {\n"
@@ -11853,33 +11901,52 @@ static const char ae_down_fs_src[] =
     "    o_color = vec4(s.rg * 0.25, 0.0, 0.0);\n"
     "}\n";
 
-static void ae_bind_attribs_(GLuint p)
-{
-    qglBindAttribLocation(p, 0, "a_pos");
-}
+static const char ae_adapt_fs_src[] =
+    "precision highp float;\n"
+    "uniform highp sampler2D u_luma, u_prev;\n"
+    "uniform vec4 u_limits;\n"  /* lower, upper, interpolation factor, snap */
+    "layout(location=0) out vec4 o_ev;\n"
+    "void main() {\n"
+    "    vec2 l = texelFetch(u_luma, ivec2(0), 0).rg;\n"
+    "    float prev = u_limits.w > 0.5 ? 0.0 : dot(texelFetch(u_prev, ivec2(0), 0).rg, vec2(1.0/256.0));\n"
+    "    float ev = prev;\n"
+    "    if (l.g > 1e-6 && abs(l.r) < 1024.0) {\n"
+    "        float target = clamp(log2(0.18) - max(l.r/l.g,log2(1e-4)), u_limits.x, u_limits.y);\n"
+    "        ev = mix(prev, target, u_limits.z);\n"
+    "    }\n"
+    /* Store signed whole 1/256-EV steps and their positive remainder.
+     * +/-2048 is exact in half precision. With EV in one half, rounding
+     * could stop a slow transition a full stop early at 500 FPS. */
+    "    float scaled = ev * 256.0;\n"
+    "    o_ev = vec4(floor(scaled), fract(scaled), 0.0, 1.0);\n"
+    "}\n";
 
-/* Build both programs through the named binary-cache wrap (prewarm calls this
- * too, so a cold cache compiles during load, not mid-game). */
+/* Named binary cache for metering, reduction and temporal adaptation. */
 static bool R_HDRAutoExpEnsurePrograms_(void)
 {
     if (s_ae.programs_failed)
         return false;
-    if (s_ae.meter_program && s_ae.down_program)
+    if (s_ae.meter_program && s_ae.down_program && s_ae.adapt_program)
         return true;
 
     if (!s_ae.meter_program)
         s_ae.meter_program = avfx_named_program_get_("hdr_autoexp_meter",
                                                      ae_vs_src, ae_meter_fs_src,
-                                                     ae_bind_attribs_, "hdr autoexp meter");
+                                                     NULL, "hdr autoexp meter");
     if (!s_ae.down_program)
         s_ae.down_program = avfx_named_program_get_("hdr_autoexp_down",
                                                     ae_vs_src, ae_down_fs_src,
-                                                    ae_bind_attribs_, "hdr autoexp down");
-    if (!s_ae.meter_program || !s_ae.down_program) {
+                                                    NULL, "hdr autoexp down");
+    if (!s_ae.adapt_program)
+        s_ae.adapt_program = avfx_named_program_get_("hdr_autoexp_adapt",
+            ae_vs_src, ae_adapt_fs_src, NULL, "hdr autoexp adapt");
+    if (!s_ae.meter_program || !s_ae.down_program || !s_ae.adapt_program) {
         s_ae.programs_failed = true;
         return false;
     }
 
+    s_ae.adapt_limits = qglGetUniformLocation(s_ae.adapt_program, "u_limits");
+    s_ae.adapt_prev = qglGetUniformLocation(s_ae.adapt_program, "u_prev");
     s_ae.meter_loc_rect = qglGetUniformLocation(s_ae.meter_program, "u_rect");
     return true;
 }
@@ -11917,11 +11984,17 @@ static bool R_HDRAutoExpEnsureChain_(void)
         w = max(1, (w + 1) >> 1);
         h = max(1, (h + 1) >> 1);
     }
+    if (n + 2 > AE_MAX_LEVELS)
+        return false;
     s_ae.levels = n;
-
-    for (int i = 0; i < n; i++) {
+    /* Reserve two additional 1x1 targets, separate from the reduction. */
+    s_ae.lw[n] = s_ae.lh[n] = s_ae.lw[n + 1] = s_ae.lh[n + 1] = 1;
+    for (int i = 0; i < n + 2; i++) {
         qglGenTextures(1, &s_ae.tex[i]);
-        GL_ForceTexture(0, s_ae.tex[i]);
+        qglActiveTexture(GL_TEXTURE0);
+        gls.server_tmu = TMU_TEXTURE;
+        qglBindTexture(GL_TEXTURE_2D, s_ae.tex[i]);
+        gls.texnums[TMU_TEXTURE] = s_ae.tex[i];
         qglTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, s_ae.lw[i], s_ae.lh[i], 0,
                       GL_RGBA, GL_HALF_FLOAT, NULL);
         qglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -11945,179 +12018,32 @@ static bool R_HDRAutoExpEnsureChain_(void)
     }
     GL_BindFramebufferTracked(GL_FRAMEBUFFER, 0);
 
-    if (!s_ae.vbo) {
-        static const GLfloat tri[6] = { -1.0f, -1.0f, 3.0f, -1.0f, -1.0f, 3.0f };
+    if (!s_ae.vao)
         qglGenVertexArrays(1, &s_ae.vao);
-        qglBindVertexArray(s_ae.vao);
-        qglGenBuffers(1, &s_ae.vbo);
-        qglBindBuffer(GL_ARRAY_BUFFER, s_ae.vbo);
-        qglBufferData(GL_ARRAY_BUFFER, sizeof(tri), tri, GL_STATIC_DRAW);
-        qglEnableVertexAttribArray(0);
-        qglVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(GLfloat), NULL);
-        qglBindVertexArray(0);
-        qglBindBuffer(GL_ARRAY_BUFFER, 0);
+    if (!s_ae.vao) {
+        ae_release_chain_();
+        s_ae.chain_failed = true;
+        return false;
     }
 
     s_ae.chain_ok = true;
     return true;
 }
 
-static bool R_HDRAutoExpEnsurePBOs_(void)
+static bool ae_wanted(void)
 {
-    if (s_ae.pbos_failed)
-        return false;
-    if (s_ae.pbos_ok)
-        return true;
-
-    qglGenBuffers(AE_PBO_RING, s_ae.pbo);
-    for (int i = 0; i < AE_PBO_RING; i++) {
-        if (!s_ae.pbo[i]) {
-            s_ae.pbos_failed = true;
-            return false;
-        }
-        qglBindBuffer(GL_PIXEL_PACK_BUFFER, s_ae.pbo[i]);
-        qglBufferData(GL_PIXEL_PACK_BUFFER, 4 * sizeof(GLfloat), NULL, GL_STREAM_READ);
-        s_ae.pbo_frame[i] = -1;
-    }
-    qglBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-    s_ae.pbos_ok = true;
-    return true;
+    return gl_hdr_adaptation && gl_hdr_adaptation->integer > 0
+        && cl_esports_mode == ESPORTS_OFF;
 }
 
-/* Consume the oldest PBO whose readback fence is ALREADY SIGNALED — i.e. the
- * GPU has finished the transfer, so the map cannot stall.  CRITICAL (PO bug
- * 2026-06-11 "глядя на небо фризит"): a plain glMapBufferRange(GL_MAP_READ_BIT)
- * BLOCKS the render thread until the readback completes; under heavy GPU load
- * (sky/volclouds) the GPU runs several frames behind, so the map stalled every
- * frame the sky was in view.  The TZ mandates "never wait on a fence from the
- * render thread; if not ready, keep the previous exposure".  We test the fence
- * with ClientWaitSync(timeout 0) + GL_SYNC_FLUSH_COMMANDS_BIT (also guarantees
- * the readback command is actually flushed so it can progress) and only map a
- * signaled buffer; otherwise we hold the previous exposure.  Eye adaptation
- * tolerates the extra frame or two of latency. */
-static void R_HDRAutoExpConsume_(void)
-{
-    int slot = -1, best_age = 1;
-    for (int i = 0; i < AE_PBO_RING; i++) {
-        if (s_ae.pbo_frame[i] < 0 || !s_ae.pbo_fence[i])
-            continue;
-        int age = s_ae.frame_counter - s_ae.pbo_frame[i];
-        if (age < 2)
-            continue;
-        GLenum r = qglClientWaitSync(s_ae.pbo_fence[i], GL_SYNC_FLUSH_COMMANDS_BIT, 0);
-        if (r != GL_ALREADY_SIGNALED && r != GL_CONDITION_SATISFIED)
-            continue;                       /* not ready — never block */
-        if (age > best_age) {
-            best_age = age;
-            slot = i;
-        }
-    }
-    if (slot < 0) {
-        s_ae.sample_status = "stale";
-        return;
-    }
-
-    qglDeleteSync(s_ae.pbo_fence[slot]);
-    s_ae.pbo_fence[slot] = NULL;
-    qglBindBuffer(GL_PIXEL_PACK_BUFFER, s_ae.pbo[slot]);
-    const GLfloat *p = qglMapBufferRange(GL_PIXEL_PACK_BUFFER, 0,
-                                         4 * sizeof(GLfloat), GL_MAP_READ_BIT);
-    if (!p) {
-        qglBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        s_ae.pbo_frame[slot] = -1;
-        s_ae.sample_status = "held";
-        return;
-    }
-
-    float sum_lw = p[0], sum_w = p[1];
-    qglUnmapBuffer(GL_PIXEL_PACK_BUFFER);
-    qglBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-    s_ae.pbo_frame[slot] = -1;
-
-    if (!(sum_w > 1e-6f) || !isfinite(sum_lw)) {   /* also rejects NaN */
-        s_ae.sample_status = "held";
-        return;
-    }
-
-    float avg_log2 = sum_lw / sum_w;
-    if (!isfinite(avg_log2)) {
-        s_ae.sample_status = "held";
-        return;
-    }
-
-    s_ae.meter_avg_log2 = avg_log2;
-    s_ae.meter_avg_luma = exp2f(avg_log2);
-    s_ae.last_latency = best_age;
-
-    /* middle-gray target with defensively normalized clamps (TZ) */
-    float target = log2f(0.18f / max(s_ae.meter_avg_luma, 1e-4f));
-    float ev_a = gl_hdr_auto_exposure_min_ev ? gl_hdr_auto_exposure_min_ev->value : -4.0f;
-    float ev_b = gl_hdr_auto_exposure_max_ev ? gl_hdr_auto_exposure_max_ev->value : 4.0f;
-    float ev_min = min(ev_a, ev_b), ev_max = max(ev_a, ev_b);
-    target = Q_clipf(target, ev_min, ev_max);
-    s_ae.target_ev = target;
-
-    unsigned now = Sys_Milliseconds();
-    float dt = (s_ae.last_ms && now > s_ae.last_ms)
-        ? min((now - s_ae.last_ms) * 0.001f, 0.25f) : 0.0f;
-    s_ae.last_ms = now;
-
-    if (!s_ae.have_adapted) {
-        /* first valid sample after map load / enable / vid_restart: snap */
-        s_ae.adapted_ev = target;
-        s_ae.have_adapted = true;
-    } else {
-        float speed = gl_hdr_auto_exposure_speed ? gl_hdr_auto_exposure_speed->value : 1.0f;
-        if (speed > 0.0f) {
-            float alpha = 1.0f - expf(-dt * speed);
-            s_ae.adapted_ev += (target - s_ae.adapted_ev) * alpha;
-        }
-        /* speed <= 0 = freeze the adapted EV (TZ binding) */
-    }
-    /* re-clamp so live clamp edits act on the adapted value too */
-    s_ae.adapted_ev = Q_clipf(s_ae.adapted_ev, ev_min, ev_max);
-    s_ae.sample_status = "ok";
-}
-
-/* The adapted auto term for the exposure pack.  1.4: auto-exposure is
- * RESERVED/no-op (the per-frame path is neutralized — see the module header),
- * so this is an explicit hard 0 rather than relying on s_ae.have_adapted being
- * reset every frame (guards against stale state / future partial edits, Codex
- * cleanup 2026-06-11).  AE-Fix2 (GPU-resident) will apply exposure in the
- * tone-map shader from a 1x1 EV texture, NOT through this CPU return value. */
-static float R_HDRAutoExposureEV_(void)
-{
-    return 0.0f;
-}
-
-/* Per-frame meter + downsample + readback-issue + consume.  Called from
- * R_RenderFrame AFTER the 3D scene is complete in TEXNUM_PP_SCENE and the
- * scene FBO is unbound, BEFORE GL_Setup2D / composite.  Holds (no fresh
- * sample) instead of guessing whenever the scene texture is not a complete
- * frame (render-scale != 100 in v1) or anything is unavailable. */
 static void R_HDRAutoExposureFrame_(void)
 {
-    /* AE-Fix1 (Codex binding 2026-06-11, report_chatgpt_2026-06-11_hdr_
-     * autoexposure_freeze_diag_answers.md): the per-frame GPU->CPU readback
-     * path (glReadPixels into a PBO ring + map) forces an ANGLE/D3D11 driver
-     * sync that stalls the render thread under heavy GPU load (snow/ash/
-     * stars/sky) — the freeze PO saw immediately after this landing.  Codex
-     * REJECTS the readback path entirely (not throttle, not drop-flush).
-     * Until the GPU-resident adaptation lands (AE-Fix2: meter -> ping-pong
-     * 1x1 EV texture -> tone-map samples it, zero CPU readback), the runtime
-     * path is fully neutralized here: ZERO GL work, R_HDRAutoExposureEV_()
-     * returns 0 (manual gl_hdr_exposure only).  The cvars/menu stay so the
-     * GPU-resident version can revive them without churn. */
-    if (cl_esports_mode != ESPORTS_OFF || !gl_hdr_auto_exposure || gl_hdr_auto_exposure->integer <= 0) {
-        s_ae.reason = "cvar_off";
+    s_ae.ready = false;
+    if (!ae_wanted()) {
+        s_ae.reason = "off";
         s_ae.was_enabled = false;
         return;
     }
-    s_ae.reason = "disabled_pending_gpu_resident";
-    s_ae.was_enabled = false;
-    s_ae.have_adapted = false;
-    return;
-
     if (!GL_HDRSceneActive()) {
         s_ae.reason = "hdr_off";
         s_ae.was_enabled = false;
@@ -12133,11 +12059,7 @@ static void R_HDRAutoExposureFrame_(void)
         s_ae.reason = "no_world";
         return;
     }
-    if (Q_clip(R_EffectiveRenderScale(), 100, 1000) != 100) {
-        s_ae.reason = "held_render_scale";
-        return;
-    }
-    if (!gl_static.use_shaders || !qglMapBufferRange) {
+    if (!gl_static.use_shaders) {
         s_ae.reason = "no_backend";
         return;
     }
@@ -12149,13 +12071,7 @@ static void R_HDRAutoExposureFrame_(void)
         s_ae.reason = "no_luma_fbo";
         return;
     }
-    if (!R_HDRAutoExpEnsurePBOs_()) {
-        s_ae.reason = "no_pbo";
-        return;
-    }
     s_ae.reason = "ok";
-
-    s_ae.frame_counter++;
 
     /* The scene texture is allocated at exactly scene_width x scene_height
      * (texture.c GL_InitPostProcSceneTexture) and the 3D pass fills it
@@ -12164,6 +12080,7 @@ static void R_HDRAutoExposureFrame_(void)
     static const float rect[4] = { 0.0f, 0.0f, 1.0f, 1.0f };
 
     qglBindVertexArray(s_ae.vao);
+    qglDisable(GL_STENCIL_TEST);
     qglDisable(GL_DEPTH_TEST);
     qglDepthMask(GL_FALSE);
     qglDisable(GL_BLEND);
@@ -12177,7 +12094,9 @@ static void R_HDRAutoExposureFrame_(void)
     /* meter pass: scene -> level 0 */
     qglUseProgram(s_ae.meter_program);
     qglUniform4fv(s_ae.meter_loc_rect, 1, rect);
-    GL_ForceTexture(0, TEXNUM_PP_SCENE);
+    /* Mixed raw GL and cached bindings in the scene can leave the active
+     * unit different from gls.server_tmu. Explicitly select each input. */
+    R_AvfxBindPostTextureExact_(TMU_TEXTURE, TEXNUM_PP_SCENE);
     GL_BindFramebufferTracked(GL_FRAMEBUFFER, s_ae.fbo[0]);
     GL_ViewportTracked(0, 0, s_ae.lw[0], s_ae.lh[0]);
     qglDrawArrays(GL_TRIANGLES, 0, 3);
@@ -12185,44 +12104,53 @@ static void R_HDRAutoExposureFrame_(void)
     /* downsample ladder */
     qglUseProgram(s_ae.down_program);
     for (int i = 1; i < s_ae.levels; i++) {
-        GL_ForceTexture(0, s_ae.tex[i - 1]);
+        R_AvfxBindPostTextureExact_(TMU_TEXTURE, s_ae.tex[i - 1]);
         GL_BindFramebufferTracked(GL_FRAMEBUFFER, s_ae.fbo[i]);
         GL_ViewportTracked(0, 0, s_ae.lw[i], s_ae.lh[i]);
         qglDrawArrays(GL_TRIANGLES, 0, 3);
     }
 
-    /* issue async readback of the 1x1 result into a free ring slot, and
-     * fence it so the consumer can test completion without blocking */
-    int slot = -1;
-    for (int i = 0; i < AE_PBO_RING; i++)
-        if (s_ae.pbo_frame[i] < 0) { slot = i; break; }
-    if (slot >= 0) {
-        if (s_ae.pbo_fence[slot]) {          /* defensive: free a stale fence */
-            qglDeleteSync(s_ae.pbo_fence[slot]);
-            s_ae.pbo_fence[slot] = NULL;
-        }
-        GL_BindFramebufferTracked(GL_READ_FRAMEBUFFER, s_ae.fbo[s_ae.levels - 1]);
-        qglBindBuffer(GL_PIXEL_PACK_BUFFER, s_ae.pbo[slot]);
-        qglReadPixels(0, 0, 1, 1, GL_RGBA, GL_FLOAT, NULL);
-        qglBindBuffer(GL_PIXEL_PACK_BUFFER, 0);
-        s_ae.pbo_fence[slot] = qglFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-        s_ae.pbo_frame[slot] = s_ae.frame_counter;
-    }
+    const unsigned now = Sys_Milliseconds();
+    const float dt = min(now - s_ae.last_ms, 250u) * .001f;
+    const float speed = Q_clipf(gl_hdr_auto_exposure_speed->value, 0, 10);
+    const float lo = Q_clipf(gl_hdr_auto_exposure_min_ev->value, -8, 8);
+    const float hi = Q_clipf(gl_hdr_auto_exposure_max_ev->value, -8, 8);
+    const bool snap = !s_ae.have_adapted;
+    const GLfloat limits[4] = {min(lo, hi), max(lo, hi),
+        snap ? 1.0f : -expm1f(-dt * speed), snap ? 1.0f : 0.0f};
+    const int next = s_ae.index ^ 1;
+    GL_BindFramebufferTracked(GL_FRAMEBUFFER, s_ae.fbo[s_ae.levels + next]);
+    GL_ViewportTracked(0, 0, 1, 1);
+    qglUseProgram(s_ae.adapt_program);
+    qglUniform4fv(s_ae.adapt_limits, 1, limits);
+    qglUniform1i(s_ae.adapt_prev, 1);
+    R_AvfxBindPostTextureExact_(TMU_LIGHTMAP, s_ae.tex[s_ae.levels + s_ae.index]);
+    R_AvfxBindPostTextureExact_(TMU_TEXTURE, s_ae.tex[s_ae.levels - 1]);
+    qglDrawArrays(GL_TRIANGLES, 0, 3);
+    s_ae.index = next;
+    s_ae.last_ms = now;
+    s_ae.ready = s_ae.have_adapted = true;
 
-    /* restore + invalidate the engine state cache (exposure-FBO pattern) */
-    qglBindVertexArray(0);
+    /* The meter owns a private VAO. Restore the engine VAO and force a
+     * real vertex-buffer rebind before the composite. On desktop client
+     * arrays the next requested VBO is zero; caching a fictitious zero
+     * would interpret tess.vertices as an offset into the scene VBO. */
     qglUseProgram(0);
     GL_BindFramebufferTracked(GL_FRAMEBUFFER, 0);
     GL_ViewportTracked(glr.fd.x, glr.fd.y, glr.fd.width, glr.fd.height);
-    gls.currentva = VA_NONE;
-    gls.array_bits = 0;
+    GL_RestoreEngineVertexArrays();
     GL_InvalidateStateBits();
-    for (int i = 0; i < GLB_COUNT; i++) gls.currentbuffer[i] = 0;
-    gls.texnums[0] = 0;
     gls.u_block_dirty = true;
+}
 
-    /* consume an older ring slot into the adaptation state */
-    R_HDRAutoExpConsume_();
+/* Unit 3 is free in the composite, including the ANGLE low-unit path.
+ * Off has no adaptation texture allocation, bind, or shader fetch. */
+bool R_BindAdaptation(void)
+{
+    if (!s_ae.ready || !ae_wanted() || !GL_HDRSceneActive())
+        return false;
+    R_AvfxBindPostTextureExact_(3, s_ae.tex[s_ae.levels + s_ae.index]);
+    return true;
 }
 
 /* Q2PRO-X 1.4 HDR WGL presentation parity (2026-06-14).
@@ -12504,7 +12432,7 @@ static pp_flags_t GL_BindFramebuffer(void)
 
     /* P1j-D1 2026-05-25 — volumetric fog raymarch needs the scene FBO +
      * depth texture + blur pool, identical lifecycle to god rays. */
-    if (glr.avfx_volfog_post_alive)
+    if ((glr.avfx_volfog_post_alive || R_WorldStyle_NeedDepth()))
         flags |= PP_VOLFOG;
 
     /* P1j-D2 F3 2026-05-26 / Codex 2026-07-02 — volumetric clouds FBO
@@ -12576,7 +12504,7 @@ static pp_flags_t GL_BindFramebuffer(void)
          * 0.0 whenever auto exposure is off/invalid, keeping the accepted
          * manual behavior bit-exact. */
         gls.u_block.hdr_exposure = powf(2.0f,
-            (gl_hdr_exposure ? gl_hdr_exposure->value : 0.0f) + R_HDRAutoExposureEV_());
+            (gl_hdr_exposure ? gl_hdr_exposure->value : 0.0f));
         gls.u_block.hdr_tonemap = (float)(gl_hdr_tonemap ? Q_clip(gl_hdr_tonemap->integer, 0, 3) : 2);
     } else {
         gls.u_block.hdr_enable = 0.0f;
@@ -12649,7 +12577,7 @@ static pp_flags_t GL_BindFramebuffer(void)
                                        || glr.avfx_meteors_post_alive
                                        || glr.avfx_meteor_impacts_post_alive
                                        || glr.avfx_godrays_post_alive
-                                       || glr.avfx_volfog_post_alive
+                                       || (glr.avfx_volfog_post_alive || R_WorldStyle_NeedDepth())
                                        || glr.avfx_bhc_sun_post_alive;
     bool bloom_state_changed = bloom_attachment_needed != glr.framebuffer_bloom_on;
 
@@ -13795,7 +13723,7 @@ void R_DumpAvfxRendererState(qhandle_t f)
     FS_FPrintf(f, "  godrays_alive=%d lightning_force=%d volfog_alive=%d volclouds_alive=%d\n",
                glr.avfx_godrays_post_alive ? 1 : 0,
                glr.avfx_lightning_force_post_alive ? 1 : 0,
-               glr.avfx_volfog_post_alive ? 1 : 0,
+               (glr.avfx_volfog_post_alive || R_WorldStyle_NeedDepth()) ? 1 : 0,
                glr.avfx_volclouds_post_alive ? 1 : 0);
     GL_GpuTimersReportToFile(f);   /* G3 per-pass GPU timers */
 
@@ -15242,7 +15170,7 @@ void R_AvfxBindSceneColorDepthDrawBuffers_(void)
      * This is the exact horizontal sky-line split seen in Bugs/99 quake714.
      * The depth lane is meaningful only while one of its consumers is alive. */
     if (glr.framebuffer_bound && gls.framebuffer == FBO_SCENE
-        && (glr.avfx_volfog_post_alive
+        && ((glr.avfx_volfog_post_alive || R_WorldStyle_NeedDepth())
             || glr.avfx_water_depth_capture_alive
             || glr.avfx_scene_reflect_alive
             || glr.avfx_puddle_screen_body_alive)) {
@@ -20766,7 +20694,7 @@ void R_AvfxWaterCaptureOpaqueDepthIfNeeded(void)
         qglBindVertexArray(0);
         qglEnable(GL_DEPTH_TEST);
         qglDepthMask(GL_TRUE);
-        gls.state_bits = GLS_SHADER_MASK | GLS_SCROLL_MASK | GLS_CULL_DISABLE;
+        GL_InvalidateStateBits();
         gls.currentva = VA_NONE;
         for (int b = 0; b < GLB_COUNT; b++) gls.currentbuffer[b] = 0;
     }
@@ -20942,7 +20870,7 @@ static bool R_AvfxModelMirrorCvarOn_(const char *name)
 
 static bool R_AvfxModelMirrorEntityAllowed_(const entity_t *e, const model_t *m)
 {
-    if (!e || !m || !m->name[0])
+    if (!e || e->item_symbol || !m || !m->name[0])
         return false;
 
     if (e->flags & (RF_WEAPONMODEL | RF_DEPTHHACK | RF_NOSHADOW |
@@ -24014,6 +23942,7 @@ static void GL_DrawSceneContent(void)
     r_avfx_prof_stage_t0 = Sys_Microseconds();
     R_DrawAvfxRainStreaksPass();
     GL_DrawBeams();
+    GL_DrawTrailQuads(NULL,1.f);
     r_avfx_prof_late_us[AVFX_LATE_RAIN_BEAMS] =
         Sys_Microseconds() - r_avfx_prof_stage_t0;
     /* Bugs/80 (PO 2026-06-30) — SAME win32wgl class as Codex's volfog/puddle-rim fix
@@ -24089,7 +24018,7 @@ static void GL_DrawSceneContent(void)
     if (cl_esports_mode == ESPORTS_OFF && gl_celshading->value > 0) {
         GL_RestoreEngineVertexArrays();
         for (entity_t *ent = glr.ents.opaque; ent; ent = ent->next) {
-            if (ent->model & BIT(31)) continue;
+            if (ent->item_symbol || (ent->model & BIT(31))) continue;
             model_t *model = MOD_ForHandle(ent->model);
             if (!model || model->type != MOD_ALIAS) continue;
             glr.ent = ent;
@@ -24518,11 +24447,13 @@ static int avfx_warmup_build_keys_(glStateBits_t *out_bits, int cap, bool includ
      * mirror frame lazy-compiled them (observed: lazy_after_prewarm_count=6). */
     extern bool CL_AVFX_MirrorSceneReflectWanted(void);
     extern bool CL_AVFX_ContactSceneReflectWanted(void);
-    const bool volfog_on    = avfx_active
+    if (R_WorldStyle_NeedDepth())
+        PUSH(GLS_ALPHATEST_ENABLE | GLS_AVFX_VOLFOG_DEPTH_MRT);
+    const bool volfog_on    = R_WorldStyle_NeedDepth() || (avfx_active
         && (avfx_cvar_on_(volfog_cv) || CL_AVFX_WaterDepthFeaturesWanted()
             || CL_AVFX_SceneReflectWanted()
             || CL_AVFX_MirrorSceneReflectWanted()
-            || CL_AVFX_ContactSceneReflectWanted());
+            || CL_AVFX_ContactSceneReflectWanted()));
     const bool volclouds_on = avfx_active && avfx_cvar_on_(volclouds_cv);
     /* Cold-start policy: compile only shader states reachable by the current
      * frame/map snapshot.  The old unconditional fog + bloom + volfog +
@@ -24808,6 +24739,15 @@ static int avfx_warmup_build_keys_(glStateBits_t *out_bits, int cap, bool includ
      * companion bits to explode the 32 KB GLSL buffer). */
     if (volclouds_on)
         PUSH(GLS_AVFX_VOLCLOUDS_PASS);
+    /* These are also ordinary q2dm1 model draws with AVFX disabled.
+     * Warm their observed keys independently of the weather profile. */
+    if (gl_config.caps & QGL_CAP_SKELETON_MASK) {
+        const glStateBits_t md5 = GLS_MESH_MD5 | GLS_MESH_LERP;
+        PUSH(md5);
+        PUSH(md5 | GLS_INTENSITY_ENABLE | GLS_MESH_SHELL);
+        PUSH(md5 | GLS_INTENSITY_ENABLE | GLS_MESH_SHADE);
+        PUSH(md5 | GLS_INTENSITY_ENABLE | GLS_MESH_SHADE | GLS_GLOWMAP_ENABLE);
+    }
     if (avfx_active) {
         PUSH(GLS_AVFX_PUDDLE);
         if (!gl_config.ver_es
@@ -24821,6 +24761,11 @@ static int avfx_warmup_build_keys_(glStateBits_t *out_bits, int cap, bool includ
                                          | GLS_AVFX_PUDDLE_MASK;
             PUSH(ps_mask | active_world_fog);
             PUSH(ps_resolve | active_world_fog);
+        }
+        /* Water tessellation is independent of the architecture switch. */
+        if (!gl_config.ver_es && (gl_config.caps & QGL_CAP_SHADER_STORAGE)
+            && (gl_config.caps & QGL_CAP_INSTANCING)
+            && Q2PX_BspTess_Requested() && Q2PX_BspTess_WaterEnabled()) {
             PUSH(GLS_AVFX_WATER_RING_INSTANCED);
         }
         PUSH(GLS_AVFX_SNOW);
@@ -24921,6 +24866,9 @@ static int avfx_warmup_build_keys_(glStateBits_t *out_bits, int cap, bool includ
         if (maybe_bloom) skybox_2d |= GLS_BLOOM_GENERATE;
         if (volfog_on)   skybox_2d |= GLS_AVFX_VOLFOG_DEPTH_MRT;
         PUSH(skybox_2d);
+        /* The HDR-only and non-emissive weather passes also draw an
+         * ordinary sky without the bloom/depth attachments. */
+        PUSH(GLS_TEXTURE_REPLACE | GLS_DEFAULT_SKY | GLS_AVFX_SKY);
 
         /* HFS-B 2026-07-08 — only the GLS_TEXTURE_REPLACE sky variant is ever
          * bound at runtime (every AVFX sky draw-state builder forces the bit;
@@ -25233,11 +25181,9 @@ static const char *avfx_warmup_named_do_(int i, bool *pending)
     }
 
     case 10:
-    /* HDR auto-exposure — AE-Fix1: the runtime readback path is neutralized
-     * (Codex rejected GPU->CPU readback; GPU-resident AE-Fix2 pending), so
-     * the meter/downsample programs are not built here.  Kept as a named
-     * step placeholder; AE-Fix2 will restore the build. */
-    return "hdr autoexp (disabled)";
+        if (ae_wanted() && GL_HDRSceneActive())
+            R_HDRAutoExpEnsurePrograms_();
+        return "hdr autoexp GPU";
 
     case 11: {
     /* Bugs/89 follow-up: Earth/Moon reflections now ride the existing puddle/water
@@ -27648,7 +27594,7 @@ static void avfx_render_warmup_init_(void)
     /* HDR auto-exposure (TZ 2026-06-10): toggling the feature mid-session
      * re-runs the warmup so the meter/downsample programs never lazy-compile
      * during gameplay. */
-    if (gl_hdr_auto_exposure) gl_hdr_auto_exposure->changed = avfx_warmup_cvar_changed_;
+    if (gl_hdr_adaptation) gl_hdr_adaptation->changed = avfx_warmup_cvar_changed_;
     /* AVFX feature cvars are registered by CL_AVFX_Init (client) which
      * runs AFTER R_Init — install those `changed` hooks lazily via
      * avfx_warmup_install_cvar_hooks_() invoked from maybe_run_(). */
@@ -27876,7 +27822,7 @@ void R_RenderFrame(const refdef_t *fd)
 
         /* HDR auto-exposure: meter the completed scene texture before the
          * tone-map composite consumes it (zero work unless gl_hdr +
-         * gl_hdr_auto_exposure are both active). */
+         * gl_hdr_adaptation are both active). */
         R_HDRAutoExposureFrame_();
     }
 
@@ -28688,16 +28634,9 @@ static void GL_HDRInfo_f(void)
     /* HDR auto-exposure (TZ 2026-06-10) — status block in the TZ-bound
      * shape; reasons mirror the runtime gates in R_HDRAutoExposureFrame_. */
     {
-        /* 1.4: auto-exposure is RESERVED / no-op (the per-frame readback path
-         * was rejected; GPU-resident AE-Fix2 is deferred — see the module
-         * header).  Report it honestly and unconditionally; the old per-frame
-         * meter/EV sub-lines are gone because nothing runs. */
-        bool ae_on = gl_hdr_auto_exposure && gl_hdr_auto_exposure->integer > 0;
-        Com_Printf("Auto exposure:            %s reason=%s\n",
-                   ae_on ? "on" : "off",
-                   ae_on ? "reserved (deferred to GPU-resident AE-Fix2; "
-                           "manual gl_hdr_exposure only)"
-                         : "cvar_off");
+        Com_Printf("Auto exposure: %s gpu_resident=1 adapted=%d reason=%s\n",
+                   ae_wanted() ? "on" : "off", s_ae.ready,
+                   s_ae.reason ? s_ae.reason : "idle");
     }
 
     Com_Printf("Fallback reason:          %s\n", fallback_reason);
@@ -29255,6 +29194,7 @@ static void GL_Register(void)
     gl_hdr_paper_white_nits     = Cvar_Get("gl_hdr_paper_white_nits", "200", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     gl_hdr_egl_app_white_max    = Cvar_Get("gl_hdr_egl_app_white_max", "1.1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     gl_hdr_exposure             = Cvar_Get("gl_hdr_exposure", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    gl_hdr_adaptation = Cvar_Get("gl_hdr_adaptation", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     gl_hdr_auto_exposure        = Cvar_Get("gl_hdr_auto_exposure", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     gl_hdr_auto_exposure_speed  = Cvar_Get("gl_hdr_auto_exposure_speed", "1.0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     gl_hdr_auto_exposure_min_ev = Cvar_Get("gl_hdr_auto_exposure_min_ev", "-4", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
@@ -29931,18 +29871,14 @@ static void R_AvfxReleaseFileStaticGLObjects_(void)
     R_AvfxReleaseMapFileStaticGLObjects_();
 
     /* HDR auto-exposure (TZ 2026-06-10): release ALL GL objects and reset
-     * every latch (programs_failed/chain_failed/pbos_failed/have_adapted/...)
+     * every latch (programs_failed/chain_failed/have_adapted/...)
      * — a full memset after the deletes is the cleanest application of the
      * file-static-GL-ids shutdown rule. */
     if (s_ae.meter_program) qglDeleteProgram(s_ae.meter_program);
     if (s_ae.down_program)  qglDeleteProgram(s_ae.down_program);
     if (s_ae.vao)           qglDeleteVertexArrays(1, &s_ae.vao);
-    if (s_ae.vbo)           qglDeleteBuffers(1, &s_ae.vbo);
     ae_release_chain_();
-    for (int i = 0; i < AE_PBO_RING; i++) {
-        if (s_ae.pbo_fence[i]) qglDeleteSync(s_ae.pbo_fence[i]);
-        if (s_ae.pbo[i])       qglDeleteBuffers(1, &s_ae.pbo[i]);
-    }
+    if (s_ae.adapt_program) qglDeleteProgram(s_ae.adapt_program);
     memset(&s_ae, 0, sizeof(s_ae));
 }
 
@@ -30257,22 +30193,8 @@ void R_BeginRegistration(const char *name)
     memset(&glr, 0, sizeof(glr));
     glr.viewcluster1 = glr.viewcluster2 = -2;
 
-    /* HDR auto-exposure (TZ 2026-06-10): map load — snap the adapted EV to
-     * the first valid sample of the new map instead of dragging the old
-     * map's exposure across the load (avoids seconds-long wrong exposure
-     * on spawn).  State is file-static, so this is an explicit reset; also
-     * drop any pending readbacks (+fences) from the old map's scene so the
-     * snap can't latch the previous map's luminance.  GL deletes are valid
-     * here (registration runs with a live context). */
-    s_ae.have_adapted = false;
+    s_ae.ready = s_ae.have_adapted = s_ae.was_enabled = false;
     s_ae.last_ms = 0;
-    for (int i = 0; i < AE_PBO_RING; i++) {
-        if (s_ae.pbo_fence[i] && qglDeleteSync) {
-            qglDeleteSync(s_ae.pbo_fence[i]);
-            s_ae.pbo_fence[i] = NULL;
-        }
-        s_ae.pbo_frame[i] = -1;
-    }
 
     /* Drop the real-stars-ready cache so the SSBO / UBO fallback
      * arrays are re-uploaded against the fresh GL state on the next

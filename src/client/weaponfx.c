@@ -127,7 +127,7 @@ static const char *wfx_bool_str(const cvar_t *v)
 
 static void WFX_Info_f(void)
 {
-    Com_Printf("--- Q2PRO-X Weapon Parts Visibility ---\n");
+    Com_Printf("--- Q2PRO-X Weapon effects / Visibility filter ---\n");
     Com_Printf("cl_weaponfx_vis_enable:               %s\n", wfx_bool_str(cl_weaponfx_vis_enable));
     if (!cl_weaponfx_vis_enable->integer) {
         Com_Printf("  (master off — WFX layer is neutral, legacy cvars only)\n");

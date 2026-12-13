@@ -4527,6 +4527,49 @@ uint64_t  avfx_beams_render_us;
 int       avfx_beams_count_last;
 int       avfx_beams_entities_last;
 
+void GL_DrawTrailQuads(const vec4_t plane, float strength)
+{
+    int left=glr.fd.num_trail_quads;
+    if (left<=0 || !glr.fd.trail_quads || strength<=0) return;
+    const trail_quad_t *q=glr.fd.trail_quads;
+    GL_TrailTexture();
+    GL_LoadMatrix(glr.viewmatrix);
+    GL_BindArrays(VA_EFFECT);
+    GL_BindTexture(TMU_TEXTURE,TEXNUM_TRAIL);
+    GL_StateBits(GLS_BLEND_BLEND | GLS_DEPTHMASK_FALSE | GLS_CULL_DISABLE |
+                 glr.fog_bits | (plane ? GLS_DEPTHTEST_DISABLE : 0));
+    GL_ArrayBits(GLA_VERTEX | GLA_TC | GLA_COLOR);
+    while (left>0) {
+        const int n=min(left,min(TESS_MAX_VERTICES/4,TESS_MAX_INDICES/6));
+        vec_t *v=tess.vertices;
+        glIndex_t *idx=tess.indices;
+        for (int i=0;i<n;i++,q++) {
+            float uv[4];
+            GL_TrailUV(q->tile,uv);
+            color_t color=q->color;
+            color.u8[3]*=min(strength,1.f);
+            for (int j=0;j<4;j++,v+=6) {
+                VectorCopy(q->pos[j],v);
+                if (plane) {
+                    float d=DotProduct(v,plane)-plane[3];
+                    VectorMA(v,-2*d,plane,v);
+                }
+                v[3]=uv[(j==1 || j==2) ? 2 : 0];
+                v[4]=uv[j<2 ? 1 : 3];
+                WN32(v+5,color.u32);
+            }
+            int base=4*i;
+            *idx++=base; *idx++=base+1; *idx++=base+2;
+            *idx++=base; *idx++=base+2; *idx++=base+3;
+        }
+        tess.numverts=4*n;
+        tess.numindices=6*n;
+        GL_DrawIndexed(SHOWTRIS_FX);
+        tess.numverts=tess.numindices=0;
+        left-=n;
+    }
+}
+
 void GL_DrawBeams(void)
 {
     vec3_t segs[2];
@@ -4617,6 +4660,7 @@ void GL_DrawBeams(void)
  * plane reflects the same final endpoints into a puddle/water receiver. */
 void GL_DrawProjectileBeamsReflection(const vec4_t plane, float strength)
 {
+    GL_DrawTrailQuads(plane,strength);
     if (!glr.ents.beams || strength <= 0.001f)
         return;
 

@@ -1,0 +1,814 @@
+[
+  {
+    "id": "visual.zoom_blur",
+    "category": "visual",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как размыть края при зуме?",
+      "en": "How do I blur the edges when zooming?"
+    },
+    "short": {
+      "ru": "Откройте настройки зум-прицела и включите размытие краёв. Радиус задаёт размер чёткой области, сила регулирует эффект у края экрана.",
+      "en": "Enable peripheral blur in the zoom reticle settings. The radius controls the clear centre and the strength controls the outer edge."
+    },
+    "details": {
+      "ru": [
+        "Начните с радиуса 30 и силы 65. Прицел и HUD остаются чёткими. В режиме максимальной отзывчивости эффект отключается."
+      ],
+      "en": [
+        "Try a radius of 30 and strength of 65. The HUD and reticle remain sharp. Maximum responsiveness disables this effect."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "блюр",
+        "зум",
+        "размытие",
+        "прицел"
+      ],
+      "en": [
+        "blur",
+        "zoom",
+        "reticle"
+      ]
+    },
+    "cvars": [
+      "cl_zoom_blur",
+      "cl_zoom_blur_radius",
+      "cl_zoom_blur_strength"
+    ],
+    "commands": [],
+    "quick": [
+      "zoomblur"
+    ],
+    "menus": [
+      "g_zoom_crosshair_design"
+    ],
+    "basis": [
+      "client:src/client/screen.c:cl_zoom_blur"
+    ]
+  },
+  {
+    "id": "hud.custom_sights",
+    "category": "hud",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как настроить два разных прицела?",
+      "en": "How can I set up two separate crosshairs?"
+    },
+    "short": {
+      "ru": "В каждом редакторе выберите готовый рисунок или настройте свой. Для второго включите отдельный прицел при зуме.",
+      "en": "Choose a preset or design your own in each editor. Enable a separate crosshair for zoom."
+    },
+    "details": {
+      "ru": [
+        "Толщина начинается с 0,1. Размер при зуме, дрожание на цели и инверсия цвета модели под каждым участком прицела настраиваются отдельно."
+      ],
+      "en": [
+        "Stroke width starts at 0.1. Zoom scale, shake and inversion of the visible model colour under each reticle pixel are independent settings."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "прицел",
+        "толщина",
+        "зум",
+        "дрожание",
+        "инверсия"
+      ],
+      "en": [
+        "reticle",
+        "zoom",
+        "shake",
+        "inversion"
+      ]
+    },
+    "cvars": [
+      "ch_design",
+      "ch_design_thickness",
+      "ch_target_invert",
+      "ch_target_shake",
+      "cl_zoom_crosshair_enable",
+      "cl_zoom_ch_scale",
+      "cl_zoom_ch_design",
+      "cl_zoom_ch_target_invert",
+      "cl_zoom_ch_target_shake"
+    ],
+    "commands": [],
+    "quick": [
+      "sightedit",
+      "zoomsight"
+    ],
+    "menus": [
+      "g_crosshair_design",
+      "g_zoom_crosshair_design"
+    ],
+    "basis": [
+      "client:src/client/ui/q2pro-x.menu2:ch_design"
+    ]
+  },
+  {
+    "id": "setup.client_updates",
+    "category": "setup",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как проверить обновления игры?",
+      "en": "How do I check for client updates?"
+    },
+    "short": {
+      "ru": "Откройте раздел обновлений клиента и запустите проверку вручную. Автоматическая проверка изначально выключена.",
+      "en": "Open the client updates page to check manually. Automatic checks start disabled."
+    },
+    "details": {
+      "ru": [
+        "В окне обновления можно прочитать список изменений на языке меню."
+      ],
+      "en": [
+        "The updater shows release notes in the menu language."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "автообновление",
+        "обновлятор",
+        "изменения"
+      ],
+      "en": [
+        "update",
+        "release notes"
+      ]
+    },
+    "cvars": [
+      "cl_client_autoupdate"
+    ],
+    "commands": [
+      "client_update"
+    ],
+    "quick": [
+      "clientupdates"
+    ],
+    "menus": [
+      "q2prox_client_updates"
+    ],
+    "basis": [
+      "client:src/client/main.c:CL_ClientUpdate_f"
+    ]
+  },
+  {
+    "id": "hud.motion_graph",
+    "category": "hud",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как сравнить скорость в прыжке?",
+      "en": "Where can I see my speed before and after a jump?"
+    },
+    "short": {
+      "ru": "Включите график скорости в разделе движения и HUD. Он показывает скорость в горизонтальной плоскости по кадрам сервера.",
+      "en": "Enable the speed graph under Movement and HUD. It shows horizontal speed from server frames."
+    },
+    "details": {
+      "ru": [
+        "Метка отрыва использует цвет потери здоровья, а метка приземления — цвет шкалы здоровья. Под графиком показана разница скоростей. В этом же меню можно добавить шкалы здоровья и брони."
+      ],
+      "en": [
+        "Takeoff uses the damage color and landing uses the health bar color. The readout below the graph shows the speed change. The same menu offers health and armor bars."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "скорость",
+        "прыжки",
+        "броня",
+        "здоровье"
+      ],
+      "en": [
+        "speed",
+        "jump",
+        "health",
+        "armor"
+      ]
+    },
+    "cvars": [
+      "scr_motion_graph",
+      "scr_motion_seconds",
+      "scr_vitals",
+      "scr_vitals_trail",
+      "scr_motion_alpha",
+      "scr_vitals_alpha"
+    ],
+    "commands": [],
+    "quick": [
+      "arenahud"
+    ],
+    "menus": [
+      "q2prox_arena_hud"
+    ],
+    "basis": [
+      "client:src/client/arena_hud.c:speed_draw"
+    ]
+  },
+  {
+    "id": "hud.layouts",
+    "category": "hud",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как перемещать панели HUD?",
+      "en": "How do I move panels and save their positions?"
+    },
+    "short": {
+      "ru": "В пункте «Расположение панелей HUD» выбери один из трёх профилей. Нажми «Передвинуть панели» и перетащи панель левой кнопкой мыши. Отпусти кнопку, чтобы сохранить позицию.",
+      "en": "Select a profile under HUD panel positions, choose Move widgets and drag a panel with the left mouse button. Release to save its position."
+    },
+    "details": {
+      "ru": [
+        "У каждого профиля свои позиции. Можно оставить одну расстановку для дуэлей, другую для тренировок и переключаться между ними. Цвета и размеры у них общие. При пересечении панелей верхний край меняет цвет. На широком экране панели можно ограничить областью 16 на 9. «Выкл.» вернёт исходные позиции и сохранит все три варианта."
+      ],
+      "en": [
+        "Each profile remembers its panel positions. Switch between arrangements for duels and practice while keeping the same colors and sizes. The top edge changes color on overlap. On wide screens you can keep panels in the central 16 by 9 area. Off restores default positions and keeps all three saved arrangements."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "перетаскивание",
+        "панели",
+        "профиль"
+      ],
+      "en": [
+        "layout",
+        "drag",
+        "profile"
+      ]
+    },
+    "cvars": [
+      "scr_layout_profile",
+      "scr_layout_16_9"
+    ],
+    "commands": [
+      "hud_layout_edit",
+      "hud_layout_reset"
+    ],
+    "quick": [
+      "arenahud"
+    ],
+    "menus": [
+      "q2prox_arena_hud"
+    ],
+    "basis": [
+      "client:src/client/arena_hud.c:AH_EditDraw"
+    ]
+  },
+  {
+    "id": "hud.practice_course",
+    "category": "hud",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как сравнить время на маршруте?",
+      "en": "How do I compare two runs on a map?"
+    },
+    "short": {
+      "ru": "В локальной игре включите тренировку маршрутов. Встаньте на старте и отметьте его, затем задайте отсечки и финиш.",
+      "en": "In a local game enable route practice. Stand at the start and mark it, then mark the checkpoints and finish."
+    },
+    "details": {
+      "ru": [
+        "Оставляйте между точками хотя бы 56 единиц. Вернитесь на старт и пересеките его снова. Разница считается относительно лучшей попытки."
+      ],
+      "en": [
+        "Keep consecutive points at least 56 units apart. Return to the start and cross it again. The difference is relative to your best run."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "тренировка",
+        "маршрут",
+        "рекорд"
+      ],
+      "en": [
+        "route",
+        "practice",
+        "record"
+      ]
+    },
+    "cvars": [
+      "cl_practice_route",
+      "cl_practice_route_alpha"
+    ],
+    "commands": [
+      "route_start",
+      "route_gate",
+      "route_finish",
+      "route_clear"
+    ],
+    "quick": [
+      "routes"
+    ],
+    "menus": [
+      "q2prox_routes"
+    ],
+    "basis": [
+      "client:src/client/arena_hud.c:time_route"
+    ]
+  },
+  {
+    "id": "demos.duel_comparison",
+    "category": "demos",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Где сравнить игроков после дуэли?",
+      "en": "Where can I compare both duel players?"
+    },
+    "short": {
+      "ru": "Включите сравнение в статистике игры, выберите дуэль и откройте подробности. Для просмотра серии нажмите на строку с её временем.",
+      "en": "Enable duel comparison in Game statistics and select a duel to view its details. Click a streak time to replay it."
+    },
+    "details": {
+      "ru": [
+        "Запись от первого лица может содержать подборы только одного игрока. Прочерк означает, что данных нет."
+      ],
+      "en": [
+        "A first-person recording may only include pickups for one player. A dash means that the data is unavailable."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "дуэль",
+        "статистика",
+        "серия"
+      ],
+      "en": [
+        "duel",
+        "stats",
+        "streak"
+      ]
+    },
+    "cvars": [
+      "cl_duel_summary"
+    ],
+    "commands": [],
+    "quick": [
+      "duelstats"
+    ],
+    "menus": [
+      "q2prox_game_statistics"
+    ],
+    "basis": [
+      "client:src/client/game_stats_overlay.c:gs_duel"
+    ]
+  },
+  {
+    "id": "menu.scenery_in_game",
+    "category": "menu",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как сделать анимационную тему прозрачнее только на карте?",
+      "en": "How can I dim animated themes only on a loaded map?"
+    },
+    "short": {
+      "ru": "В настройках меню открой «Анимационные темы» и уменьши «Общую прозрачность на карте».",
+      "en": "Open Animated themes under Menu settings and lower In-game opacity."
+    },
+    "details": {
+      "ru": [
+        "При значении 0,5 фон и эффекты на карте используют половину своих значений. В главном меню без карты оба ползунка работают как прежде. При 0 на карте видна только игра под меню. Громкость задаётся отдельно."
+      ],
+      "en": [
+        "At 0.5 both layers use half their usual opacity during play. The main menu without a loaded map keeps the original values. At 0 only the game is visible behind the menu on a map. Volume is independent."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "прозрачность",
+        "анимация",
+        "погода"
+      ],
+      "en": [
+        "opacity",
+        "weather",
+        "menu effects"
+      ]
+    },
+    "cvars": [
+      "cl_menu_weather_visibility_game",
+      "cl_menu_weather_visibility_bg",
+      "cl_menu_weather_visibility_fx"
+    ],
+    "commands": [],
+    "quick": [],
+    "menus": [
+      "g_menu_weather"
+    ],
+    "basis": [
+      "client:src/client/ui/menu_weather.c:weather_opacity"
+    ]
+  },
+  {
+    "id": "hud.arena_loadout",
+    "category": "hud",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как включить HUD арены с полосой оружия?",
+      "en": "How can I show an arena HUD with a weapon bar?"
+    },
+    "short": {
+      "ru": "Откройте HUD арены в разделе «Движение и HUD». Включите панель и выберите, заменять ли обычные счётчики.",
+      "en": "Open Arena HUD under Movement and HUD. Enable it and choose whether to replace the standard counters."
+    },
+    "details": {
+      "ru": [
+        "На обычной разминке OpenTDM выдаёт всё оружие, кроме BFG. В OpenTDM-X набор дополнительно ограничен оружием карты. Инвентарь сервера уточняет состав оружия и боезапас. При смене оружия сохраняется последнее известное количество патронов каждого типа. У обоих дробовиков общий счётчик. Прочерк означает, что данных пока нет.",
+        "Две строки можно перемещать отдельно в редакторе HUD. Прозрачность каждой строки настраивается независимо. Старая панель со шкалами возвращается при выключении HUD арены.",
+        "В разделе «Строки draw и таймеры» выбери шрифт и размер строк draw и отдельный шрифт таймеров предметов. Цвет и положение каждой строки задаёт команда draw. Прозрачность штатного HUD влияет и на строки draw.",
+        "В разделе «Значки и шрифт» задайте размер и прозрачность значков и цифр. Можно выбрать шрифт Windows или файл TTF/OTF. Цвета берутся из темы, пока включено наследование.",
+        "Ползунок «Ширина HUD» меняет интервалы между группами здоровья и брони, а также между ячейками оружия. Размеры цифр и значков остаются прежними. Верните 1 для обычных интервалов.",
+        "Бластер всегда слева. Выбери сортировку по возрастанию или по подбору. При наблюдении в OpenFFA, OpenTDM, OpenTDM-X и baseq2 над здоровьем показано имя игрока. Если игрок не выбран, в этой же строке написано «Свободная камера». В OpenTDM и OpenTDM-X там же видны стадия и время матча. Группа перемещается вместе. Её прозрачность не зависит от scr_alpha."
+      ],
+      "en": [
+        "Standard OpenTDM warmup grants all weapons except the BFG. OpenTDM-X further limits the starting set to weapons on the map. Server inventory updates correct the weapon list and ammo. Switching weapons keeps the last known count for each ammo type. Both shotguns share one count. A dash means the count is unknown.",
+        "Move the two rows separately in the HUD editor. Each has its own opacity setting. The previous health bars return when you disable Arena HUD.",
+        "Open Draw text and timers to set the font and size of draw lines and a separate font for item timers. Each draw command keeps its color and position. Classic HUD opacity also controls draw text.",
+        "Under Icons and font, adjust the size and opacity of icons and numbers separately. You can choose a Windows font or a TTF/OTF file. Colors follow the theme by default.",
+        "HUD width increases the space between health and armor and between weapon slots. Numbers and icons keep their size. Set 1 to restore the original spacing.",
+        "The blaster stays on the left. Choose ascending or pickup order. In OpenFFA, OpenTDM, OpenTDM-X and baseq2 the name of the player you follow appears above health. The same line reads “Free camera” when you are not following anyone. OpenTDM and OpenTDM-X also show the match phase and clock there. These labels move with health and armor and ignore scr_alpha."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "оружие",
+        "патроны",
+        "здоровье",
+        "броня"
+      ],
+      "en": [
+        "weapons",
+        "ammo",
+        "health",
+        "armor"
+      ]
+    },
+    "cvars": [
+      "scr_loadout",
+      "scr_loadout_replace",
+      "scr_loadout_sort",
+      "scr_loadout_scale",
+      "scr_loadout_width",
+      "scr_loadout_icon_scale",
+      "scr_loadout_text_scale",
+      "scr_loadout_icon_alpha",
+      "scr_loadout_text_alpha",
+      "cl_loadout_font_mode",
+      "cl_loadout_font_family",
+      "cl_loadout_font_file",
+      "cl_loadout_font_bold",
+      "cl_draw_font_mode",
+      "cl_draw_font_family",
+      "cl_draw_font_bold",
+      "cl_draw_font_file",
+      "cl_draw_font_size",
+      "cl_timers_font_mode",
+      "cl_timers_font_family",
+      "cl_timers_font_bold",
+      "cl_timers_font_file",
+      "scr_alpha",
+      "scr_loadout_status_alpha",
+      "scr_loadout_weapons_alpha",
+      "scr_loadout_colors_inherit"
+    ],
+    "commands": [
+      "hud_layout_edit"
+    ],
+    "quick": [
+      "loadouthud"
+    ],
+    "menus": [
+      "q2prox_loadout",
+      "q2prox_loadout_look"
+    ],
+    "basis": [
+      "client:src/client/arena_hud.c:kit_draw"
+    ]
+  },
+  {
+    "id": "visual.item_symbols",
+    "category": "visual",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как включить значки предметов?",
+      "en": "How do I replace distant items with icons?"
+    },
+    "short": {
+      "ru": "Выберите значки по расстоянию и задайте дистанцию перехода. Вблизи снова появятся модели.",
+      "en": "Select icons by distance and adjust the switching range. Models return when you get close."
+    },
+    "details": {
+      "ru": [
+        "Для каждой группы можно оставить свои настройки. Если у предмета нет значка, сохраняется модель.",
+        "«Размер значка» задаёт общий размер. Для аптечек, брони, оружия, патронов и усилений есть отдельные множители от 0,25 до 3. При множителе 1,5 значки группы увеличатся в полтора раза. Значение 1 вернёт исходный масштаб. Внутри группы размер значка зависит от габаритов модели. Например, осколок брони остаётся меньше целой брони.",
+        "В режимах «Значки» и «По расстоянию» можно сгладить края значков и настроить их прозрачность. При 0 значок и подсветка исчезнут, при 1 значок будет непрозрачным. На объёмные модели эти настройки не влияют."
+      ],
+      "en": [
+        "Override the display per item group. The model stays visible if an icon is missing.",
+        "Icon size sets the base size. Health, armor, weapons, ammo and powerups each have a multiplier from 0.25 to 3. A multiplier of 1.5 makes icons in that group 50% larger. Set it to 1 to restore the original scale. Within each group, icon sizes follow model dimensions. Armor shards stay smaller than full armor.",
+        "In Icons and By distance modes you can smooth icon edges and adjust opacity. At 0 the icon and its highlight disappear. At 1 the icon is opaque. These settings leave 3D models unchanged."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "предметы",
+        "значки",
+        "дальность"
+      ],
+      "en": [
+        "objects",
+        "icons",
+        "range"
+      ]
+    },
+    "cvars": [
+      "cl_item_symbols",
+      "cl_item_symbol_distance",
+      "cl_item_symbol_size",
+      "cl_item_symbol_health_scale",
+      "cl_item_symbol_armor_scale",
+      "cl_item_symbol_weapon_scale",
+      "cl_item_symbol_ammo_scale",
+      "cl_item_symbol_power_scale",
+      "cl_item_symbol_alpha",
+      "cl_item_symbol_smooth"
+    ],
+    "commands": [],
+    "quick": [
+      "itemsymbols"
+    ],
+    "menus": [
+      "q2prox_symbols"
+    ],
+    "basis": [
+      "client:src/client/vis_items.c:VI_ApplySymbol"
+    ]
+  },
+  {
+    "id": "visual.art_styles",
+    "category": "visual",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как рисовать стены карандашом?",
+      "en": "How do I give walls a pencil drawing look?"
+    },
+    "short": {
+      "ru": "Включите визуальное упрощение и выберите карандаш. В том же списке есть полигоны, чертёж, комикс, витраж и другие стили.",
+      "en": "Enable visual simplification and select Pencil. The same list includes Facets, Blueprint, Comic, Stained glass and other styles."
+    },
+    "details": {
+      "ru": [
+        "Отрегулируйте силу, цвета, угол и размер узора. Для сравнения назначьте клавишу просмотра исходной архитектуры. Контактные тени включаются отдельно."
+      ],
+      "en": [
+        "Adjust strength, colours, angle and pattern size. Bind a key to hold for the original surfaces. Contact shadows are independent."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "карандаш",
+        "полигоны",
+        "чертёж",
+        "контактные тени",
+        "стены"
+      ],
+      "en": [
+        "pencil",
+        "facets",
+        "blueprint",
+        "ssao",
+        "shadows"
+      ]
+    },
+    "cvars": [
+      "gl_world_style_enable",
+      "gl_world_style_mode",
+      "gl_world_style_tint",
+      "gl_world_style_angle",
+      "gl_world_style_seed",
+      "gl_world_ssao",
+      "gl_world_ssao_strength",
+      "gl_world_ssao_radius"
+    ],
+    "commands": [],
+    "quick": [
+      "worldstyle",
+      "shadowsao"
+    ],
+    "menus": [
+      "q2prox_world_style"
+    ],
+    "basis": [
+      "client:src/refresh/world_style.c:ws_paint"
+    ]
+  },
+  {
+    "id": "visual.hdr_adaptation",
+    "category": "visual",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как включить адаптацию зрения в HDR?",
+      "en": "How can I enable eye adaptation in HDR?"
+    },
+    "short": {
+      "ru": "Включите рендеринг HDR и адаптацию зрения. Ручная экспозиция продолжит влиять на яркость.",
+      "en": "Enable HDR rendering and eye adaptation. Manual exposure still adjusts brightness."
+    },
+    "details": {
+      "ru": [
+        "Скорость задаёт темп перехода, а пределы ограничивают коррекцию. При нулевой скорости текущая коррекция удерживается."
+      ],
+      "en": [
+        "Speed controls the transition. The two limits bound automatic correction. Zero speed holds the current correction."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "яркость",
+        "экспозиция",
+        "адаптация"
+      ],
+      "en": [
+        "brightness",
+        "exposure",
+        "adaptation"
+      ]
+    },
+    "cvars": [
+      "gl_hdr",
+      "gl_hdr_adaptation",
+      "gl_hdr_auto_exposure_speed",
+      "gl_hdr_auto_exposure_min_ev",
+      "gl_hdr_auto_exposure_max_ev"
+    ],
+    "commands": [],
+    "quick": [
+      "eyeadapt"
+    ],
+    "menus": [
+      "q2prox_hdr"
+    ],
+    "basis": [
+      "client:src/refresh/main.c:R_HDRAutoExposureFrame_"
+    ]
+  },
+  {
+    "id": "visual.fxrocket",
+    "category": "visual",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как сделать дым ракеты мягким и убрать его у камеры?",
+      "en": "How can I soften rocket smoke and keep it out of my view?"
+    },
+    "short": {
+      "ru": "В «Частицах и видимости эффектов» открой «След ракеты» и выбери «Мягкий дым». У камеры дым растворяется сам.",
+      "en": "Open Rocket trail in Particles & Effect Visibility and select Soft smoke. Smoke fades near the camera automatically."
+    },
+    "details": {
+      "ru": [
+        "При нулевом радиусе дым исчезнет. В воде вместо него могут идти пузырьки. Выброс при взрыве включается отдельно. Приоритет у отключений и цветов из настроек частиц.",
+        "«Как сейчас» возвращает штатный след. В режиме максимальной отзывчивости он используется автоматически."
+      ],
+      "en": [
+        "Zero radius hides smoke. Bubbles can replace it in water. The impact plume is separate. Disabled particles and particle color overrides take priority.",
+        "As before restores the original trail. Maximum responsiveness uses the original trail automatically."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "cl_fxrocket_style",
+        "ракета",
+        "дым",
+        "огонь",
+        "пузырьки"
+      ],
+      "en": [
+        "cl_fxrocket_style",
+        "rocket",
+        "smoke",
+        "fire",
+        "bubbles"
+      ]
+    },
+    "cvars": [
+      "cl_fxrocket_style",
+      "cl_fxrocket_radius",
+      "cl_fxrocket_density",
+      "cl_fxrocket_time",
+      "cl_fxrocket_alpha",
+      "cl_fxrocket_fire",
+      "cl_fxrocket_fire_alpha",
+      "cl_fxrocket_glow",
+      "cl_fxrocket_bubbles",
+      "cl_fxrocket_blast",
+      "cl_fxrocket_smoke_r",
+      "cl_fxrocket_smoke_g",
+      "cl_fxrocket_smoke_b",
+      "cl_fxrocket_custom",
+      "cl_fxrocket_flame_r",
+      "cl_fxrocket_flame_g",
+      "cl_fxrocket_flame_b"
+    ],
+    "commands": [],
+    "quick": [],
+    "menus": [
+      "q2prox_fxrocket",
+      "q2prox_fxrocket_colors"
+    ],
+    "basis": [
+      "client:src/client/trail_fx.c:Trail_Render"
+    ]
+  },
+  {
+    "id": "visual.fxrail",
+    "category": "visual",
+    "build": "released",
+    "status": "verified",
+    "q": {
+      "ru": "Как сделать рейл с кольцами, спиралью или разрядами?",
+      "en": "How do I use rings, coils or arcs around the rail beam?"
+    },
+    "short": {
+      "ru": "В настройке следа Railgun открой «Эффекты рейла». Выбери стиль и настрой ядро и рисунок независимо.",
+      "en": "Open Rail effects in Rail Trail Setup. Select a style and tune the core and pattern independently."
+    },
+    "details": {
+      "ru": [
+        "Настрой интервал колец или шаг витка, цвет и прозрачность. Вспышка, кольцо на стене и искры включаются отдельно. Они не подтверждают попадание по игроку.",
+        "«Как сейчас» возвращает штатный след. В режиме максимальной отзывчивости он используется автоматически."
+      ],
+      "en": [
+        "Set ring spacing or coil pitch, colors and opacity. The optional flash, ring and sparks show surface contact only.",
+        "As before restores the original trail. Maximum responsiveness uses the original trail automatically."
+      ]
+    },
+    "keywords": {
+      "ru": [
+        "cl_fxrail_style",
+        "рейл",
+        "кольца",
+        "спираль",
+        "искры"
+      ],
+      "en": [
+        "cl_fxrail_style",
+        "rail",
+        "rings",
+        "spiral",
+        "sparks"
+      ]
+    },
+    "cvars": [
+      "cl_fxrail_style",
+      "cl_fxrail_width",
+      "cl_fxrail_time",
+      "cl_fxrail_alpha",
+      "cl_fxrail_glow",
+      "cl_fxrail_radius",
+      "cl_fxrail_spacing",
+      "cl_fxrail_pitch",
+      "cl_fxrail_size",
+      "cl_fxrail_speed",
+      "cl_fxrail_shell_time",
+      "cl_fxrail_shell_alpha",
+      "cl_fxrail_flash",
+      "cl_fxrail_mark",
+      "cl_fxrail_mark_time",
+      "cl_fxrail_sparks",
+      "cl_fxrail_spark_size",
+      "cl_fxrail_spark_time",
+      "cl_fxrail_spark_speed",
+      "cl_fxrail_core_r",
+      "cl_fxrail_core_g",
+      "cl_fxrail_core_b",
+      "cl_fxrail_shell_r",
+      "cl_fxrail_shell_g",
+      "cl_fxrail_shell_b"
+    ],
+    "commands": [],
+    "quick": [],
+    "menus": [
+      "q2prox_fxrail",
+      "q2prox_fxrail_impact",
+      "q2prox_fxrail_colors"
+    ],
+    "basis": [
+      "client:src/client/trail_fx.c:Trail_Render"
+    ]
+  }
+]

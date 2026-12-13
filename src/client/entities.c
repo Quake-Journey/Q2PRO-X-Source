@@ -1391,18 +1391,21 @@ static void CL_AddPacketEntities(void)
         if (wfx_is_projectile || wfx_is_own_projectile)
             ent.flags |= RF_Q2PX_PROJECTILE;
 
+        ent.item_symbol = 0;
+        bool symbol = vcls != VI_NONE && VI_ApplySymbol(&ent,s1->number,s1->modelindex,vcls);
         IJ_Attach(&ent, cent, s1, vcls);    /* Item animation: render-only pose candidate */
         // add to refresh list: the ONE physical base draw owns the wounds.
         ent.q2prox_contact_entnum = CL_Contact_WoundOwnerForBaseDraw(s1->number);
         ent.menu_model_number = s1->number;
         V_AddEntity(&ent);
         ent.menu_model_number = 0;
+        ent.item_symbol = 0;
         if (effects & EF_ROCKET)
             RocketDiag_Log("SERVER_ROCKET_DRAW", "ent=%d pos=%.3f,%.3f,%.3f", s1->number, ROCKET_DIAG_XYZ(ent.origin));
         ent.q2prox_contact_entnum = 0;
 
         // Item/weapon visibility highlighting.
-        if (vcls != VI_NONE && VI_IsEnabled() && VI_ShouldHighlight(vcls))
+        if (!symbol && vcls != VI_NONE && VI_IsEnabled() && VI_ShouldHighlight(vcls))
             VI_AddHighlightEntity(&ent, vcls);
 
         // Player visibility highlighting.
@@ -1410,7 +1413,7 @@ static void CL_AddPacketEntities(void)
             VI_AddPlayerHighlight(&ent, s1->number);
 
         // color shells generate a separate entity for the main model
-        if (effects & EF_COLOR_SHELL) {
+        if (!symbol && (effects & EF_COLOR_SHELL)) {
             // PMM - at this point, all of the shells have been handled
             // if we're in the rogue pack, set up the custom mixing, otherwise just
             // keep going

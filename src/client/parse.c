@@ -19,6 +19,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include "client/esports.h"
 #include "client.h"
+#include "arena_hud.h"
 #include "mod_ui.h"
 #include "frag_feed.h"
 #include "avfx_contact.h"
@@ -1250,6 +1251,7 @@ static void CL_ParseInventory(void)
     for (i = 0; i < MAX_ITEMS; i++) {
         cl.inventory[i] = MSG_ReadShort();
     }
+    AH_Inventory();
 }
 
 static void CL_ParseDownload(int cmd)

@@ -49,7 +49,9 @@ static const char *const ws_palette_values[] = {
 };
 
 static const char *const ws_mode_names[] = {
-    "Plain", "Checker", "Grid", "Monochrome", "Lighting steps", "Floor/wall/ceiling"
+    "Plain", "Checker", "Grid", "Monochrome", "Lighting steps", "Floor/wall/ceiling",
+    "Pencil", "Facets", "Blueprint", "Comic", "Contours", "Plaster",
+    "Engraving", "Glass", "Ink wash", "Ledges"
 };
 
 static cvar_t *ws_enable, *ws_mode, *ws_strength;
@@ -85,10 +87,86 @@ static unsigned ws_frame;
 static glStateBits_t ws_keys[WS_MAX_KEYS];
 static int ws_num_keys;
 
+static cvar_t *ws_ssao, *ws_contact, *ws_radius, *ws_angle, *ws_mix, *ws_seed;
+static bool ws_compare;
+static void ws_original(void) { ws_compare = true; }
+static void ws_back(void) { ws_compare = false; }
+
+static bool ws_styling(void)
+{
+    return !ws_compare && ws_enable->integer && ws_strength->value > 0;
+}
+
+static bool ws_ao(void)
+{
+    return cl_esports_mode == ESPORTS_OFF && ws_ssao->integer && ws_contact->value > 0;
+}
+
 bool R_WorldStyle_Active(void)
 {
-    return cl_esports_mode != ESPORTS_MAXIMUM && ws_registered && gl_static.use_shaders
-        && ws_enable->integer && ws_strength->value > 0.0f;
+    return ws_registered && gl_static.use_shaders && cl_esports_mode != ESPORTS_MAXIMUM
+        && (ws_styling() || ws_ao());
+}
+
+static int ws_edge_mode(void)
+{
+    if (!ws_styling()) return 0;
+    switch (ws_mode->integer) {
+    case 6: case 8: case 9: case 12: case 14: case 15: return ws_mode->integer;
+    default: return 0;
+    }
+}
+
+bool R_WorldStyle_NeedDepth(void)
+{
+    return R_WorldStyle_Active() && (ws_ao() || ws_edge_mode());
+}
+
+static const unsigned art_colors[][2] = {
+    {0xead8b9,0x362a26}, {0xabc4d8,0x455975}, {0x123061,0x8de4ff},
+    {0xffcc66,0x15213c}, {0x437761,0xa7ffc3}, {0xeedfcc,0x887c77},
+    {0x172239,0xffedc4}, {0xd59b63,0x336986}, {0xe8e5d6,0x405e6b},
+    {0x68707a,0xffce65}
+};
+
+/* A/B are optional tints. Selecting a style never rewrites another style. */
+static void ws_art_colors(vec3_t a, vec3_t b, int mode)
+{
+    if (mode < 6 || mode >= (int)q_countof(ws_mode_names)) return;
+    float t = Q_clipf(ws_mix->value, 0, 1);
+    for (int c = 0; c < 2; ++c) {
+        float *rgb = c ? b : a;
+        for (int k = 0; k < 3; k++) {
+            float v = ((art_colors[mode-6][c] >> (16-8*k)) & 255) / 255.0f;
+            rgb[k] = v + t * (rgb[k] - v);
+        }
+    }
+}
+
+void R_WorldStyle_Composite(GLuint p)
+{
+    bool depth = R_WorldStyle_NeedDepth();
+    int edge = depth ? ws_edge_mode() : 0;
+    vec4_t fx = { R_BindAdaptation() ? 1 : 0,
+        depth && ws_ao() ? Q_clipf(ws_contact->value,0,1) : 0,
+        edge, depth ? Q_clipf(ws_radius->value, 2, 24) : 0 };
+    qglUniform4fv(qglGetUniformLocation(p, "u_scene_detail"), 1, fx);
+    if (!depth) return;
+    GL_ForceTexture(TMU_AVFX_VOLFOG_DEPTH, TEXNUM_PP_DEPTH);
+    if (edge) {
+        vec3_t a = {0};
+        vec4_t b;
+        for (int k = 0; k < 3; k++) b[k] = ws_rgb[1][k]->value / 255.0f;
+        ws_art_colors(a,b,edge);
+        b[3] = Q_clipf(ws_strength->value,0,1);
+        qglUniform4fv(qglGetUniformLocation(p, "u_scene_ink"), 1, b);
+    }
+}
+
+static void ws_warm(cvar_t *v)
+{
+    (void)v;
+    R_MarkAvfxRenderWarmupDirty();
 }
 
 static void ws_requested_changed(void)
@@ -97,7 +175,7 @@ static void ws_requested_changed(void)
     if (requested == ws_requested_last)
         return;
     ws_requested_last = requested;
-    if (requested && !gl_static.use_shaders)
+    if (requested && gl_backend && !gl_static.use_shaders)
         Com_Printf("Visual simplification needs the GLSL renderer (gl_shaders 1); "
                    "the setting is kept.\n");
     /* The set of reachable programs changed in either direction. */
@@ -133,6 +211,7 @@ static void ws_strength_changed(cvar_t *self)
 static void ws_mode_changed(cvar_t *self)
 {
     Cvar_ClampInteger(self, 0, (int)q_countof(ws_mode_names) - 1);
+    if (ws_registered && ws_styling()) ws_warm(self);
 }
 
 static void ws_scale_changed(cvar_t *self)      { ws_float_changed(self, 8.0f, 256.0f); }
@@ -214,7 +293,7 @@ static void ws_palette_changed(cvar_t *self)
 static void ws_reset_f(void)
 {
     cvar_t *const values[] = {
-        ws_mode, ws_strength, ws_scale, ws_grid_width,
+        ws_mode, ws_strength, ws_scale, ws_grid_width, ws_angle, ws_mix, ws_seed,
         ws_modulation, ws_contrast, ws_light_color, ws_levels,
     };
 
@@ -282,6 +361,16 @@ void R_WorldStyle_Register(void)
 {
     const int flags = CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL;
 
+    ws_ssao = Cvar_Get("gl_world_ssao", "0", flags);
+    ws_contact = Cvar_Get("gl_world_ssao_strength", "0.55", flags);
+    ws_radius = Cvar_Get("gl_world_ssao_radius", "10", flags);
+    ws_ssao->changed = ws_contact->changed = ws_warm;
+    ws_angle = Cvar_Get("gl_world_style_angle", "32", flags);
+    ws_mix = Cvar_Get("gl_world_style_tint", "0", flags);
+    ws_seed = Cvar_Get("gl_world_style_seed", "0", flags);
+    ws_compare = false;
+    Cmd_AddCommand("+world_original", ws_original);
+    Cmd_AddCommand("-world_original", ws_back);
     ws_enable      = Cvar_Get("gl_world_style_enable", "0", flags);
     ws_mode        = Cvar_Get("gl_world_style_mode", "0", flags);
     ws_strength    = Cvar_Get("gl_world_style_strength", "1", flags);
@@ -339,7 +428,7 @@ void R_WorldStyle_Register(void)
 void R_WorldStyle_Unregister(void)
 {
     cvar_t *const all[] = {
-        ws_enable, ws_mode, ws_strength, ws_scale, ws_grid_width,
+        ws_enable, ws_mode, ws_strength, ws_scale, ws_grid_width, ws_angle, ws_mix, ws_seed,
         ws_modulation, ws_contrast, ws_light_color, ws_levels,
     };
 
@@ -352,6 +441,9 @@ void R_WorldStyle_Unregister(void)
         for (int k = 0; k < 3; k++)
             ws_rgb[c][k]->changed = NULL;
     }
+    Cmd_RemoveCommand("+world_original");
+    Cmd_RemoveCommand("-world_original");
+    ws_ssao->changed = ws_contact->changed = NULL;
     Cmd_RemoveCommand("gl_world_style_reset");
     Cmd_RemoveCommand("gl_world_style_status");
     Cmd_RemoveCommand("gl_world_style_dump_glsl");
@@ -379,7 +471,7 @@ static void ws_pack(vec4_t b[WORLD_STYLE_VEC4S])
 {
     const float scale = Q_clipf(ws_scale->value, 8.0f, 256.0f);
 
-    b[0][0] = Q_clipf(ws_strength->value, 0.0f, 1.0f);
+    b[0][0] = ws_styling() ? Q_clipf(ws_strength->value, 0.0f, 1.0f) : 0;
     b[0][1] = (float)Q_clip(ws_mode->integer, 0, (int)q_countof(ws_mode_names) - 1);
     b[0][2] = 1.0f / scale;
     b[0][3] = Q_clipf(ws_grid_width->value, 0.01f, 0.20f);
@@ -392,6 +484,10 @@ static void ws_pack(vec4_t b[WORLD_STYLE_VEC4S])
             b[2 + c][k] = (float)Q_clip(ws_rgb[c][k]->integer, 0, 255) / 255.0f;
         b[2 + c][3] = 0.0f;
     }
+    if (!ws_styling()) b[0][1] = 0;
+    ws_art_colors(b[2], b[3], (int)b[0][1]);
+    b[2][3] = Q_clipf(ws_angle->value, 0, 180) * 0.017453293f;
+    b[3][3] = Q_clipf(ws_seed->value, 0, 99);
 }
 
 void R_WorldStyle_SetupFrame(void)
@@ -537,11 +633,93 @@ static const char ws_glsl[] =
             return dot(n, rel) > 0.0 ? -n : n;
         }
     )
+    WS_GLSL(
+        float ws_hash(vec2 v) {
+            vec3 t = fract(vec3(v.xyx) * vec3(0.1031,0.1030,0.0973));
+            t += dot(t,t.yzx + 33.33);
+            return fract((t.x+t.y)*t.z);
+        }
+        float ws_noise(vec2 p) {
+            vec2 i=floor(p), f=fract(p);
+            f=f*f*(3.0-2.0*f);
+            return mix(mix(ws_hash(i),ws_hash(i+vec2(1,0)),f.x),
+                       mix(ws_hash(i+vec2(0,1)),ws_hash(i+1.0),f.x),f.y);
+        }
+        float ws_line(float x, float r, float footprint) {
+            float a = max(footprint*0.55,0.001);
+            float d = abs(fract(x+0.5)-0.5);
+            return (1.0-smoothstep(r-a,r+a,d))*(1.0-smoothstep(0.35,1.0,footprint));
+        }
+    )
+    WS_GLSL(
+        vec3 ws_paint(int mode, vec2 p, vec2 w, vec3 q, float dz, vec3 n, float light) {
+            vec3 a=u_world_style[2].rgb,b=u_world_style[3].rgb;
+            float width=u_world_style[0].w;
+            float pitch=max(w.x,w.y);
+            float angle=u_world_style[2].a;
+            float seed=u_world_style[3].a;
+            vec2 dir=vec2(cos(angle),sin(angle));
+            float shade=1.0-smoothstep(0.04,0.92,light/(light+0.9));
+            float side=dot(n,vec3(0.17,0.23,0.45));
+            if (mode==11) return mix(a,b,clamp(0.17-side*0.32+0.14*shade,0.0,0.55));
+            if (mode==15) return a*(0.78+side*0.4);
+            if (mode==8) return a*(0.96+side*0.4);
+            if (mode==10) {
+                float h=q.z*4.0;
+                float stripe=0.36*ws_line(h,width,dz*4.0)+0.48*ws_line(h/5.0,width*0.4,dz*0.8);
+                return mix(a,b,abs(n.z)>0.997 ? 0.18*max(n.z,0.0) : stripe);
+            }
+            p += vec2(seed,seed*0.75);
+            if (mode==7) {
+                vec2 cell=floor(p);
+                vec2 f=fract(p);
+                float flip=step(0.5,ws_hash(cell));
+                float split=mix(f.x,1.0-f.x,flip)-f.y;
+                float aa=max(0.001,pitch);
+                float t=mix(ws_hash(cell+8.1),ws_hash(cell+2.7),smoothstep(-aa,aa,split));
+                return mix(a,b,mix(0.36,t*0.72,1.0-smoothstep(0.14,0.8,pitch)));
+            }
+            if (mode==13) {
+                float first=9.0, second=9.0, hue=0.5;
+                vec2 cell=floor(p);
+                for (int j=-1;j<=1;j++) for(int i=-1;i<=1;i++) {
+                    vec2 c=cell+vec2(float(i),float(j));
+                    vec2 d=c+0.18+0.64*vec2(ws_hash(c),ws_hash(c+9.7))-p;
+                    float r=dot(d,d);
+                    if (r<first) { second=first;first=r;hue=ws_hash(c+1.9); }
+                    else second=min(second,r);
+                }
+                float aa=max(0.001,pitch);
+                float lead=smoothstep(width-aa,width+aa,second-first);
+                vec3 glass=mix(a,b,hue)*(0.8+0.2*ws_hash(vec2(hue)));
+                return mix(glass*(0.25+lead*0.75),mix(a,b,0.5),smoothstep(0.08,0.5,pitch));
+            }
+            float grain=ws_noise(p*3.1)-0.5;
+            if (mode==14) {
+                float band=shade*3.0+grain*0.48+0.22*ws_noise(p);
+                float ink=0.12*floor(band)+0.1*smoothstep(0.2,0.8,fract(band));
+                return mix(a,b,ink+0.15*ws_line(band,width*1.6,pitch*5.0));
+            }
+            vec2 pen=mat2(dir.x,-dir.y,dir.y,dir.x)*p;
+            if (mode==9) {
+                float aa=clamp(pitch*6.0,0.01,0.35);
+                float r=0.10+width*0.8+0.19*shade;
+                float dots=1.0-smoothstep(r-aa,r+aa,length(fract(pen*8.0)-0.5));
+                return mix(a,b,0.16*floor(shade*3.0)+0.42*shade*mix(dots,0.18,smoothstep(0.025,0.1,pitch)));
+            }
+            float t=ws_line(pen.x*9.0+grain*0.36,width*2.7+shade*0.09,pitch*9.0);
+            if (mode==12)
+                return mix(a,b,t*(1.0-shade*0.76)+0.07);
+            float crosshatch=ws_line(pen.y*10.0+grain*0.25,width*2.2,pitch*10.0);
+            return mix(a,b,clamp(0.10+grain*0.09+t*(0.15+0.47*shade)
+                        +0.46*crosshatch*smoothstep(0.32,0.83,shade),0.0,0.90));
+        }
+    )
     /* The styled base colour.  Patterns use model-local world units projected
      * on the face's dominant plane, so cells keep their size on every texture
      * and move with doors and lifts. */
     WS_GLSL(
-        vec3 q2px_ws_albedo(vec3 a0, vec3 pos, vec3 dx, vec3 dy, vec3 n) {
+        vec3 q2px_ws_albedo(vec3 a0, vec3 pos, vec3 dx, vec3 dy, vec3 n, vec3 light) {
             int mode = int(u_world_style[0].y + 0.5);
             if (mode == 3)
                 return vec3(dot(a0, vec3(0.2126, 0.7152, 0.0722)));
@@ -550,7 +728,7 @@ static const char ws_glsl[] =
             if (mode == 5)
                 return n.z >= 0.69 ? u_world_style[4].rgb
                      : (n.z <= -0.69 ? u_world_style[6].rgb : u_world_style[5].rgb);
-            if (mode != 1 && mode != 2)
+            if (mode < 6 && mode != 1 && mode != 2)
                 return u_world_style[2].rgb;
             vec3 an = abs(n);
             vec3 q = pos * u_world_style[0].z;
@@ -571,6 +749,9 @@ static const char ws_glsl[] =
                     w = abs(qx.xz) + abs(qy.xz);
                 }
             }
+            if (mode >= 6)
+                return ws_paint(mode,p,w,q,abs(qx.z)+abs(qy.z),n,
+                    dot(light,vec3(0.2126,0.7152,0.0722)));
             if (mode == 1)
                 return mix(u_world_style[2].rgb, u_world_style[3].rgb,
                            q2px_ws_checker(p, w));
@@ -590,7 +771,14 @@ static const char ws_glsl[] =
             float lc = lum;
             if (abs(u_world_style[1].y - 1.0) > 0.0001)
                 lc = 0.5 * pow(lum * 2.0, u_world_style[1].y);
-            if (mode == 4)
+            if (mode >= 6) {
+                /* Paper and plaster are much brighter than the source
+                 * textures. Roll off overbright lightmaps before tinting
+                 * so strokes and palette differences remain visible. */
+                lc = 0.12 + 0.88 * lc / (0.65 + lc);
+                c = mix(vec3(lum), c, 0.20);
+            }
+            if (mode == 4 || mode == 9)
                 lc = floor(lc * u_world_style[1].w + 0.5) / u_world_style[1].w;
             c *= (lc / lum) * u_world_style[1].x;
             return c;

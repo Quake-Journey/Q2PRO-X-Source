@@ -19,6 +19,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 
 #include "client/esports.h"
 #include "client.h"
+#include "arena_hud.h"
 #include "mod_ui.h"
 #include "connect_resolver.h"
 #include "frag_feed.h"
@@ -497,6 +498,7 @@ bool CL_ForwardToServer(void)
      * the internal OpenFFA roster probe must stand aside rather than swallow
      * their output. */
     CL_PingAdapt_OnUserForward(cmd);
+    if (!Q_stricmp(cmd,"drop")) AH_Drop(Cmd_ArgsFrom(1));
 
     CL_ClientCommand(Cmd_RawArgsFrom(0));
     return true;
@@ -524,6 +526,7 @@ static void CL_ForwardToServer_f(void)
          * as a directly forwarded `players`; internal OpenFFA probing must
          * stand aside for both. */
         CL_PingAdapt_OnUserForward(Cmd_Argv(1));
+        if (!Q_stricmp(Cmd_Argv(1),"drop")) AH_Drop(Cmd_ArgsFrom(2));
         CL_ClientCommand(Cmd_RawArgs());
     }
 }
@@ -967,6 +970,7 @@ void CL_ClearState(void)
     NetAutoPort_Reset();    /* autoport state machine; restores net_clientport if mid-probe */
     Q2PROX_PickupIcons_Reset(); /* Q2PRO-X 2026-05-02 — pickup-sound ring + ctx (static) */
     FragFeed_Clear();
+    AH_Clear();
     LiveIT_Reset();         /* Q2PRO-X 1.5 — live item timers: wipe on map/disconnect */
     LiveITAuth_ResetConnection();  /* new connection generation: drop any auth allow */
     /* Q2PRO-X 1.5 Ping adaptation — the roster is world-scoped, so a map
@@ -3495,6 +3499,15 @@ static void q2prox_prune_stale_bak(const char *rel_path, bool base_path)
             (void)FS_RemoveFileEx(path, pflags);  /* best-effort */
     }
 }
+/* The write path has exactly one root. A read with path flags 0 also
+ * searches baseq2, and without FS_DIR_HOME it can see a read-only install
+ * behind a separate home. Neither is a valid source for a local rename.
+ * default_lookup_flags handles installations without a mod or homedir. */
+static unsigned q2prox_sidecar_lookup(bool base_path)
+{
+    return FS_TYPE_REAL | FS_DIR_HOME | (base_path ? FS_PATH_BASE : FS_PATH_GAME);
+}
+
 static void q2prox_rotate_backups(const char *rel_path, bool base_path)
 {
     char oldp[MAX_QPATH], newp[MAX_QPATH];
@@ -3502,6 +3515,10 @@ static void q2prox_rotate_backups(const char *rel_path, bool base_path)
     /* Drop any stale .bak.N from a higher previous cap before we
      * rotate.  Keeps disk bounded after the cap is lowered. */
     q2prox_prune_stale_bak(rel_path, base_path);
+    /* A first save has no preimage. Never age existing backups for it. */
+    int cur_len = 0;
+    char *cur = q2prox_slurp_file(rel_path, base_path, &cur_len);
+    if (!cur) return;
     /* Shift .bak.(N-1) -> .bak.N ... .bak -> .bak.2, then copy
      * current target to .bak. */
     for (int i = Q2PROX_BACKUP_GENERATIONS; i >= 2; i--) {
@@ -3509,18 +3526,19 @@ static void q2prox_rotate_backups(const char *rel_path, bool base_path)
             continue;
         if (!q2prox_cfg_backup_path(rel_path, i, true, newp, sizeof(newp)))
             continue;
-        if (!FS_FileExistsEx(oldp, FS_TYPE_REAL | pflags))
+        if (!FS_FileExistsEx(oldp, q2prox_sidecar_lookup(base_path)))
             continue;
         /* Use FS_ReplaceFileEx — on Windows, rename() fails if the
          * target exists; the atomic-replace helper handles that.
          * MUST pass `base_path` so FS_PATH_BASE targets resolve
          * under baseq2/ even when fs_game is non-empty. */
-        (void)FS_ReplaceFileEx(oldp, newp, pflags);  /* best-effort */
+        /* Stop on a real failure instead of overwriting the generation
+         * which could not be moved. The live save is still independent. */
+        if (FS_ReplaceFileEx(oldp, newp, pflags) != Q_ERR_SUCCESS) {
+            Z_Free(cur);
+            return;
+        }
     }
-    /* Now copy current target to `.bak`. */
-    int cur_len = 0;
-    char *cur = q2prox_slurp_file(rel_path, base_path, &cur_len);
-    if (!cur) return;
     if (!q2prox_cfg_backup_path(rel_path, 1, true, newp, sizeof(newp))) {
         Z_Free(cur);
         return;
@@ -3529,8 +3547,17 @@ static void q2prox_rotate_backups(const char *rel_path, bool base_path)
     /* `cur` is a raw physical-file image.  Text mode would expand every LF in
      * an existing CRLF file again and corrupt the backup's exact preimage. */
     int wflags = FS_MODE_WRITE | (base_path ? FS_PATH_BASE : 0);
-    FS_OpenFile(newp, &f, wflags);
-    if (f) { FS_Write(cur, (size_t)cur_len, f); FS_CloseFile(f); }
+    int ret = FS_OpenFile(newp, &f, wflags);  /* creates missing parents */
+    if (f) {
+        int wrote = FS_Write(cur, (size_t)cur_len, f);
+        ret = FS_CloseFile(f);
+        if (wrote != cur_len) {
+            ret = wrote < 0 ? wrote : Q_ERR(EIO);
+            (void)FS_RemoveFileEx(newp, pflags);
+        }
+    }
+    if (ret < 0)
+        Com_WPrintf("Q2PRO-X backup %s: %s\n", newp, Q_ErrorString(ret));
     Z_Free(cur);
 }
 
@@ -3569,7 +3596,7 @@ static void q2prox_prune_rejected(const char *rel_path, bool base_path)
     unsigned pflags = base_path ? FS_PATH_BASE : 0;
     int count = 0;
     void **list = FS_ListFiles(dir[0] ? dir : NULL, filter,
-                               FS_TYPE_REAL | FS_SEARCH_BYFILTER | pflags,
+                               q2prox_sidecar_lookup(base_path) | FS_SEARCH_BYFILTER,
                                &count);
     if (!list) return;
     if (count <= Q2PROX_REJECTED_KEEP) {
@@ -6634,13 +6661,40 @@ static void q2prox_cfg_fault_fixture_f(void)
                         "homedir is the disposable agent root");
     if (state.failed || !*which) {
         Com_EPrintf("CFGFX usage/refusal: q2prox_cfg_fault_fixture "
-                    "clean|sharing|lock|denied|staletemp|diskfull|recover|"
+                    "clean|rotate|sharing|lock|denied|staletemp|diskfull|recover|"
                     "parent|demoretain\n");
         Com_Printf("CFGFX RESULT: %d asserted, %d failed\n",
                    state.asserted, state.failed + (!*which ? 1 : 0));
         return;
     }
 
+    if (!strcmp(which, "rotate")) {
+        /* Same basename as a seeded base backup, distinct mod write root.
+         * This stays inside the guarded, non-config fixture namespace. */
+        const char *path = "q2pro-x/cfgfault-rotate.target";
+        static const char *const markers[] = { "one", "two", "three", "four", "five" };
+        bool mod = *FS_ActiveGame() != 0;
+        q2prox_cfgfx_check_(&state, mod, "rotation exercises the mod-local writer");
+        for (int i = 0; mod && i < q_countof(markers); i++) {
+            q2prox_cfgfx_writer_t writer = { markers[i] };
+            q2prox_cfg_write_result_t wr = q2prox_write_atomic_result_(
+                path, false, "local backup fixture", Q2PROX_SAVE_EXPLICIT_SAVE,
+                q2prox_cfgfx_writer_, &writer, true);
+            q2prox_cfgfx_check_(&state, wr.ok, "mod-local save committed");
+            for (int g = 1; g <= Q2PROX_BACKUP_GENERATIONS; g++) {
+                char bak[MAX_QPATH];
+                q2prox_cfg_backup_path(path, g, true, bak, sizeof(bak));
+                void *data = NULL;
+                int len = FS_LoadFileEx(bak, &data, q2prox_sidecar_lookup(false), TAG_FILESYSTEM);
+                q2prox_cfgfx_check_(&state, g <= i
+                    ? len > 0 && data && strstr((const char *)data, markers[i-g])
+                    : len == Q_ERR(ENOENT), "exact local backup generation");
+                if (data) FS_FreeFile(data);
+            }
+        }
+        Com_Printf("CFGFX RESULT: %d asserted, %d failed\n", state.asserted, state.failed);
+        return;
+    }
     if (!strcmp(which, "demoretain")) {
         q2prox_cfgfx_demo_retain_(&state);
         Com_Printf("CFGFX RESULT: %d asserted, %d failed\n",
@@ -7794,6 +7848,7 @@ static void CL_InitLocal(void)
      * inside CL_PrepRefresh on each map. */
     Q2PROX_PickupIcons_Init();
     FragFeed_Init();
+    AH_Init();
     LiveIT_Init();          /* Q2PRO-X 1.5 — live item timers: cvars + commands */
     /* MAPGEN-1: the Seam's cvars and commands. Creating the Controller starts
        no worker and opens no handle (contract 2.11), so this is free until
@@ -8992,6 +9047,7 @@ unsigned CL_Frame(unsigned msec)
     // Placed after CL_SetClientTime so client/server time is current.
     LiveIT_Frame(main_extra);
     FragFeed_Frame();
+    AH_Frame();
     CL_ServerTiming_Frame();    /* connection summary + bounded sv_fps discovery */
     /* MAPGEN-1: pump the worker. Nonblocking by contract, and on an idle
        Controller it does nothing at all. */
@@ -9474,6 +9530,7 @@ void CL_Shutdown(void)
     CL_GTV_Shutdown();
 
     FragFeed_Shutdown();
+    AH_Shutdown();
     LiveIT_Shutdown();      /* Q2PRO-X 1.5 — live item timers: deregister commands */
     RH_Shutdown();
     /* MAPGEN-1: stop any worker the Seam owns before anything it might be

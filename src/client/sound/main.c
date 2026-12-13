@@ -1305,6 +1305,11 @@ void S_FreeAllSounds(void)
         S_FreeSound(sfx);
     }
 
+    // A filesystem restart on a mod change frees every sample without
+    // restarting the mixer. No queued loop or cached bed may outlive it.
+    s_num_ambient_loops = 0;
+    menu_weather_handle = 0;
+    menu_weather_bed[0] = 0;
     num_sfx = 0;
 }
 

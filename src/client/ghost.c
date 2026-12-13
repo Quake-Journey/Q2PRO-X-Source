@@ -913,6 +913,7 @@ typedef struct {
     bool        hit_water;      /* impact point is underwater */
     /* Part 2: rocket trail state (mirrors centity_t trail fields). */
     int         trailcount;     /* diminishing trail emission rate (1024 → 100) */
+    float       fx_residue;
     vec3_t      trail_origin;   /* previous frame's end position for trail segment */
     /* Q2PRO-X 1.6 PCE-1 — the identity of the local shot this window belongs
      * to.  Published by the ONE reconciliation Interface at the bottom of this
@@ -1067,6 +1068,7 @@ static void ghost_rocket_spawn(const vec3_t forward, const vec3_t right, const v
     VectorCopy(velocity, g->velocity);
     /* Part 2: initialize rocket trail state — start at full density. */
     g->trailcount = 1024;
+    g->fx_residue = 0;
     VectorCopy(spawn_origin, g->trail_origin);
 
     /* Trace full trajectory once at spawn — BSP is static, so the hit point
@@ -1211,10 +1213,12 @@ static void Ghost_AddToScene(void)
             memset(&trail_shim, 0, sizeof(trail_shim));
             VectorCopy(g->trail_origin, trail_shim.lerp_origin);
             trail_shim.trailcount = g->trailcount;
+            trail_shim.fx_residue = g->fx_residue;
             CL_Q2PX_ProjectileParticlesBegin();
             CL_DiminishingTrail(&trail_shim, g->origin, DT_ROCKET);
             CL_Q2PX_ProjectileParticlesEnd();
             g->trailcount = trail_shim.trailcount;
+            g->fx_residue = trail_shim.fx_residue;
             VectorCopy(trail_shim.lerp_origin, g->trail_origin);
         }
     }
@@ -1960,9 +1964,9 @@ static void ghost_bullet_hit_wall(const vec3_t pos, const vec3_t normal,
     /* Q2PRO-X weapon parts visibility — visual-only gate; the ricochet
      * sound below continues to fire independently of this visual gate. */
     if (WFX_Visible(WFX_SRC_OWN_PREDICTED, WFX_C_IMPACT_WALL)) {
-        /* TE_GUNSHOT: CL_ParticleEffect(pos, dir, 0, 40) + CL_SmokeAndFlash */
+        /* TE_GUNSHOT: CL_ParticleEffect(pos, dir, 0, 40) + CL_BulletImpactFlash */
         CL_ParticleEffect(PFAM_GUN_PUFF, pos, normal, 0, 40);
-        CL_SmokeAndFlash(pos);
+        CL_BulletImpactFlash(pos);
     }
 
     /* Ricochet sound — 1 in 8 chance (mirrors server probability) */

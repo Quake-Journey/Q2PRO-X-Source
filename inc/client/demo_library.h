@@ -68,7 +68,8 @@
  *    health transition, so Mega Health is no longer folded into Health.
  * 8: DM2 state uses its recorded delta-frame reference and full-frame resets;
  *    absent references no longer produce plausible but incorrect facts. */
-#define DLI_FACT_DECODER_VERSION    8
+/* v9 stores recorded streaks and their demo times. */
+#define DLI_FACT_DECODER_VERSION    9
 
 /* ------------------------------------------------------------------ */
 /* Bounded record limits (untrusted bytes must never drive allocation) */
@@ -364,6 +365,8 @@ typedef struct {
     int         penalties;          /* sum of |negative score deltas| */
     int         kills;              /* accepted obituaries */
     int         deaths;
+    int         streak, best_streak;
+    int         streak_ms, best_streak_ms;
     int         first_weapon_fact;  /* dli_weapon_fact_t chain, or -1 */
     int         first_pickup_fact;  /* dli_pickup_fact_t chain, or -1 */
 

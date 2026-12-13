@@ -1833,6 +1833,145 @@ model_t *MOD_ForHandle(qhandle_t h)
     return model;
 }
 
+// Item display uses a front-facing, complete illustration. Inventory artwork
+// often depicts only a cropped detail and includes a permanent side divider.
+// Project the installed pickup once per skin into an independent RGBA sprite.
+// No screenshots, offscreen GL state, stalls or files in the player's profile.
+// Include the same breathing room as the flanking HUD item icons. In
+// particular, the two ammo boxes next to the q2dm1 pickup should stay
+// separate from its silhouette even at the 48-unit setting.
+enum { ICON_SIDE=512, ICON_PAD=48, ICON_EDGE=12 };
+
+typedef struct {
+    vec3_t p;
+    vec2_t uv;
+} icon_vertex_t;
+
+static bool icon_triangle(const icon_vertex_t *a, const icon_vertex_t *b, const icon_vertex_t *c,
+                          const byte *skin, int sw, int sh, byte *rgba, float *depth,
+                          int w, int h, int *budget)
+{
+    vec3_t u,v,normal;
+    VectorSubtract(b->p,a->p,u);
+    VectorSubtract(c->p,a->p,v);
+    CrossProduct(u,v,normal);
+    if (fabsf(normal[2])<0.0001f) return true;
+    const float inv=1.0f/normal[2];
+    VectorNormalize(normal);
+    float lit=normal[2]>0 ? 1 : -1;
+    float light=1.12f+lit*(0.24f*normal[2]-0.24f*normal[1]-0.12f*normal[0]);
+    int x0=max(0,(int)floorf(min(a->p[0],min(b->p[0],c->p[0]))));
+    int x1=min(w-1,(int)ceilf(max(a->p[0],max(b->p[0],c->p[0]))));
+    int y0=max(0,(int)floorf(min(a->p[1],min(b->p[1],c->p[1]))));
+    int y1=min(h-1,(int)ceilf(max(a->p[1],max(b->p[1],c->p[1]))));
+    *budget-=(x1-x0+1)*(y1-y0+1);
+    if (*budget<0) return false;
+
+    for (int y=y0;y<=y1;y++) for (int x=x0;x<=x1;x++) {
+        float dx=x+.5f-a->p[0], dy=y+.5f-a->p[1];
+        float f=(dx*v[1]-dy*v[0])*inv, g=(dy*u[0]-dx*u[1])*inv;
+        if (f<-.00001f || g<-.00001f || f+g>1.00001f) continue;
+        int k=y*w+x;
+        float z=a->p[2]+f*u[2]+g*v[2];
+        if (z<=depth[k]) continue;
+        float s=a->uv[0]*(1-f-g)+b->uv[0]*f+c->uv[0]*g;
+        float t=a->uv[1]*(1-f-g)+b->uv[1]*f+c->uv[1]*g;
+        int sx=min(sw-1,(int)((s-floorf(s))*sw)), sy=min(sh-1,(int)((t-floorf(t))*sh));
+        const byte *pixel=skin+4*(sy*sw+sx);
+        if (pixel[3]<128) continue;
+        depth[k]=z;
+        for (int j=0;j<3;j++)
+            rgba[4*k+j]=(byte)min(255.0f,10+light*pixel[j]);
+        rgba[4*k+3]=255;
+    }
+    return true;
+}
+
+static qhandle_t icon_build(const model_t *model,const maliasmesh_t *mesh,const image_t *skin)
+{
+    const maliasvert_t *verts=mesh->cpu_verts?mesh->cpu_verts:mesh->verts;
+    const maliastc_t *tc=mesh->cpu_tcoords?mesh->cpu_tcoords:mesh->tcoords;
+    const uint16_t *idx=mesh->cpu_indices?mesh->cpu_indices:mesh->indices;
+    const maliasframe_t *fr=model->frames;
+    if (!verts || !tc || !idx || mesh->numverts<3 || mesh->numverts>8192 ||
+        mesh->numindices<3 || mesh->numindices>24576) return 0;
+    icon_vertex_t *points=Z_Malloc(sizeof(*points)*mesh->numverts);
+    vec3_t lo,hi;
+    ClearBounds(lo,hi);
+    for (int i=0;i<mesh->numverts;i++) {
+        vec3_t p;
+        for (int j=0;j<3;j++) p[j]=fr->translate[j]+fr->scale[j]*verts[i].pos[j];
+        // An orthographic three-quarter view. The camera never follows
+        // EF_ROTATE, so the pickup cannot turn edge-on.
+        float d=.4f*p[0]+.91652f*p[1];
+        VectorSet(points[i].p,-.91652f*p[0]+.4f*p[1],.22f*d-.9755f*p[2],.9755f*d+.22f*p[2]);
+        for (int j=0;j<3;j++)
+            if (!isfinite(points[i].p[j]) || fabsf(points[i].p[j])>65536) goto done;
+        for (int j=0;j<2;j++) {
+            if (!isfinite(tc[i].st[j]) || fabsf(tc[i].st[j])>65536) goto done;
+            points[i].uv[j]=tc[i].st[j];
+        }
+        AddPointToBounds(points[i].p,lo,hi);
+    }
+    float dx=hi[0]-lo[0], dy=hi[1]-lo[1];
+    if (dx<.01f || dy<.01f) goto done;
+    float scale=(ICON_SIDE-2*ICON_PAD)/max(dx,dy);
+    int pad[3]={dx>=dy?ICON_PAD:ICON_EDGE,dy>dx?ICON_PAD:ICON_EDGE,ICON_EDGE};
+    int w=min(ICON_SIDE,Q_rint(dx*scale)+2*pad[0]);
+    int h=min(ICON_SIDE,Q_rint(dy*scale)+2*pad[1]);
+    for (int i=0;i<mesh->numverts;i++)
+        for (int j=0;j<3;j++)
+            points[i].p[j]=(points[i].p[j]-lo[j])*scale+pad[j];
+
+    int sw,sh;
+    byte *rgb=IMG_ReadSkinRGBA(skin,&sw,&sh);
+    if (!rgb) goto done;
+    byte *rgba=Z_Mallocz(4*w*h);
+    float *depth=Z_Mallocz(sizeof(*depth)*w*h);
+    int budget=ICON_SIDE*ICON_SIDE*32;
+    bool ok=true;
+    for (int i=0;i+2<mesh->numindices;i+=3) {
+        if (idx[i]>=mesh->numverts || idx[i+1]>=mesh->numverts || idx[i+2]>=mesh->numverts ||
+            !icon_triangle(points+idx[i],points+idx[i+1],points+idx[i+2],rgb,sw,sh,
+                           rgba,depth,w,h,&budget)) { ok=false; break; }
+    }
+    IMG_FreePixels(rgb);
+    // Outline both light and dark skins. Read only the original coverage,
+    // leaving a transparent margin on every side of the illustration.
+    int filled=0;
+    if (ok) for (int y=4;y<h-4;y++) for (int x=4;x<w-4;x++) {
+        int k=y*w+x;
+        if (!depth[k]) continue;
+        filled++;
+        for (int j=-3;j<=3;j++) for (int i=-3;i<=3;i++) {
+            int m=k+j*w+i;
+            if (depth[m] || i*i+j*j>10) continue;
+            byte *p=rgba+4*m;
+            p[0]=p[1]=p[2]=9;
+            p[3]=max(p[3],i*i+j*j>6?124:220);
+        }
+    }
+    Z_Free(depth);
+    qhandle_t icon=filled?IMG_CreatePickupIcon(model->name,rgba,w,h):0;
+    Z_Free(rgba);
+    Z_Free(points);
+    return icon;
+done:
+    Z_Free(points);
+    return 0;
+}
+
+qhandle_t R_RegisterPickupIcon(qhandle_t handle)
+{
+    if (!handle || (handle&BIT(31))) return 0;
+    const model_t *model=MOD_ForHandle(handle);
+    if (!model || model->type!=MOD_ALIAS || model->numframes<1 || model->nummeshes!=1) return 0;
+    const maliasmesh_t *mesh=model->meshes;
+    if (!mesh->numskins || !mesh->skins || !mesh->skins[0] || mesh->skins[0]==R_NOTEXTURE) return 0;
+    qhandle_t cached=IMG_FindPickupIcon(model->name);
+    return cached?cached:icon_build(model,mesh,mesh->skins[0]);
+}
+
 /* Q2PRO-X 1.4 SP Mutators P2M — read-only public bounds query for
  * alias models.  Returns true for valid alias (MD2 / MD5) models and
  * copies the FIRST-FRAME bbox (the most stable choice — animation

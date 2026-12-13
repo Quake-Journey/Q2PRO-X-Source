@@ -3544,6 +3544,11 @@ static void write_packed_depth_store(sizebuf_t *buf, glStateBits_t bits,
                     abs(q2prox_base_cross.z) * inversesqrt(q2prox_base_n2));
         )
     }
+    /* Keep the established >= 0.5 floor classification. Only styled
+     * architecture has an interior alpha code. Models, sky and clears
+     * remain excluded from both the AO and edge receiver tests. */
+    if (bits & GLS_WORLD_STYLE)
+        GLSL(q2prox_base_floor = 0.25 + 0.50*q2prox_base_floor;)
     GLSL(
         q2prox_vf_enc.a = q2prox_base_floor;
         o_packed_depth = q2prox_vf_enc;
@@ -3643,7 +3648,7 @@ static void write_world_style_base(sizebuf_t *buf, glStateBits_t bits,
         GLSL(vec3 q2px_ws_n = q2px_ws_face_normal(q2px_ws_dx, q2px_ws_dy, v_ws_rel);)
     GLSL(float q2px_ws_k = u_world_style[0].x;)
     GLSP("vec3 q2px_ws_a = %s;\n"
-         "vec3 q2px_ws_s = q2px_ws_albedo(%s, v_ws_pos, q2px_ws_dx, q2px_ws_dy, q2px_ws_n);\n",
+         "vec3 q2px_ws_s = q2px_ws_albedo(%s, v_ws_pos, q2px_ws_dx, q2px_ws_dy, q2px_ws_n, q2px_ws_l);\n",
          rgb, rgb);
     GLSL(vec3 q2px_ws_t = vec3(1.0);)
 }
@@ -4313,6 +4318,52 @@ static void write_fragment_shader(sizebuf_t *buf, glStateBits_t bits)
              * never reads the sampler.  Driver-bound static-uniform
              * cost is one texture handle. */
             GLSL(uniform sampler2D u_avfx_volfog_depth;)
+            GLSL(uniform highp sampler2D u_hdr_autoexp;)
+            GLSL(uniform vec4 u_scene_detail; uniform vec4 u_scene_ink;)
+            /* Reciprocal depth is affine on a plane. Opposed samples
+             * cancel slopes, while concave corners give positive curvature.
+             * Ignore large discontinuities for occlusion, keep for edges. */
+            GLSL(
+                float ws_depth(vec4 d) {
+                    return 1.0-dot(d.rgb,vec3(1.0,1.0/255.0,1.0/65025.0));
+                }
+                float ws_pair(vec2 tc, vec2 span, float z) {
+                    float l=ws_depth(texture(u_avfx_volfog_depth,tc-span));
+                    float r=ws_depth(texture(u_avfx_volfog_depth,tc+span));
+                    vec2 h=(vec2(l,r)-z)/z;
+                    float fall=1.0-smoothstep(0.055,0.28,max(abs(h.x),abs(h.y)));
+                    return smoothstep(0.002,0.065,h.x+h.y)*fall;
+                }
+                vec3 ws_surface_detail(vec3 base, vec2 tc) {
+                    vec4 d=texture(u_avfx_volfog_depth,tc);
+                    if (abs(d.a-0.5)>0.30) return base;
+                    float z=max(ws_depth(d),0.00002);
+                    vec2 px=1.0/vec2(textureSize(u_avfx_volfog_depth,0));
+                    if (u_scene_detail.y>0.0) {
+                        float ao=0.0;
+                        for(int i=0;i<2;++i) {
+                            vec2 p=px*u_scene_detail.w*(i==0 ? 0.38 : 1.0);
+                            ao+=ws_pair(tc,vec2(p.x,0),z)+ws_pair(tc,vec2(0,p.y),z)
+                               +ws_pair(tc,p*0.707,z)+ws_pair(tc,vec2(-p.x,p.y)*0.707,z);
+                        }
+                        base*=1.0-0.125*ao*u_scene_detail.y;
+                    }
+                    int mode=int(u_scene_detail.z+0.5);
+                    if (mode==0) return base;
+                    px*=mode==9 ? 1.65 : 1.0;
+                    vec4 down=texture(u_avfx_volfog_depth,tc-vec2(0,px.y));
+                    vec4 up=texture(u_avfx_volfog_depth,tc+vec2(0,px.y));
+                    float vertical=abs(ws_depth(down)+ws_depth(up)-2.0*z);
+                    float horizontal=abs(ws_depth(texture(u_avfx_volfog_depth,tc-vec2(px.x,0)))
+                                       +ws_depth(texture(u_avfx_volfog_depth,tc+vec2(px.x,0)))-2.0*z);
+                    float edge=smoothstep(0.0015,0.009,max(vertical,horizontal)/z);
+                    if (mode==15) {
+                        if (d.a<0.5 || down.a>0.5 || down.a<0.1) return base;
+                        edge=max(edge,0.85);
+                    }
+                    return mix(base,u_scene_ink.rgb,u_scene_ink.a*edge*(mode==6 || mode==14 ? 0.62 : 1.0));
+                }
+            )
             GLSL(uniform sampler2D u_avfx_stars_overlay;)
             GLSL(uniform sampler2D u_avfx_stars_rays;)
             /* Q2PRO-X 1.4 HDR-6B v13 — single-source tone-map helper: the
@@ -4325,6 +4376,8 @@ static void write_fragment_shader(sizebuf_t *buf, glStateBits_t bits)
             GLSL(
                 vec3 q2prox_hdr_display_tm(vec3 c) {
                     vec3 h = max(c, vec3(0.0)) * u_hdr_exposure;
+                    if (u_scene_detail.x > 0.5)
+                        h *= exp2(dot(texelFetch(u_hdr_autoexp,ivec2(0),0).rg,vec2(1.0/256.0)));
                     if (u_hdr_tonemap < 0.5) {
                         h = clamp(h, 0.0, 1.0);
                     } else if (u_hdr_tonemap < 1.5) {
@@ -9386,6 +9439,9 @@ static void write_fragment_shader(sizebuf_t *buf, glStateBits_t bits)
             GLSL(vec4 diffuse = blur(u_texture, tc, u_fog_color.xy);)
         else
             GLSL(vec4 diffuse = texture(u_texture, tc);)
+        if (bits & GLS_BLOOM_OUTPUT)
+            GLSL(if (u_scene_detail.y>0.0 || u_scene_detail.z>0.0)
+                     diffuse.rgb=ws_surface_detail(diffuse.rgb,tc);)
 
         /* World appearance: the architectural base-colour outlet, before
          * Surface Materials compose their layers on it.  Alpha untouched. */
@@ -15862,7 +15918,9 @@ static void bind_surface_material_texture_units(GLuint program, glStateBits_t bi
  * reject cached grading programs that invert shadow hues into bright blue. */
 /* 194 -> 195: model-part overlays feed bloom with their resolved anatomical
  * colours, including GPU MD2/MD5; keep the backend cache epoch in sync. */
-#define SHBIN_SCHEMA_VER    206u
+/* 206 -> 207: HF5 world-style block, depth annotations and the composite
+ * exposure sampler must be rebuilt together on both shader backends. */
+#define SHBIN_SCHEMA_VER    207u
 _Static_assert(SHBIN_SCHEMA_VER == Q2PROX_SHADER_CACHE_EPOCH,
                "renderer and ANGLE shader-cache epochs must move together");
 #define SHBIN_FNV_BASIS     0xcbf29ce484222325ull
@@ -16284,7 +16342,7 @@ glStateBits_t GL_ShaderRuntimeStateBits(glStateBits_t state)
     /* TZ 2026-06-19 P1b — also write packed depth for OPAQUE geometry when the
      * realistic-water depth features are on, so the pre-water snapshot has valid
      * floor depth even with volfog off.  Same opaque-only gate (no transparent). */
-    if ((glr.avfx_volfog_post_alive || glr.avfx_water_depth_capture_alive
+    if ((glr.avfx_volfog_post_alive || R_WorldStyle_NeedDepth() || glr.avfx_water_depth_capture_alive
          || glr.avfx_scene_reflect_alive || glr.avfx_puddle_screen_body_alive)
         && !(state & (GLS_DEPTHMASK_FALSE | GLS_BLEND_MASK))) {
         state |= GLS_AVFX_VOLFOG_DEPTH_MRT;
@@ -16941,6 +16999,7 @@ static bool finalize_program_bindings(GLuint program, glStateBits_t bits)
      * per program link). */
     if (bits & GLS_BLOOM_OUTPUT) {
         bind_texture_unit(program, "u_avfx_volfog_depth", TMU_AVFX_VOLFOG_DEPTH);
+        bind_texture_unit(program, "u_hdr_autoexp", 3);
         bind_texture_unit(program, "u_avfx_stars_overlay", TMU_AVFX_STARS_OVERLAY);
         bind_texture_unit(program, "u_avfx_stars_rays", TMU_AVFX_STARS_RAYS);
     }
@@ -17235,6 +17294,10 @@ static void shader_use_program(glStateBits_t key)
         if ((unsigned)dt > s_lazy_longest_us)
             s_lazy_longest_us = (unsigned)dt;
         s_lazy_last_key = key;
+    }
+    if (key & GLS_BLOOM_OUTPUT) {
+        GLuint *current = HashMap_Lookup(GLuint, gl_static.programs, &key);
+        if (current && *current) R_WorldStyle_Composite(*current);
     }
 }
 
@@ -18164,7 +18227,14 @@ static void shader_state_bits(glStateBits_t bits)
     bits = GL_ShaderRuntimeStateBits(bits);
     R_WorldStyle_NoteState(bits);
 
-    glStateBits_t diff = (glStateBits_t)GL_StateDiff(gls.state_bits, bits);
+    // GL_StateBits caches the request. Opaque draws can additionally
+    // acquire a packed depth target here. Compare resolved states so a
+    // following blended draw (e.g. impact smoke without bloom) detaches
+    // that target instead of blending into the world's depth and ink mask.
+    glStateBits_t previous = GL_StateCacheValid(gls.state_bits)
+                           ? gls.shader_bits : (glStateBits_t)GLS_STATE_INVALID;
+    glStateBits_t diff = (glStateBits_t)GL_StateDiff(previous, bits);
+    gls.shader_bits = bits;
 
     /* GL_CommonStateBits also tracks entry/exit of the independent mirror
      * capture layer, which is not encoded in `bits`.  The helper itself still
@@ -19120,7 +19190,7 @@ static void shader_update_blur(void)
      * and pick the proper program from the cache, so we lose nothing
      * by skipping this rebind when the sentinel is set. */
     if (changed && gls.state_bits != (glStateBits_t)~(glStateBits_t)0)
-        shader_use_program(GL_ShaderCacheKey(gls.state_bits));
+        shader_use_program(GL_ShaderCacheKey(gls.shader_bits));
 }
 
 static void gl_bloom_sigma_changed(cvar_t *self)

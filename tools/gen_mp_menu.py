@@ -31,7 +31,7 @@ MP_MAIN = '''begin main
     action --status "Server browsers, favorites and direct/legacy join paths." --status-ru "Браузеры серверов, избранное и прямой/классический вход." --name-ru "Присоединиться..." "Join online..." pushmenu join_online
     action --q2prox --status "Q2PRO-X online tuning: laghax, movement, weapon predicts, visibility, timers, player profile, downloads and demos." --status-ru "Онлайн-настройки Q2PRO-X: laghax, движение, предикт оружия, видимость, таймеры, профиль игрока, загрузки и демо." --name-ru "Настройки онлайн-игры..." "Online play setup..." pushmenu j_online_setup
     action --q2prox --status "Live respawn timers for strategic items: manual and own-pickup timers with HUD/sound controls." --status-ru "Живые таймеры возрождения стратегических предметов: ручные и по своему подбору, с настройками HUD/звука." --name-ru "Таймеры предметов..." "Item respawn timers..." pushmenu q2prox_live_item_timers
-    action --q2prox --status "Item/player highlights and multiplayer visibility controls." --status-ru "Подсветка предметов/игроков и настройки видимости для сетевой игры." --name-ru "Видимость и подсветка..." "Visibility & highlights..." pushmenu q2prox_vis
+    action --q2prox --status "Choose pickup icons and configure highlighting for items, weapons and players." --status-ru "Выбери значки предметов на карте и настрой подсветку предметов, оружия и игроков." --name-ru "Видимость и подсветка..." "Visibility & highlights..." pushmenu q2prox_vis
 
     section --name-ru "Игрок и сеть" "Player & Network"
     action --status "Built-in player setup with 3D model preview." --status-ru "Встроенная настройка игрока с 3D-превью модели." --name-ru "Настройка игрока" "Player setup" pushmenu players
@@ -49,6 +49,7 @@ MP_MAIN = '''begin main
     action --q2prox --status "Choose colour appearance, AVFX, player contact, lighting or visibility presets." --status-ru "Общие цветовые темы, пресеты AVFX, контактов игрока, освещения и видимости." --name-ru "Пресеты..." "Presets..." pushmenu q2prox_presets
     action --q2prox --status "Open the online music player (PROMODJ): search, play, overlay." --status-ru "Открывает плеер онлайн-музыки (PROMODJ): поиск, воспроизведение и overlay." --name-ru "Онлайн музыка..." "Online music..." pushmenu q2prox_online_music
     action --q2prox --status "Full Q2PRO-X Config menu, including the menu-profile selector and global AVFX disable." --status-ru "Полное меню конфигов Q2PRO-X, включая выбор профиля меню и глобальное отключение AVFX." --name-ru "Конфиг и файлы..." "Config & files..." pushmenu g_config
+    action --q2prox --status "Interface, HUD, controls, effects and system keys." --status-ru "Интерфейс и HUD, управление, эффекты и системные клавиши." --name-ru "Другие настройки..." "More settings..." pushmenu options
     action --q2prox --status "Menu behavior, language, font, scale, opacity, badges and hints." --status-ru "Поведение меню, язык, шрифт, масштаб, прозрачность, метки и хинты." --name-ru "Настройки меню..." "Menu settings..." pushmenu g_menu_settings
     action --q2prox --name-ru "Обновление Q2PRO-X..." --status "Check for client updates and read release notes." --status-ru "Проверить обновления клиента и прочитать изменения." "Q2PRO-X updates..." pushmenu q2prox_client_updates
     action --status "Cvar reference and diagnostic information." --status-ru "Справочник cvar и диагностическая информация." --name-ru "Помощь / о Q2PRO-X..." "Help / about Q2PRO-X..." pushmenu g_help
@@ -63,7 +64,7 @@ end'''
 MP_GAME = '''begin game
     background #0000ff20
     style --compact
-    action --q2prox --show-if "cl_menu_screen_picker 1" --status "Point at a model, the crosshair, view weapon or HUD and click to open its settings. Esc returns here." --status-ru "Наведи на модель, прицел, оружие в руках или HUD и щёлкни, чтобы открыть настройки. Esc возвращает в меню." --name-ru "Что на экране настроить?" "Pick a setting on screen" menu_pick_screen
+    action --q2prox --show-if "cl_menu_screen_picker 1" --status "Click a pickup, icon or model on the map to open Visibility & highlights. The crosshair, view weapon and HUD open their own settings. Esc goes back." --status-ru "Щёлкни по предмету, значку или модели на карте, чтобы открыть «Видимость и подсветка». У прицела, оружия в руках и HUD свои настройки. Esc возвращает в меню." --name-ru "Что на экране настроить?" "Pick a setting on screen" menu_pick_screen
 
     section --name-ru "Сетевая игра" "Multiplayer"
     action --q2prox --status "OpenTDM-X duel bots: local play, active-server settings and saved sessions." --status-ru "Дуэльные боты OpenTDM-X: локальная игра, настройки текущего сервера и сохранения." --name-ru "Боты OpenTDM-X..." "OpenTDM-X bots..." otx_menu
@@ -72,7 +73,7 @@ MP_GAME = '''begin game
     action --status "Server browsers, favorites and direct/legacy join paths." --status-ru "Браузеры серверов, избранное и прямой/классический вход." --name-ru "Присоединиться..." "Join online..." pushmenu join_online
     action --q2prox --status "Q2PRO-X online tuning: laghax, movement, weapon predicts, visibility, item timers, player profile and downloads." --status-ru "Онлайн-настройки Q2PRO-X: laghax, движение, предикт оружия, видимость, таймеры, профиль игрока и загрузки." --name-ru "Настройки онлайн-игры..." "Online play setup..." pushmenu j_online_setup
     action --q2prox --status "Live respawn timers for strategic items." --status-ru "Живые таймеры возрождения стратегических предметов." --name-ru "Таймеры предметов..." "Item respawn timers..." pushmenu q2prox_live_item_timers
-    action --q2prox --status "Item/player highlights and multiplayer visibility controls." --status-ru "Подсветка предметов/игроков и настройки видимости для сетевой игры." --name-ru "Видимость и подсветка..." "Visibility & highlights..." pushmenu q2prox_vis
+    action --q2prox --status "Choose pickup icons and configure highlighting for items, weapons and players." --status-ru "Выбери значки предметов на карте и настрой подсветку предметов, оружия и игроков." --name-ru "Видимость и подсветка..." "Visibility & highlights..." pushmenu q2prox_vis
 
     section --name-ru "Медиа и настройки" "Media & Settings"
     action --status "Built-in demo browser for .dm2/.mvd2 playback." --status-ru "Встроенный браузер демок для воспроизведения .dm2/.mvd2." --name-ru "Демо" "Demos" pushmenu demos
@@ -81,6 +82,7 @@ MP_GAME = '''begin game
     action --q2prox --status "Choose colour appearance, AVFX, player contact, lighting or visibility presets." --status-ru "Общие цветовые темы, пресеты AVFX, контактов игрока, освещения и видимости." --name-ru "Пресеты..." "Presets..." pushmenu q2prox_presets
     action --q2prox --status "Open the online music player (PROMODJ): search, play, overlay." --status-ru "Открывает плеер онлайн-музыки (PROMODJ): поиск, воспроизведение и overlay." --name-ru "Онлайн музыка..." "Online music..." pushmenu q2prox_online_music
     action --q2prox --status "Full Q2PRO-X Config menu, including the menu-profile selector and global AVFX disable." --status-ru "Полное меню конфигов Q2PRO-X, включая выбор профиля меню и глобальное отключение AVFX." --name-ru "Конфиг и файлы..." "Config & files..." pushmenu g_config
+    action --q2prox --status "Interface, HUD, controls, effects and system keys." --status-ru "Интерфейс и HUD, управление, эффекты и системные клавиши." --name-ru "Другие настройки..." "More settings..." pushmenu options
     action --q2prox --status "Menu behavior, language, font, scale, opacity, badges and hints." --status-ru "Поведение меню, язык, шрифт, масштаб, прозрачность, метки и хинты." --name-ru "Настройки меню..." "Menu settings..." pushmenu g_menu_settings
     action --q2prox --name-ru "Обновление Q2PRO-X..." --status "Check for client updates and read release notes." --status-ru "Проверить обновления клиента и прочитать изменения." "Q2PRO-X updates..." pushmenu q2prox_client_updates
     action --status "Cvar reference and diagnostic information." --status-ru "Справочник cvar и диагностическая информация." --name-ru "Помощь / о Q2PRO-X..." "Help / about Q2PRO-X..." pushmenu g_help
@@ -104,13 +106,29 @@ MP_OPTIONS = '''begin options
     action --q2prox --status "Modern server browser scale, layout, filters and sources." --status-ru "Масштаб, раскладка, фильтры и источники современного браузера серверов." --name-ru "Браузер серверов..." "Server browser..." pushmenu q2prox_serverbrowser
     action --q2prox --status "Bandwidth, packet/update rates, async networking and auto UDP port." --status-ru "Канал, частоты пакетов/обновлений, async-сеть и авто UDP-порт." --name-ru "Сеть..." "Network..." pushmenu q2prox_advanced_network
 
-    section --name-ru "Читаемость и тайминги" "Readability & Timing"
+    section --name-ru "HUD и видимость" "HUD & visibility"
+    action --q2prox --status "Sizes, opacity, crosshair and panels." --status-ru "Размеры, прозрачность, прицел и панели." --name-ru "Интерфейс и HUD..." "Interface and HUD..." pushmenu g_interface
+    action --q2prox --status "Configure the OpenTDM team HUD." --status-ru "Настройки командного HUD OpenTDM." --name-ru "Командный HUD..." "Team HUD..." pushmenu q2prox_opentdm_teamhud
     action --q2prox --status "Live item respawn timers." --status-ru "Живые таймеры возрождения предметов." --name-ru "Таймеры предметов..." "Item respawn timers..." pushmenu q2prox_live_item_timers
-    action --q2prox --status "Item/player highlights and multiplayer visibility controls." --status-ru "Подсветка предметов/игроков и настройки видимости." --name-ru "Видимость и подсветка..." "Visibility & highlights..." pushmenu q2prox_vis
-    action --status "Sound engine, volumes, OpenAL, HRTF and voice-chat submenus." --status-ru "Звуковой движок, громкости, OpenAL, HRTF и voice-chat." --name-ru "Звук..." "Sound..." pushmenu g_sound
+    action --q2prox --status "Choose pickup icons and configure highlighting for items, weapons and players." --status-ru "Выбери значки предметов на карте и настрой подсветку предметов, оружия и игроков." --name-ru "Видимость и подсветка..." "Visibility & highlights..." pushmenu q2prox_vis
+    section --name-ru "Управление" "Controls"
+    action --q2prox --status "Mouse, key bindings and weapons." --status-ru "Мышь, клавиши и оружие." --name-ru "Управление..." "Controls..." pushmenu g_controls
+    action --q2prox --status "Ready/vote/drop/follow binds and useful online commands." --status-ru "Бинды ready/vote/drop/follow и полезные сетевые команды." --name-ru "Команды и бинды..." "Commands & binds..." pushmenu q2prox_scripts
+
+    section --name-ru "Эффекты" "Effects"
+    action --q2prox --status "Customize rocket and rail trails. Choose whose flashes, projectiles, trails and explosions to show." --status-ru "Настрой следы ракеты и рейла. Выбери, чьи вспышки, снаряды, следы и взрывы показывать." --name-ru "Эффекты оружия..." "Weapon effects..." pushmenu q2prox_weaponfx
+    action --q2prox --status "Choose which particles and explosion sprites to show. Open Standard particles to change colours and toggle impact smoke." --status-ru "Включи частицы и спрайты взрывов. В «Стандартных частицах» можно менять цвета и выключить дым от попаданий." --name-ru "Частицы и видимость эффектов..." "Particles & effect visibility..." pushmenu g_particles
+
+    section --name-ru "Демо и общение" "Demos & communication"
+    action --q2prox --status "Demo browser settings." --status-ru "Настройки браузера демо." --name-ru "Браузер демо..." "Demo browser..." pushmenu q2prox_demobrowser
+    action --q2prox --status "Demo playback options, MVD director and overlay controls." --status-ru "Настройки воспроизведения демо, MVD director и overlay." --name-ru "Настройки демок..." "Demo options..." pushmenu q2prox_demoplayer
+    action --q2prox --status "Chat translation." --status-ru "Перевод сообщений чата." --name-ru "Переводчик консоли..." "Console translator..." pushmenu q2prox_console_translator
+    section --name-ru "Видео и звук" "Video & audio"
+    action --status "Display mode, render scale, gamma, HDR, GL and renderer submenus." --status-ru "Режим экрана, масштаб рендера, гамма, HDR, GL и рендер." --name-ru "Видео и экран..." "Video & display..." pushmenu g_video
+    action --q2prox --status "Display and capture settings." --status-ru "Настройки вывода и захвата экрана." --name-ru "Вывод и захват экрана..." "Display and capture..." pushmenu q2prox_video
+    action --q2prox --status "Configure output, volume, hit sound, spatial audio, voice chat and music." --status-ru "Настрой устройство вывода, громкость и звук попадания, пространственный звук, голосовой чат и музыку." --name-ru "Звук и акустика..." "Sound & acoustics..." pushmenu g_sound
 
     section --name-ru "Система" "System"
-    action --status "Display mode, render scale, gamma, HDR, GL and renderer submenus." --status-ru "Режим экрана, масштаб рендера, гамма, HDR, GL и рендер." --name-ru "Видео и экран..." "Video & display..." pushmenu g_video
     action --q2prox --status "Full Q2PRO-X Config menu." --status-ru "Полное меню конфигов Q2PRO-X." --name-ru "Конфиг и файлы..." "Config & files..." pushmenu g_config
     action --q2prox --status "Menu behavior, language, font, scale, opacity, badges and hints." --status-ru "Поведение меню, язык, шрифт, масштаб, прозрачность, метки и хинты." --name-ru "Настройки меню..." "Menu settings..." pushmenu g_menu_settings
     action --q2prox --status "Block accidental system shortcuts only while this game window is active." --status-ru "Блокировка случайных системных сочетаний только при активном окне игры." --name-ru "Поведение системных клавиш..." "System key behavior..." pushmenu g_system_keys
