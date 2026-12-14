@@ -1253,12 +1253,14 @@ static void dp_refresh_cached_entry(void)
  * Same behaviour `CL_GetDemoInfo` / `parse_info_string` produced at
  * index-build time, just from live state. Output truncated to
  * `outsz - 1`. */
-static void dp_build_players_live(char *out, size_t outsz)
+static void dp_build_players_live(char *out, size_t outsz, bool mvd)
 {
     out[0] = 0;
     size_t used = 0;
-    for (int i = 0; i < MAX_CLIENTS; i++) {
-        const char *n = cl.clientinfo[i].name;
+    char names[MAX_CLIENTS][16];
+    int count=mvd ? MVD_GetPlayerList(names,MAX_CLIENTS) : MAX_CLIENTS;
+    for (int i = 0; i < count; i++) {
+        const char *n = mvd ? names[i] : cl.clientinfo[i].name;
         if (!n || !*n) continue;
         size_t nl  = strlen(n);
         size_t add = nl + (used ? 1 : 0);
@@ -1640,6 +1642,33 @@ static void dp_director_tick(dp_mode_t player_mode)
 /* Layout                                                              */
 /* ------------------------------------------------------------------ */
 
+static int dp_panel_height(dp_mode_t mode)
+{
+    return dp_row_h*4 + dp_pad*2 + (mode==DP_MODE_MVD2 ? dp_btn_h+dp_pad : 0);
+}
+
+static int dp_panel_top(int h, int height)
+{
+    int yoff=cl_demoplayer_overlay_y ? Q_clip(cl_demoplayer_overlay_y->integer,0,h/2) : 0;
+    return max(0,h-height-dp_pad-yoff);
+}
+
+static bool dp_strip_get_pos(int *x, int *y);
+
+int DP_ReservedBottom(int hud_h)
+{
+    if (!cl_demoplayer_overlay || !cl_demoplayer_overlay->integer || dp_hidden ||
+        !dp_effective_alpha_u8() || hud_h<=0) return 0;
+    dp_mode_t mode=dp_detect_mode(NULL,NULL,NULL);
+    if (mode==DP_MODE_NONE) return 0;
+    dp_update_metrics();
+    int top=dp_panel_top(hud_h,dp_panel_height(mode))-dp_pad;
+    cvar_t *timers=Cvar_FindVar("cl_demo_item_timers_world");
+    if (timers && (timers->integer==2 || timers->integer==3) && !dp_strip_get_pos(NULL,NULL))
+        top-=dp_btn_h+6;
+    return min(hud_h,hud_h-top);
+}
+
 static void dp_compute_layout(int hud_w, int hud_h, dp_mode_t mode)
 {
     dp_update_metrics();
@@ -1659,17 +1688,11 @@ static void dp_compute_layout(int hud_w, int hud_h, dp_mode_t mode)
      * 3b product change — the transport row used to hold chase/
      * score/POV too and was getting crowded. */
     bool mvd_row_visible = (mode == DP_MODE_MVD2);
-    int bar_h = dp_row_h * 4 + dp_pad * 2;
-    if (mvd_row_visible)
-        bar_h += dp_btn_h + dp_pad;
+    int bar_h = dp_panel_height(mode);
 
     int bar_w = hud_w - dp_pad * 2;
     int bar_x = dp_pad;
-    int yoff  = cl_demoplayer_overlay_y ? cl_demoplayer_overlay_y->integer : 0;
-    if (yoff < 0) yoff = 0;
-    if (yoff > hud_h / 2) yoff = hud_h / 2;
-    int bar_y = hud_h - bar_h - dp_pad - yoff;
-    if (bar_y < 0) bar_y = 0;
+    int bar_y = dp_panel_top(hud_h,bar_h);
 
     dp_bar_x = bar_x;
     dp_bar_y = bar_y;
@@ -3230,11 +3253,11 @@ static void dp_draw_player(float progress, bool paused, int frame,
 
     char players_buf[512];
     const char *players_str = "";
-    if (dp_cached_entry && dp_cached_entry->players &&
+    if (mode!=DP_MODE_MVD2 && dp_cached_entry && dp_cached_entry->players &&
         dp_cached_entry->players[0]) {
         players_str = dp_cached_entry->players;
     } else {
-        dp_build_players_live(players_buf, sizeof(players_buf));
+        dp_build_players_live(players_buf, sizeof(players_buf), mode==DP_MODE_MVD2);
         players_str = players_buf;
     }
     if (!players_str[0]) players_str = "(no players listed)";
@@ -3632,20 +3655,31 @@ static void dp_draw_item_strip(int overlay_a8, int font_pic)
                                  legacy_text, legacy_ring,
                                  &label_rgba, &ring_rgba);
 
+        // At some font scales even a two-digit countdown is wider
+        // than the ring. Keep its segments clear of the actual digits.
+        int tw_px = draw_text ? (int)strlen(label) * dp_font_w : 0;
+        int ring_r = max(5, cell_h / 2 - 1);
+        int ring_cx = text_half_x + text_half_w / 2;
+        int label_w = text_half_w;
+        if (draw_text && draw_ring &&
+            (tw_px+4)*(tw_px+4) + (dp_font_h+4)*(dp_font_h+4) >= 4*ring_r*ring_r) {
+            ring_r = min(ring_r, (text_half_w - tw_px - 6) / 2);
+            if (ring_r < 5) {
+                draw_ring = false;
+            } else {
+                ring_cx = text_half_x + text_half_w - ring_r - 2;
+                label_w -= 2*ring_r + 6;
+            }
+        }
         if (draw_text) {
-            int tw_px = (int)strlen(label) * dp_font_w;
-            int label_x = text_half_x + (text_half_w - tw_px) / 2;
+            int label_x = text_half_x + (label_w - tw_px) / 2;
             int label_y = strip_y + (cell_h - dp_font_h) / 2;
-            dp_draw_text(label_x, label_y, text_half_w, label, label_rgba,
+            dp_draw_text(label_x, label_y, label_w, label, label_rgba,
                          font_pic);
         }
 
-        /* Ring centered on the right-half (around the countdown). */
         if (draw_ring) {
-            int ring_cx = text_half_x + text_half_w / 2;
             int ring_cy = strip_y + cell_h / 2;
-            int ring_r  = cell_h / 2 - 1;
-            if (ring_r < 5) ring_r = 5;
             dp_draw_ring_segments(ring_cx, ring_cy, ring_r, 16,
                                   ring_progress, ring_rgba);
         }

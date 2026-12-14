@@ -287,16 +287,87 @@ static void MVD_LayoutMenu(mvd_client_t *client)
     client->layout_time = svs.realtime;
 }
 
+// Some recordings have no observer and only carry scoreboards when a
+// player opens one. Build a display-only table from this frame, without
+// inventing latency or deaths or filling the recorded layout cache.
+static bool MVD_ScoreRow(char *buf, size_t size, size_t *used, int y,
+                         const char *name, int score)
+{
+    char safe[17], row[80];
+    while (*name == ' ')
+        name++;
+    Q_strlcpy(safe, name, sizeof(safe));
+    for (char *p = safe; *p; p++)
+        if ((unsigned char)*p < 32 || *p == '"' || *p == '\\')
+            *p = '_';
+    if (!safe[0])
+        return false;
+    size_t n = Q_scnprintf(row, sizeof(row), "yv %d string \"%-16s %5d\" ", y, safe, score);
+    if (*used + n >= size)
+        return false;
+    memcpy(buf + *used, row, n + 1);
+    *used += n;
+    return true;
+}
+
+static bool MVD_FrameScores(const mvd_t *mvd, char *buf, size_t size)
+{
+    const mvd_player_t *players[MAX_CLIENTS];
+    int count = 0, y = 8;
+    bool tdm = !Q_stricmp(mvd->gamedir, "opentdm") || !Q_stricmp(mvd->gamedir, "opentdm-x");
+    for (int i = 0; i < mvd->maxclients && count < MAX_CLIENTS; i++) {
+        const mvd_player_t *p = &mvd->players[i];
+        if (!MVD_CanFollow(mvd, p) || !p->name[0])
+            continue;
+        int j = count++;
+        while (j && players[j-1]->ps.stats[STAT_FRAGS] < p->ps.stats[STAT_FRAGS]) {
+            players[j] = players[j-1];
+            j--;
+        }
+        players[j] = p;
+    }
+    if (!count)
+        return false;
+
+    size_t used = 0;
+    if (tdm) {
+        // OpenTDM reports the team names and scores in paired HUD slots.
+        const player_state_t *ps = &players[0]->ps;
+        int a = ps->stats[18], b = ps->stats[19], base = mvd->csr->general;
+        if ((a == base && b == base+1) || (b == base && a == base+1)) {
+            used = Q_scnprintf(buf, size, "xv 72 yv 0 string2 \"Team          Frags\" ");
+            if (MVD_ScoreRow(buf, size, &used, 8, mvd->configstrings[a], ps->stats[23]) &&
+                MVD_ScoreRow(buf, size, &used, 16, mvd->configstrings[b], ps->stats[24])) {
+                if (count == 2)
+                    return true;
+                y = 40;
+            } else {
+                used = 0;
+            }
+        }
+    }
+    used += Q_scnprintf(buf + used, size - used, "xv 72 yv %d string2 \"Player           Frags\" ", y - 8);
+    for (int i = 0; i < count; i++, y += 8) {
+        const mvd_player_t *p = players[i];
+        if (!MVD_ScoreRow(buf, size, &used, y, p->name, p->ps.stats[STAT_FRAGS]))
+            return i > 0;
+    }
+    return true;
+}
+
 static void MVD_LayoutScores(mvd_client_t *client)
 {
     mvd_t *mvd = client->mvd;
     int flags = MSG_CLEAR | MSG_COMPRESS_AUTO;
     const char *layout;
+    char current[MAX_NET_STRING];
 
     if (client->layout_type == LAYOUT_OLDSCORES) {
         layout = mvd->oldscores;
     } else {
         layout = mvd->layout;
+        if (!layout[0] && MVD_IsFile(mvd) && MVD_FrameScores(mvd, current, sizeof(current)))
+            layout = current;
     }
     if (!layout || !layout[0]) {
         layout = "xv 100 yv 60 string \"<no scoreboard>\"";
@@ -498,13 +569,7 @@ static bool MVD_TestTarget(mvd_client_t *client, mvd_player_t *target)
 {
     mvd_t *mvd = client->mvd;
 
-    if (!target)
-        return false;
-
-    if (!target->inuse)
-        return false;
-
-    if (target == mvd->dummy)
+    if (!MVD_CanFollow(mvd, target))
         return false;
 
     if (!client->chase_auto)
@@ -586,7 +651,7 @@ static mvd_player_t *MVD_MostFollowed(mvd_t *mvd)
         }
     }
     for (i = 0, player = mvd->players; i < mvd->maxclients; i++, player++) {
-        if (player->inuse && player != mvd->dummy && maxcount < count[i]) {
+        if (MVD_CanFollow(mvd, player) && maxcount < count[i]) {
             maxcount = count[i];
             target = player;
         }
@@ -605,7 +670,7 @@ static void MVD_UpdateTarget(mvd_client_t *client)
     if (client->chase_mask && !mvd->intermission) {
         for (i = 0; i < mvd->maxclients; i++) {
             target = &mvd->players[i];
-            if (!target->inuse || target == mvd->dummy) {
+            if (!MVD_CanFollow(mvd, target)) {
                 continue;
             }
             ent = &mvd->edicts[i + 1];
@@ -619,7 +684,7 @@ static void MVD_UpdateTarget(mvd_client_t *client)
     // check if current target is still active
     target = client->target;
     if (target) {
-        if (target->inuse) {
+        if ((target == mvd->dummy && target->inuse) || MVD_CanFollow(mvd, target)) {
             return;
         }
         if (!MVD_FollowNext(client, target)) {
@@ -640,7 +705,7 @@ static void MVD_UpdateTarget(mvd_client_t *client)
     }
 
     // if the map has just started, try to return to the previous target
-    if (target && target->inuse && client->chase_wait) {
+    if (client->chase_wait && MVD_CanFollow(mvd, target)) {
         MVD_FollowStart(client, target);
     }
 }
@@ -1037,7 +1102,7 @@ static void MVD_Observe_f(mvd_client_t *client)
         return;
     }
 
-    if (client->oldtarget && client->oldtarget->inuse) {
+    if (MVD_CanFollow(mvd, client->oldtarget)) {
         MVD_FollowStart(client, client->oldtarget);
         return;
     }
@@ -1063,7 +1128,7 @@ static mvd_player_t *MVD_SetPlayer(mvd_client_t *client, const char *s)
         }
 
         player = &mvd->players[i];
-        if (!player->inuse || player == mvd->dummy) {
+        if (!MVD_CanFollow(mvd, player)) {
             SV_ClientPrintf(client->cl, PRINT_HIGH,
                             "[MVD] Player slot number %d is not active.\n", i);
             return NULL;
@@ -1076,7 +1141,7 @@ static mvd_player_t *MVD_SetPlayer(mvd_client_t *client, const char *s)
     match = NULL;
     count = 0;
     for (i = 0, player = mvd->players; i < mvd->maxclients; i++, player++) {
-        if (!player->inuse || !player->name[0] || player == mvd->dummy) {
+        if (!MVD_CanFollow(mvd, player) || !player->name[0]) {
             continue;
         }
         if (!Q_stricmp(player->name, s)) {
@@ -1145,7 +1210,7 @@ static void MVD_Follow_f(mvd_client_t *client)
             goto match;
         case 'p':
             if (client->oldtarget) {
-                if (client->oldtarget->inuse) {
+                if (MVD_CanFollow(client->mvd, client->oldtarget)) {
                     MVD_FollowStart(client, client->oldtarget);
                 } else {
                     SV_ClientPrintf(client->cl, PRINT_HIGH,
@@ -1422,7 +1487,7 @@ static void print_channel(client_t *cl, mvd_t *mvd)
     total = 0;
     for (i = 0; i < mvd->maxclients; i++) {
         player = &mvd->players[i];
-        if (!player->inuse || player == mvd->dummy) {
+        if (!MVD_CanFollow(mvd, player)) {
             continue;
         }
         len = strlen(player->name);
@@ -1952,7 +2017,7 @@ static void MVD_GameClientBegin(edict_t *ent)
         client->target = mvd->dummy;
         MVD_SetFollowLayout(client);
         MVD_UpdateClient(client);
-    } else if (target && target->inuse) {
+    } else if (MVD_CanFollow(mvd, target)) {
         // start normal chase cam mode
         MVD_FollowStart(client, target);
     } else {

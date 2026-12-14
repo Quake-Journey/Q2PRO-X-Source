@@ -1,4 +1,5 @@
 #include "arena_hud.h"
+#include "client/arena_loadout.h"
 #include "opentdm_team_hud.h"
 #include "menu_colors.h"
 #include "custom_font.h"
@@ -245,7 +246,6 @@ static void time_route(int ms,float speed)
 // Client-side inventory for the compact status HUD. A Q2 playerstate carries
 // the current ammo bucket only. Never open the inventory on the user's behalf
 // and never derive ownership or quantities from nearby world entities.
-enum { LO_SHELLS, LO_BULLETS, LO_GRENADES, LO_ROCKETS, LO_CELLS, LO_SLUGS, LO_POOLS };
 static const char *const pool_names[] = { "Shells","Bullets","Grenades","Rockets","Cells","Slugs" };
 static const char *const pool_icons[] = { "a_shells","a_bullets","a_grenades","a_rockets","a_cells","a_slugs" };
 static const struct {
@@ -264,13 +264,8 @@ static const struct {
     {"Railgun", "w_railgun", "rail", LO_SLUGS},
     {"BFG10K", "w_bfg", "bfg", LO_CELLS}
 };
-enum { LO_COUNT = q_countof(weapons), LO_HAND = 5, LO_BFG = 10 };
-static struct {
-    int frame, player, chase, current, picked, picked_icon, bucket;
-    bool valid, dead, inventory, warmup, owned[LO_COUNT];
-    unsigned acquired[LO_COUNT], sequence;
-    int ammo[LO_POOLS];
-} kit;
+_Static_assert(LO_COUNT == q_countof(weapons), "weapon table");
+static arena_loadout_t kit;
 static cvar_t *loadout, *kit_sort, *replace_status, *kit_scale, *kit_width, *kit_theme, *kit_custom[AC_COUNT];
 static cvar_t *opacity[AH_COUNT];
 static cvar_t *kit_icons, *kit_text, *kit_icon_alpha, *kit_text_alpha, *kit_font;
@@ -329,17 +324,17 @@ void AH_Drop(const char *name)
 // Explicit display order. Never reorder the protocol/model lookup table.
 static const byte kit_order[LO_COUNT]={0,LO_HAND,6,1,2,3,4,7,8,9,10};
 
-static void kit_acquisitions(int pickup)
+static void kit_acquisitions(arena_loadout_t *k, int pickup)
 {
     // A snapshot has no acquisition times. Add newly discovered slots in a
     // stable order, preserving known chronology even when the sort is off.
-    kit.owned[0]=true;
+    k->owned[0]=true;
     for (int j=1;j<LO_COUNT;j++) {
         int i=kit_order[j];
-        if (!kit.owned[i]) kit.acquired[i]=0;
-        else if (!kit.acquired[i] && i!=pickup) kit.acquired[i]=++kit.sequence;
+        if (!k->owned[i]) k->acquired[i]=0;
+        else if (!k->acquired[i] && i!=pickup) k->acquired[i]=++k->sequence;
     }
-    if (pickup>0 && kit.owned[pickup]) kit.acquired[pickup]=++kit.sequence;
+    if (pickup>0 && k->owned[pickup]) k->acquired[pickup]=++k->sequence;
 }
 
 static int kit_slots(int *slots)
@@ -400,9 +395,138 @@ static void kit_warmup_spawn(void)
         kit.owned[LO_HAND] = true;
 }
 
+static void kit_reset(arena_loadout_t *k, int player, int chase)
+{
+    memset(k,0,sizeof(*k));
+    k->player=player;
+    k->chase=chase;
+    k->valid=true;
+    k->current=k->bucket=-1;
+    k->owned[0]=true;
+    for (int p=0; p<LO_POOLS; p++) k->ammo[p]=-1;
+}
+
+static const char *kit_image(const cs_remap_t *csr, const configstring_t *cs, int image)
+{
+    return image>0 && image<csr->max_images ? cs[csr->images+image] : NULL;
+}
+
+// Standard TDM grants for pools that are not in STAT_AMMO. Never infer
+// a gun from an ammo box. A direct playerstate count always wins below.
+static void kit_grant(arena_loadout_t *k, const char *name, int w, int pool, int boxes)
+{
+    static const int amount[LO_POOLS]={10,50,5,5,50,10};
+    static const int limit[][LO_POOLS]={
+        {100,200,50,50,200,50}, {150,250,50,50,250,75}, {200,300,100,100,300,100}
+    };
+    bool pack=name && !Q_stricmp(name,"Ammo Pack");
+    bool belt=name && !Q_stricmp(name,"Bandolier");
+    if (pack) k->capacity=2;
+    if (belt && !k->capacity) k->capacity=1;
+    if (w>=0 && w!=LO_HAND) {
+        pool=weapons[w].pool;
+        // A gun can replace its adjacent ammo pickup in the same frame's
+        // message. The gun has its own grant in addition to the box sound.
+        // Hand grenades are the ammo pickup itself.
+        boxes++;
+    }
+    for (int p=0;p<LO_POOLS;p++) {
+        if (p!=pool && !pack && !(belt && (p==LO_SHELLS || p==LO_BULLETS))) continue;
+        if (k->ammo[p]<0) continue; // joined mid-life without a known count
+        int add=amount[p]*(p==pool ? max(1,boxes) : 1);
+        k->ammo[p]=min(k->ammo[p]+add,limit[k->capacity][p]);
+    }
+    if (k->ammo[LO_GRENADES]>0) k->owned[LO_HAND]=true;
+}
+
+static void kit_observe(arena_loadout_t *k, const player_state_t *ps,
+                        const cs_remap_t *csr, const configstring_t *cs,
+                        int active, bool demo, bool tdm, int boxes)
+{
+    int pickup=-1;
+    int picked=ps->stats[STAT_PICKUP_STRING];
+    int icon=ps->stats[STAT_PICKUP_ICON];
+    if ((picked || icon) && (k->picked!=picked || k->picked_icon!=icon || boxes)) {
+        const char *name=picked>0 && picked<csr->end ? cs[picked] : NULL;
+        const char *image=kit_image(csr,cs,icon);
+        int w=weapon_id(name);
+        if (w<0) w=weapon_id(image);
+        if (w>=0) {
+            k->owned[w]=true;
+            pickup=w;
+        }
+        if (tdm) {
+            int p=pool_id(name);
+            if (p<0) p=pool_id(image);
+            kit_grant(k,name,w,p,boxes);
+        }
+    }
+    k->picked=picked;
+    k->picked_icon=icon;
+    if (demo) {
+        // A second pickup can overwrite the first message in one frame.
+        // The selected inventory icon still identifies the owned weapon.
+        int selected=weapon_id(kit_image(csr,cs,ps->stats[STAT_SELECTED_ICON]));
+        if (selected>=0) k->owned[selected]=true;
+    }
+    int pool=pool_id(kit_image(csr,cs,ps->stats[STAT_AMMO_ICON]));
+    if (active>=0) k->owned[active]=true;
+    if (pool>=0) {
+        k->ammo[pool]=max(0,ps->stats[STAT_AMMO]);
+        if (pool==LO_GRENADES) k->owned[LO_HAND]=k->ammo[pool]>0;
+    }
+    k->current=active;
+    k->bucket=pool;
+    kit_acquisitions(k,pickup);
+}
+
+#if USE_MVD_CLIENT
+void AH_RecordDemoFrame(arena_loadout_t *k, const player_state_t *ps,
+                        const cs_remap_t *csr, const configstring_t *cs,
+                        int slot, bool tdm, int boxes)
+{
+    int pm=ps->pmove.pm_type;
+    bool dead=pm==PM_DEAD || pm==PM_GIB || ps->stats[STAT_HEALTH]<=0;
+    int model=ps->gunindex & GUNINDEX_MASK;
+    int active=model>0 && model<csr->max_models ? gun_id(cs[csr->models+model]) : -1;
+    if (active<0) active=weapon_id(kit_image(csr,cs,ps->stats[STAT_HELPICON]));
+    bool warmup=tdm && ps->stats[TDM_PHASE]==csr->general+6 &&
+                !Q_stricmp(cs[csr->general+6],"Warmup");
+    if (!k->valid || (k->dead && !dead) || (k->warmup && !warmup)) {
+        bool respawn=k->valid && k->dead && !dead;
+        kit_reset(k,slot,0);
+        // Only a standard fresh spawn has a known base for inactive ammo.
+        if (tdm && !warmup && (respawn || (active==0 && ps->stats[STAT_HEALTH]==100 &&
+            !ps->stats[STAT_ARMOR] && !ps->stats[STAT_PICKUP_STRING])))
+            memset(k->ammo,0,sizeof(k->ammo));
+    }
+    k->warmup=warmup;
+    k->dead=dead;
+    if (!dead) kit_observe(k,ps,csr,cs,active,true,tdm,boxes);
+}
+#endif
+
+static bool demo_view, demo_follow;
+static int demo_slot;
+
 static void kit_frame(void)
 {
     const int player=cl.frame.clientNum;
+    demo_view=demo_follow=false;
+#if USE_MVD_CLIENT
+    if (cls.state==ca_active && sv_running && sv_running->integer==ss_broadcast) {
+        arena_loadout_t observed;
+        demo_view=MVD_DemoView(&demo_slot,&demo_follow,&observed);
+        if (demo_view && demo_slot<0) {
+            kit.valid=false;
+            return;
+        }
+        if (demo_view && demo_slot==player && observed.valid && cl.frame.valid) {
+            kit=observed;
+            return;
+        }
+    }
+#endif
     const int chase=cl.frame.ps.stats[STAT_CHASE];
     int pm=cl.frame.ps.pmove.pm_type;
     if (cls.state!=ca_active || !cl.frame.valid ||
@@ -419,13 +543,7 @@ static void kit_frame(void)
     bool match_start = kit.warmup && phase && !Q_stricmp(phase, "Match");
     if (!kit.valid || player!=kit.player || chase!=kit.chase || cl.frame.number<kit.frame ||
         (kit.dead && !dead) || match_start) {
-        memset(&kit,0,sizeof(kit));
-        kit.player=player;
-        kit.chase=chase;
-        kit.valid=true;
-        kit.current=kit.bucket=-1;
-        kit.owned[0]=true;
-        for (int p=0; p<LO_POOLS; p++) kit.ammo[p]=-1;
+        kit_reset(&kit,player,chase);
     }
     kit.frame=cl.frame.number;
     kit.inventory=false;
@@ -440,7 +558,6 @@ static void kit_frame(void)
             kit_warmup_spawn();
         kit.warmup = true;
     }
-    int pickup=-1;
     // A real svc_inventory corrects the observed set, including dropped items.
     if (snapshot && !chase) {
         for (int i=1; i<MAX_ITEMS && cl.csr.items+i<cl.csr.end; i++) {
@@ -451,22 +568,6 @@ static void kit_frame(void)
         }
     }
 
-    int picked=cl.frame.ps.stats[STAT_PICKUP_STRING];
-    int icon=cl.frame.ps.stats[STAT_PICKUP_ICON];
-    if ((picked || icon) && (kit.picked!=picked || kit.picked_icon!=icon)) {
-        const char *name = picked>0 && picked<cl.csr.end ? cl.configstrings[picked] : NULL;
-        const char *image = stat_icon(STAT_PICKUP_ICON);
-        int w=weapon_id(name);
-        if (w<0) w=weapon_id(image);
-        if (w>=0) {
-            kit.owned[w]=true;
-            pickup=w;
-        }
-        // A pickup supplies no quantity. Keep the last confirmed count
-        // until STAT_AMMO or a real inventory snapshot supersedes it.
-    }
-    kit.picked=picked;
-    kit.picked_icon=icon;
     int gun=cl.frame.ps.gunindex & GUNINDEX_MASK;
     int active=gun>0 && gun<cl.csr.max_models ? gun_id(cl.configstrings[cl.csr.models+gun]) : -1;
     if (active<0) active=weapon_id(stat_icon(STAT_HELPICON));
@@ -475,21 +576,14 @@ static void kit_frame(void)
         if (CL_ResolveVwepNameForSlot(player,vwep,sizeof(vwep)))
             active=gun_id(vwep);
     }
-    int pool=pool_id(stat_icon(STAT_AMMO_ICON));
-    if (active>=0) kit.owned[active]=true;
-    if (pool>=0) {
-        kit.ammo[pool]=max(0,cl.frame.ps.stats[STAT_AMMO]);
-        if (pool==LO_GRENADES) kit.owned[LO_HAND]=kit.ammo[pool]>0;
-    }
-    kit.current=active;
-    kit.bucket=pool;
-    kit_acquisitions(pickup);
+    kit_observe(&kit,&cl.frame.ps,&cl.csr,cl.configstrings,active,false,false,0);
 }
 
 typedef struct {
     const char *phase,*clock,*chase;
     qhandle_t ammo;
-    bool free_camera;
+    bool free_camera, scores;
+    char score[2*MAX_QPATH];
 } arena_match_t;
 static arena_match_t match_info;
 
@@ -512,6 +606,33 @@ bool AH_ReplacesStatus(void)
 // STAT_CHASE identifies a different configstring range in each mod.
 // The camera label belongs to the same status group with or without a target.
 
+// OpenTDM right-aligns the two names by adding spaces to the configstrings.
+static void kit_scores(arena_match_t *m)
+{
+    const int base=cl.csr.general;
+    int a=cl.frame.ps.stats[18], b=cl.frame.ps.stats[19];
+    if (!m->phase || !replace_status->integer || cl.max_stats<=31 ||
+        !((a==base && b==base+1) || (a==base+1 && b==base))) return;
+    const char *x=cl.configstrings[a], *y=cl.configstrings[b];
+    while (*x==' ') x++;
+    while (*y==' ') y++;
+    if (!*x || !*y) return;
+    int left=cl.frame.ps.stats[23], right=cl.frame.ps.stats[24];
+    int personal=cl.frame.ps.stats[31];
+    const char *pov=demo_view ? MVD_GetChaseTarget() : NULL;
+    if (!pov && cl.frame.clientNum>=0 && cl.frame.clientNum<cl.maxclients)
+        pov=cl.clientinfo[cl.frame.clientNum].name;
+    Q_snprintf(m->score,sizeof(m->score),"%.16s  %d : %d  %.16s",x,left,right,y);
+    bool duplicate=pov && ((!Q_stricmp(x,pov) && personal==left) ||
+                           (!Q_stricmp(y,pov) && personal==right));
+    if (personal && !duplicate) {
+        size_t pos=strlen(m->score);
+        Q_snprintf(m->score+pos,sizeof(m->score)-pos,"   %s %d",
+                   SCR_ArenaRussian() ? "Фраги" : "Frags",personal);
+    }
+    m->scores=true;
+}
+
 static arena_match_t kit_match(void)
 {
     arena_match_t m={0};
@@ -521,7 +642,11 @@ static arena_match_t kit_match(void)
     int base=cl.csr.general, first;
     int spectator=cl.frame.ps.stats[STAT_SPECTATOR];
     int chase=cl.frame.ps.stats[STAT_CHASE];
-    if (!Q_stricmp(cl.gamedir,"openffa")) {
+    if (demo_view && demo_slot<0) {
+        m.free_camera=true;
+        return m;
+    }
+    if (!demo_view && !Q_stricmp(cl.gamedir,"openffa")) {
         // OpenFFA uses stat_string 17 for both spectator and join prompts.
         if (spectator!=base+FFA_SPECMODE || spectator>=cl.csr.end)
             return m;
@@ -530,19 +655,22 @@ static arena_match_t kit_match(void)
         int phase=cl.frame.ps.stats[TDM_PHASE], clock=cl.frame.ps.stats[TDM_TIME];
         if (phase==base+6 && phase<cl.csr.end) m.phase=cl.configstrings[phase];
         if (clock==base+4 && clock<cl.csr.end) m.clock=cl.configstrings[clock];
-        if (spectator!=1) return m;
+        kit_scores(&m);
+        if (!demo_view && spectator!=1) return m;
         first=base+MAX_CLIENTS;
-    } else if (spectator==1 && (!cl.gamedir[0] || !Q_stricmp(cl.gamedir,"baseq2"))) {
+    } else if ((spectator==1 || demo_view) && (!cl.gamedir[0] || !Q_stricmp(cl.gamedir,"baseq2"))) {
         first=cl.csr.playerskins;
     } else {
         return m;
     }
 
-    if (!chase) {
+    if (demo_view) {
+        m.chase=MVD_GetChaseTarget();
+    } else if (!chase) {
         m.free_camera=true;
         return m;
     }
-    if (chase>=first && chase-first<cl.maxclients && chase<cl.csr.end && cl.configstrings[chase][0]) {
+    if (!demo_view && chase>=first && chase-first<cl.maxclients && chase<cl.csr.end && cl.configstrings[chase][0]) {
         // Stock Quake II sends the skin alongside the name.
         const char *name=first==cl.csr.playerskins ? cl.clientinfo[chase-first].name : cl.configstrings[chase];
         if (name[0]) m.chase=name;
@@ -562,8 +690,15 @@ static arena_match_t kit_match(void)
     return m;
 }
 
+bool AH_OwnsFollowLayout(void)
+{
+    return demo_view && demo_follow && match_info.chase && AH_ReplacesStatus();
+}
+
 bool AH_OwnsMatchStat(int stat)
 {
+    if (match_info.scores && (stat==18 || stat==19 || stat==23 || stat==24 || stat==31))
+        return AH_ReplacesStatus();
     return (stat==STAT_CHASE && match_info.chase) ||
            (stat==STAT_SPECTATOR && (match_info.free_camera || match_info.chase)) ||
            (stat==TDM_PHASE && match_info.phase) ||
@@ -586,6 +721,7 @@ bool AH_ReplacesStat(int stat)
 
 void AH_Clear(void)
 {
+    demo_view=demo_follow=false;
     memset(&match_info,0,sizeof(match_info));
     memset(&kit,0,sizeof(kit));
     memset(&meter,0,sizeof(meter));
@@ -748,7 +884,10 @@ static bool panel_position(arena_widget_t id,int w,int h,int pw,int ph,int *x,in
         *y=Q_clip(*y,0,dy);
     } else {
         *x=l+Q_rint(dx*Q_clip(v%10001,0,10000)*.0001f);
-        *y=Q_rint(dy*Q_clip(v/10001,0,10000)*.0001f);
+        // Preserve the saved screen position until the player would actually
+        // overlap this row. Rescaling every Y moved the kit into the reticle.
+        int travel=(demo_view && footer) ? max(0,h-ph) : dy;
+        *y=min(dy,Q_rint(travel*Q_clip(v/10001,0,10000)*.0001f));
     }
     return v>=0 || m>0;
 }
@@ -766,8 +905,8 @@ static const vrect_t placeholders[AH_COUNT]={
 
 // Only rectangles actually painted in this frame are selectable. The editor
 // also has placeholder rectangles for inactive panels, never expose those.
-static vrect_t drawn[AH_COUNT];
-static int drawn_w,drawn_h;
+static vrect_t drawn[AH_COUNT], drawn_pickup;
+static int drawn_w,drawn_h,drawn_footer;
 static struct { vrect_t rect; arena_widget_t kind; } *hits;
 static int hit_count, hit_capacity;
 
@@ -833,6 +972,8 @@ void AH_BeginDraw(void)
 {
     match_info=kit_match();
     hit_count=0;
+    drawn_footer=0;
+    drawn_pickup=(vrect_t){0};
     memset(drawn,0,sizeof(drawn));
     if (!ed.active) measured_kit_gap=0;
 }
@@ -972,6 +1113,35 @@ static bool overlaps(vrect_t a,vrect_t b)
 // Resolve only after both profile anchors have been applied. Scaling the
 // two rows independently can otherwise consume their entire gap. Leave the
 // saved anchors untouched so reducing scale restores the user's layout.
+// Live timers can use independent coordinates, including split strips.
+// Only displace a strip covered by the player. Keep its saved anchor intact.
+void AH_FitTimerStrip(int w,int h,int pw,int ph,int *x,int *y)
+{
+    if (!drawn_footer || w!=drawn_w || h!=drawn_h || *y+ph<=h-drawn_footer) return;
+    vrect_t r={*x,max(0,h-drawn_footer-ph),pw,ph};
+    const vrect_t occupied[]={drawn[AH_STATUS],drawn[AH_LOADOUT],drawn_pickup};
+    int left=w,right=0,top=h;
+    bool covered=false;
+    for (int i=0;i<q_countof(occupied);i++) {
+        vrect_t panel=occupied[i];
+        if (panel.width<=0 || panel.height<=0) continue;
+        if (overlaps(r,panel)) covered=true;
+        left=min(left,panel.x);
+        right=max(right,panel.x+panel.width);
+        top=min(top,panel.y);
+    }
+    if (covered) {
+        if (right+4+pw<=w && (left<4+pw || *x+pw/2>=w/2))
+            r.x=right+4;
+        else if (left>=4+pw)
+            r.x=left-4-pw;
+        else
+            r.y=max(0,top-4-ph);
+    }
+    *x=r.x;
+    *y=r.y;
+}
+
 static void kit_separate(vrect_t *status,vrect_t *bar,int gap)
 {
     vrect_t padded=*status;
@@ -986,7 +1156,7 @@ static void kit_separate(vrect_t *status,vrect_t *bar,int gap)
 // Collapse to two lines before shrinking the type for a narrow viewport.
 typedef struct {
     const char *label[4];
-    int cells[4], group[2], cw,ch,pad,width,height;
+    int cells[4], group[2], cw,ch,pad,width,height,score_cells;
     bool wrap;
 } kit_banner_t;
 
@@ -1020,12 +1190,17 @@ static kit_banner_t kit_banner(int available,int height)
         b.wrap=(cells+5)*cw>available;
         cells=b.wrap ? max(b.group[0],b.group[1]) : cells+3;
     }
+    if (match_info.scores) {
+        b.score_cells=SCR_ArenaLabel(0,0,0,0,match_info.score,false,0);
+        cells=max(cells,b.score_cells);
+    }
     b.cw=min(cw,available/(cells+2));
     if (b.cw<1) return b;
     b.ch=max(1,Q_rint(height*(float)b.cw/cw));
     b.pad=max(1,b.ch/4);
     b.width=(cells+2)*b.cw;
     b.height=b.ch+2*b.pad+(b.wrap ? b.ch+b.pad : 0);
+    if (b.score_cells) b.height+=b.ch+b.pad;
     return b;
 }
 
@@ -1034,13 +1209,19 @@ static void kit_banner_draw(const kit_banner_t *b,int cx,int y,float a)
     if (!b->height || a<=0) return;
     int x=cx-b->width/2;
     R_DrawFill32(x,y,b->width,b->height,faded(colors[AC_PANEL],a*.78f));
-    x+=b->cw;
+    int first=b->group[0]+b->group[1]+(b->group[0] && b->group[1] ? 3 : 0);
+    x=cx-first*b->cw/2;
     y+=b->pad;
+    if (b->score_cells) {
+        SCR_ArenaLabel(cx-b->score_cells*b->cw/2,y,b->cw,b->ch,match_info.score,
+                       kit_font->integer==0,faded(colors[AC_TEXT],a));
+        y+=b->ch+b->pad;
+    }
     for (int group=0;group<2;group++) {
         if (!b->group[group]) continue;
         if (b->wrap) {
             x=cx-b->group[group]*b->cw/2;
-            if (group) y+=b->ch+b->pad;
+            if (group && b->group[0]) y+=b->ch+b->pad;
         } else if (group && b->group[0]) {
             R_DrawFill32(x+b->cw+b->cw/2,y,max(1,b->cw/8),b->ch,faded(colors[AC_ACCENT],a));
             x+=3*b->cw;
@@ -1055,9 +1236,73 @@ static void kit_banner_draw(const kit_banner_t *b,int cx,int y,float a)
     }
 }
 
+// Present pickups in the same HUD coordinate space as the player's rows.
+// Keep the original mod renderer as fallback if the arena panel isn't drawn.
+static const char *kit_pickup_label(const char *text)
+{
+    if (!SCR_ArenaRussian()) return text;
+    static const char *const ru[]={"Дробь","Пули","Гранаты","Ракеты","Ячейки","Снаряды рейла"};
+    int p=pool_id(text);
+    if (p>=0) return ru[p];
+    static const char *const guns[]={"Бластер","Дробовик","Супердробовик","Пулемёт","Чейнган",
+        "Гранаты","Гранатомёт","Ракетница","Гипербластер","Рейлган","BFG10K"};
+    int gun=weapon_id(text);
+    if (gun>=0) return guns[gun];
+    static const char *const other[][2]={
+        {"Ammo Pack","Рюкзак"},{"Bandolier","Патронташ"},{"Combat Armor","Жёлтая броня"},
+        {"Body Armor","Красная броня"},{"Jacket Armor","Зелёная броня"},{"Armor Shard","Осколок брони"},
+        {"Mega Health","Мегаздоровье"},{"Health","Здоровье"},{"Stimpack","Стимулятор"},
+        {"Health +10","Здоровье +10"},{"Health +25","Здоровье +25"}
+    };
+    for (int i=0;i<q_countof(other);i++)
+        if (!Q_stricmp(text,other[i][0])) return other[i][1];
+    return text;
+}
+
+bool AH_DrawPickup(int w,int h,qhandle_t icon,const char *name)
+{
+    if (demo_view && !demo_follow && (cl.frame.ps.stats[STAT_LAYOUTS]&LAYOUTS_LAYOUT))
+        return true;
+    vrect_t r=drawn[AH_STATUS];
+    if (!AH_ReplacesStatus() || !r.width || !name || !*name || match_info.free_camera)
+        return false;
+    const char *text=kit_pickup_label(name);
+    int cells=SCR_ArenaLabel(0,0,0,0,text,false,0);
+    int ch=Q_clip(Q_rint(h/48.f*Q_clipf(kit_scale->value,.6f,2)*Q_clipf(kit_text->value,.6f,2)),6,max(6,h/24));
+    int cw=min(max(1,Q_rint(ch*(kit_font->integer==0 ? 1.f : .68f))),w/(cells+6));
+    if (!cw) return false;
+    int pad=max(2,ch/4), side=icon ? ch+pad : 0;
+    int width=cells*cw+side+2*pad, height=ch+2*pad;
+    int cx=r.x+r.width/2;
+    vrect_t p={Q_clip(cx-width/2,0,max(0,w-width)),r.y-height-pad,width,height};
+    // When the transport panel lifts the kit, park the pickup next to
+    // the banner instead of covering the crosshair in the middle.
+    vrect_t center={w/2-h/16,h/2-h/16,h/8,h/8};
+    if (p.y<0 || overlaps(p,drawn[AH_LOADOUT]) || overlaps(p,center)) {
+        vrect_t side_box={r.x+r.width+pad,r.y,width,height};
+        if (side_box.x+width>w) side_box.x=r.x-width-pad;
+        if (side_box.x>=0 && side_box.y+height<=h && !overlaps(side_box,drawn[AH_LOADOUT]))
+            p=side_box;
+        else if (p.y<0 || overlaps(p,drawn[AH_LOADOUT])) return false;
+    }
+    uint32_t saved=R_GetColor();
+    float a=Q_clipf(opacity[AH_STATUS]->value,0,1);
+    R_DrawFill32(p.x,p.y,width,height,faded(colors[AC_PANEL],a*.78f));
+    if (icon) {
+        R_SetColor(faded(U32_WHITE,a*Q_clipf(kit_icon_alpha->value,0,1)));
+        R_DrawStretchPic(p.x+pad,p.y+pad,ch,ch,icon);
+    }
+    SCR_ArenaLabel(p.x+pad+side,p.y+pad,cw,ch,text,kit_font->integer==0,
+                   faded(colors[AC_ACCENT],a*Q_clipf(kit_text_alpha->value,0,1)));
+    drawn_pickup=p;
+    AH_PickBox(AH_PICKUP,p,w,h);
+    R_SetColor(saved);
+    return true;
+}
+
 static void kit_draw(int w,int h,qhandle_t font,int footer)
 {
-    if (!AH_LoadoutActive() || w<=0 || h<=0) return;
+    if (!AH_LoadoutActive() || w<=0 || h<=0 || h-footer<16) return;
     float status_alpha=Q_clipf(opacity[AH_STATUS]->value,0,1);
     float row_alpha=Q_clipf(opacity[AH_LOADOUT]->value,0,1);
     float ia=Q_clipf(kit_icon_alpha->value,0,1), ta=Q_clipf(kit_text_alpha->value,0,1);
@@ -1099,7 +1344,8 @@ static void kit_draw(int w,int h,qhandle_t font,int footer)
             // maximum icon and text multipliers. Keep manual anchors free.
             int room=h-max(reserve,footer);
             if (active_layout()<0 && !footer) room=min(room,Q_rint(h*.46f)-reserve);
-            s=min(s,max(h*.16f,room-head)/(status_h+slot_h+20));
+            if (room<=head+4) return;
+            s=min(s,(room-head)/(status_h+slot_h+20));
         }
     }
     float row=min(s,available/(slot*max(1,count)));
@@ -1203,7 +1449,12 @@ void AH_Draw(int w,int h,qhandle_t font,bool status,int footer)
     if (!cl.frame.valid || cls.state!=ca_active || w<=0 || h<=0) return;
     drawn_w=w;
     drawn_h=h;
+    drawn_footer=footer;
     uint32_t saved=R_GetColor();
+    // A real MVD scoreboard or channel menu is a foreground panel.
+    // The follow caption is the only MVD layout replaced by our banner.
+    if (demo_view && !demo_follow && (cl.frame.ps.stats[STAT_LAYOUTS]&LAYOUTS_LAYOUT))
+        return;
     if (status) {
         kit_draw(w,h,font,footer);
         if (AH_Picking()) {

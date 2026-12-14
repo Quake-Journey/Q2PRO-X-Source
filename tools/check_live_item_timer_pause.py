@@ -45,6 +45,14 @@ static struct { unsigned realtime; int state; struct { bool playback; } demo; } 
 static struct { char gamedir[64]; struct { int general; } csr;
     struct { struct { short stats[32]; } ps; } frame; } cl;
 static bool mvd_file, mvd_waiting;
+#define BASE_FRAMETIME 100
+static int mvd_frame;
+static bool MVD_GetDemoStatus(float *progress, bool *paused, int *frame) {
+    (void)progress; (void)paused;
+    if (!mvd_file || !mvd_frame) return false;
+    *frame=mvd_frame;
+    return true;
+}
 static struct { int integer; } pause_value, *sv_paused = &pause_value;
 static inline bool MVD_IsDemoPlaying(void) { return mvd_file; }
 static inline bool MVD_IsDemoPaused(void) { return mvd_file && mvd_waiting; }
@@ -58,7 +66,7 @@ static unsigned at(unsigned wall, bool paused) {
 }
 static void setup(const char *mod, int general) {
     memset(&lit,0,sizeof(lit)); memset(&cl,0,sizeof(cl)); memset(&cls,0,sizeof(cls));
-    mvd_file=mvd_waiting=false; sv_paused->integer=0;
+    mvd_frame=0; mvd_file=mvd_waiting=false; sv_paused->integer=0;
     strcpy(cl.gamedir,mod); cl.csr.general=general; cls.state=ca_active;
     cl.frame.ps.stats[26]=general+6;
 }
@@ -90,6 +98,22 @@ int main(void) {
         memset(&lit,0,sizeof(lit));      /* map/disconnect clock reset */
         assert(at(200000,false)==200000);
     }
+    setup("opentdm-x",1568); mvd_file=true;
+    mvd_frame=101; assert(at(1000,false)==10000);
+    mvd_frame+=5; assert(at(2000,false)==10500);  /* 0.5x */
+    mvd_frame+=10; assert(at(3000,false)==11500); /* 1x */
+    mvd_frame+=20; assert(at(4000,false)==13500); /* 2x */
+    mvd_waiting=true;
+    assert(at(14000,false)==13500);
+    mvd_waiting=false;
+    assert(at(15000,true)==13500);
+    mvd_frame+=100; assert(at(25000,true)==13500); /* mod timeout */
+    assert(at(26000,false)==13500);
+    mvd_frame+=10; assert(at(27000,false)==14500);
+    memset(&lit,0,sizeof(lit)); /* seek back to 2 seconds */
+    mvd_frame=21; assert(at(28000,false)==2000);
+
+    /* A channel without file frame metadata uses the normal pause clock. */
     setup("opentdm-x",1568); mvd_file=true;
     unsigned armor_due=at(1000,false)+20000;
     mvd_waiting=true;

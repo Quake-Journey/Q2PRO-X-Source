@@ -3705,6 +3705,7 @@ static void SCR_FitPickup(vrect_t *p)
 static void SCR_DrawArenaPickup(void)
 {
     if (!arena_pickup.icon && !arena_pickup.text[0]) return;
+    if (AH_DrawPickup(scr.hud_width,scr.hud_height,arena_pickup.icon,arena_pickup.text)) return;
     modhud_scope_t saved=SCR_BeginModHud();
     ModUI_Surface(2);
     uint32_t rgba=R_GetColor();
@@ -3952,6 +3953,8 @@ static void SCR_ExecuteLayoutString(const char *s,bool measure,bool statusbar)
             if (value < 0 || value >= cl.max_stats) {
                 Com_Error(ERR_DROP, "%s: invalid stat index", __func__);
             }
+            if (statusbar && (value==23 || value==24 || value==31) && AH_OwnsMatchStat(value))
+                continue;
             // The stock DM status bar ends in "xr -50 yt 2 num 3 14".
             // Keep actual scores, mod-specific counters and scoreboard layouts.
             if (statusbar && value==STAT_FRAGS && !cl.frame.ps.stats[STAT_FRAGS] &&
@@ -4943,8 +4946,11 @@ static void SCR_DrawStats(void)
     SCR_EndModHud(saved);
 }
 
-static void SCR_DrawLayout(void)
+static void SCR_DrawLayout(int footer)
 {
+    // Only the MVD follow caption moves into the HUD. Scoreboards, channel
+    // menus and mod layouts remain independent.
+    if (AH_OwnsFollowLayout()) return;
     if (scr_draw2d->integer == 3 && !Key_IsDown(K_F1))
         return;     // turn off for GTV
 
@@ -4958,7 +4964,8 @@ draw:
     if (ModUI_DrawMenu(scr.hud_width,scr.hud_height,scr.font_pic,scr.hud_scale)) return;
     modhud_scope_t saved=SCR_BeginModHud();
     ModUI_Surface(1);
-    if(ModUI_DrawScoreboard(cl.layout,scr.hud_width,scr.hud_height,scr.font_pic)) {
+    int score_h = scr.hud_height - Q_rint(footer * scr.hud_scale / saved.scale);
+    if(ModUI_DrawScoreboard(cl.layout,scr.hud_width,score_h,scr.font_pic)) {
         ModUI_Surface(0);SCR_EndModHud(saved);return;
     }
     if(ModUI_BeginPanel()) {
@@ -5163,11 +5170,16 @@ static void SCR_Draw2D(void)
     arena_pickup.text[0]=0;
     SCR_DrawStats();
 
-    SCR_DrawLayout();
+    // The classic progress bar has already reduced scr.hud_height, while
+    // DP_Draw uses the full presentation rect. Reserve only the overlap.
+    int full_h=Q_rint(scr_present.height*scr.hud_scale);
+    int footer=max(0,DP_ReservedBottom(full_h)-(full_h-scr.hud_height));
+    SCR_DrawLayout(footer);
 
     SCR_DrawInventory();
     AH_Draw(scr.hud_width,scr.hud_height,scr.font_pic,
-            scr_draw2d->integer>1 && !(cl.frame.ps.stats[STAT_LAYOUTS] & LAYOUTS_HIDE_HUD),0);
+            scr_draw2d->integer>1 && !(cl.frame.ps.stats[STAT_LAYOUTS] & LAYOUTS_HIDE_HUD),
+            footer);
 
     SCR_DrawArenaPickup();
     SCR_DrawCenterString();

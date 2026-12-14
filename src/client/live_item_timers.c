@@ -395,7 +395,12 @@ static bool lit_match_paused(void)
  * the paused interval later. Repeated calls in one frame are harmless. */
 static unsigned lit_now(void)
 {
+    // A local MVD is a broadcast, not cls.demo.playback. Use its playback
+    // clock directly. It already includes timescale and stops on pause.
+    int frame;
     unsigned realtime = cls.realtime;
+    if (MVD_GetDemoStatus(NULL, NULL, &frame))
+        realtime = frame > 0 ? (unsigned)(frame - 1) * BASE_FRAMETIME : 0;
     bool paused = CL_IsDemoPlaybackPaused() || lit_match_paused();
     if (!lit.clock_initialized) {
         lit.clock_ms = realtime;
@@ -1719,6 +1724,14 @@ void LiveIT_Configstring(int index, const char *value)
         Com_Printf("live timers: new match; cleared timers and pickup history\n");
 }
 
+void LiveIT_OnSeek(void)
+{
+    LiveIT_Reset();
+    // The local broadcast may not have sent its destination snapshot yet.
+    lit.match_rebase_pending = true;
+    lit.match_boundary_frame = cl.frame.number;
+}
+
 void LiveIT_RegisterMedia(void)
 {
     for (int i = 0; i < LIT_COUNT; i++)
@@ -2285,6 +2298,7 @@ static int lit_draw_strip(const int *order, int n, int x_req, int y_start,
     y_start = max(0, min(y_start, hud_height - strip_h));
     if (!cl_it_hud_split || !cl_it_hud_split->integer)
         AH_Position(AH_TIMERS,hud_width,hud_height,strip_w,strip_h,&x0,&y_start);
+    AH_FitTimerStrip(hud_width,hud_height,strip_w,strip_h,&x0,&y_start);
 
     float alpha = cl_it_hud_alpha ? Cvar_ClampValue(cl_it_hud_alpha, 0, 1) : 1.0f;
     uint8_t a8 = (uint8_t)(alpha * 255.0f + 0.5f);

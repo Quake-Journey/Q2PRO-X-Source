@@ -846,6 +846,8 @@ static const char *score_cell(const modui_score_row_t *r,int col,bool ru,bool hi
         static const char *titles[2][4]={{"#","Player","FPH","Date"},{"#","Игрок","Фрагов/ч","Дата"}};
         return r->header?titles[ru][col]:r->cells[col];
     }
+    if(r->header && r->columns==2 && !col && !strcmp(r->text,"Player           Frags"))
+        return ru?"Игрок":"Player";
     if(r->header) return score_heading(r->columns,col,ru);
     if(r->spectator && r->columns==3 && col==1) return *r->cells[col]?r->cells[col]:ru?"Свободная камера":"Free camera";
     if(!r->spectator && r->columns==3 && col==1) return *r->cells[col]?(ru?"Готов":"Ready"):(ru?"Не готов":"Not ready");
@@ -919,7 +921,8 @@ bool ModUI_DrawScoreboard(const char *layout,int w,int h,qhandle_t font)
     if(!valid) return false;
     modui_style_t *s=&profiles[p].style[0];bool ru=CL_MenuRussianDisplayEnabled();
     float widths[8][8]={{0}},row_y[MODUI_ROWS],table_w=260,body=0;
-    bool summary=data.count>=3 && data.rows[0].header && data.rows[0].columns==2 && data.rows[1].columns==2 && data.rows[2].columns==2;
+    bool summary=data.count>=3 && data.rows[0].header && !strcmp(data.rows[0].text,"Team          Frags") &&
+                 data.rows[1].columns==2 && data.rows[2].columns==2;
     if(summary) body=26;
     for(int i=0;i<data.count;i++) {
         modui_score_row_t *r=&data.rows[i];if(r->skip || r->footer) continue;

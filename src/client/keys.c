@@ -1344,9 +1344,29 @@ void Key_EventWithUIKey(unsigned key, unsigned ui_key, bool down, unsigned time)
         }
     }
 
-    // demo player overlay — only active in interactive mode; in
-    // passive mode the bar is decorative and the game keeps input.
-    if (DP_IsActive()) {
+    // In a local MVD, track the binding rather than the physical key.
+    // Send one chase step, even for a double-jump alias or during pause.
+    // Leave free-camera movement alone when the controls are hidden.
+    bool player_visible = DP_IsActive();
+    bool release_move = false;
+    if (cls.key_dest == KEY_GAME && key != K_SPACE && (key < K_MOUSE1 || key > K_MOUSELAST) &&
+        keybindings[key] && MVD_IsDemoPlaying() &&
+        (player_visible || MVD_GetChaseTarget())) {
+        const char *binding = keybindings[key];
+        bool prev = !Q_stricmp(binding, "+movedown");
+        if (prev || !Q_stricmp(binding, "+moveup") || !Q_stricmp(binding, "+2j")) {
+            if (down && keydown[key] == 1)
+                Cbuf_AddTextFrom(&cmd_buffer, prev ? "cmd invprev\n" : "cmd invnext\n",
+                                 keybinding_remote[key] ? CMD_ORIGIN_REMOTE : CMD_ORIGIN_CONSOLE);
+            if (down || !Q_IsBitSet(buttondown, key))
+                return;
+            release_move = true;
+        }
+    }
+
+    // The visible player owns the rest of the input. Finish a button
+    // held before the overlay opened so its release cannot get lost.
+    if (player_visible && !release_move) {
         if (cls.key_dest & KEY_CONSOLE) {
             if (key >= K_MOUSE1 && key <= K_MOUSELAST) {
                 DP_KeyEvent(key, down);
@@ -1392,6 +1412,13 @@ void Key_EventWithUIKey(unsigned key, unsigned ui_key, bool down, unsigned time)
                      * browser, and Esc'ing the browser returns to
                      * the player exactly as the in-player button
                      * path does. */
+                    fallthrough = true;
+                } else if (key != K_SPACE && (key < K_MOUSE1 || key > K_MOUSELAST) &&
+                           (!Q_stricmp(dpkb, "+score") || !Q_stricmp(dpkb, "+scores") ||
+                            !Q_stricmp(dpkb, "score") || !Q_stricmp(dpkb, "cmd score") ||
+                            !Q_stricmp(dpkb, "cmd help")) && MVD_IsDemoPlaying()) {
+                    // Preserve the binding's own press/release pair even
+                    // when the demo controls appear between the two events.
                     fallthrough = true;
                 } else if (!Q_stricmp(dpkb, "demo_pause_toggle") ||
                            !Q_stricmp(dpkb, "+demo_seek_back") ||

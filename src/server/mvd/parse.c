@@ -204,34 +204,36 @@ static void MVD_UnicastSend(mvd_t *mvd, bool reliable, const byte *data, size_t 
     }
 }
 
-static void MVD_UnicastLayout(mvd_t *mvd, mvd_player_t *player)
+static void MVD_RefreshScores(mvd_t *mvd)
 {
     mvd_client_t *client;
 
+    if (mvd->demoseeking)
+        return;
+
+    FOR_EACH_MVDCL(client, mvd) {
+        if (client->cl->state == cs_spawned && client->layout_type == LAYOUT_SCORES)
+            client->layout_time = 0;
+    }
+}
+
+static void MVD_UnicastLayout(mvd_t *mvd, mvd_player_t *player)
+{
     if (mvd->dummy && player != mvd->dummy) {
         MSG_ReadString(NULL, 0);
         return; // we don't care about others
     }
 
     MSG_ReadString(mvd->layout, sizeof(mvd->layout));
+    mvd->layout_frame = mvd->framenum;
 
     // HACK: if we got "match ended" string this frame, save oldscores
     if (match_ended_hack) {
         Q_strlcpy(mvd->oldscores, mvd->layout, sizeof(mvd->oldscores));
     }
 
-    if (mvd->demoseeking || !mvd->dummy)
-        return;
-
-    // force an update to all relevant clients
-    FOR_EACH_MVDCL(client, mvd) {
-        if (client->cl->state < cs_spawned) {
-            continue;
-        }
-        if (client->layout_type == LAYOUT_SCORES) {
-            client->layout_time = 0;
-        }
-    }
+    if (mvd->dummy || MVD_IsFile(mvd))
+        MVD_RefreshScores(mvd);
 }
 
 static void MVD_UnicastString(mvd_t *mvd, bool reliable, mvd_player_t *player)
@@ -476,6 +478,17 @@ static void MVD_ParseSound(mvd_t *mvd, int extrabits)
         return;
     }
 
+#if USE_CLIENT
+    // Consecutive boxes of the same kind leave both pickup stats unchanged.
+    // Count only this player's item sounds, also while fast-forwarding.
+    if (!mvd->scan_only && entnum > 0 && entnum <= mvd->maxclients &&
+        index > 0 && index < mvd->csr->max_sounds &&
+        !Q_stricmp(mvd->configstrings[mvd->csr->sounds + index], "misc/am_pkup.wav")) {
+        mvd_player_t *p = &mvd->players[entnum - 1];
+        if (p->ammo_boxes < 255)
+            p->ammo_boxes++;
+    }
+#endif
     if (mvd->demoseeking)
         return;
 
@@ -777,11 +790,26 @@ static void MVD_ParsePacketPlayers(mvd_t *mvd)
         }
 #endif
 
+        int old_score = player->ps.stats[STAT_FRAGS];
         MSG_ParseDeltaPlayerstate_Packet(&player->ps, bits, mvd->psFlags);
+
+        // A player layout can precede its score delta by one frame.
+        // If a later frag has no accompanying layout, use current stats.
+        if (MVD_IsFile(mvd) && (old_score != player->ps.stats[STAT_FRAGS] ||
+            !player->inuse || (bits & PPS_REMOVE))) {
+            if (!mvd->dummy && mvd->framenum > mvd->layout_frame + 1)
+                mvd->layout[0] = 0;
+            if (!mvd->layout[0])
+                MVD_RefreshScores(mvd);
+        }
 
         if (bits & PPS_REMOVE) {
             SHOWNET(3, "%3u:remove:%d\n", readcount, number);
             player->inuse = false;
+#if USE_CLIENT
+            player->loadout.valid = false;
+            player->ammo_boxes = 0;
+#endif
             continue;
         }
 

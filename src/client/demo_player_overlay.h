@@ -32,6 +32,7 @@
 void DP_Init(void);
 void DP_Shutdown(void);
 void DP_Draw(int hud_width, int hud_height, int font_pic);
+int DP_ReservedBottom(int hud_h);
 
 /* Post-HUD render pass for demo-player item-strip mini models.
  * Called from screen.c AFTER all 2D HUD rendering so the

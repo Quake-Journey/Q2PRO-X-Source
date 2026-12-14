@@ -528,6 +528,20 @@ static mvd_client_t *find_local_mvd_client(void)
     return NULL;
 }
 
+bool MVD_DemoView(int *slot, bool *follow, arena_loadout_t *out)
+{
+    mvd_client_t *c = find_local_mvd_client();
+    if (!c || !c->mvd->gtv || !c->mvd->gtv->demoplayback ||
+        (c->mvd->flags & MVF_SINGLEPOV))
+        return false;
+    bool pov = c->target && c->target->inuse && c->target != c->mvd->dummy;
+    *slot = pov ? c->target - c->mvd->players : -1;
+    *follow = pov && c->layout_type == LAYOUT_FOLLOW;
+    if (out && pov)
+        *out = c->target->loadout;
+    return true;
+}
+
 int MVD_GetPlayerList(char names[][16], int max)
 {
     mvd_t *mvd;
@@ -539,10 +553,8 @@ int MVD_GetPlayerList(char names[][16], int max)
 
     for (int i = 0; i < mvd->maxclients && count < max; i++) {
         mvd_player_t *p = &mvd->players[i];
-        if (!p->inuse || !p->name[0])
+        if (!MVD_CanFollow(mvd, p) || !p->name[0])
             continue;
-        if (p == mvd->dummy)
-            continue;   /* observer slot — not chaseable */
         Q_strlcpy(names[count], p->name, 16);
         count++;
     }
@@ -1546,6 +1558,36 @@ static int demo_read_first(qhandle_t f)
 #define MIN_SNAPSHOTS   64
 #define MAX_SNAPSHOTS   250000000
 
+bool MVD_IsFile(const mvd_t *mvd)
+{
+    return mvd->gtv && mvd->gtv->demoplayback;
+}
+
+// Use one predicate for chase keys, direct selection and the demo player.
+// Death does not turn a participant into a spectator. Mod-specific stats
+// are meaningful only in their own layouts. Leave live relays unchanged.
+bool MVD_CanFollow(const mvd_t *mvd, const mvd_player_t *p)
+{
+    if (!p || !p->inuse || p == mvd->dummy)
+        return false;
+    if (!MVD_IsFile(mvd) || (mvd->flags & MVF_SINGLEPOV))
+        return true;
+    if (p->ps.pmove.pm_type == PM_SPECTATOR)
+        return false;
+    if (!Q_stricmp(mvd->gamedir, "opentdm") || !Q_stricmp(mvd->gamedir, "opentdm-x")) {
+#if USE_CLIENT
+        if (mvd->intermission)
+            return p->loadout.valid;
+#endif
+        return !p->ps.stats[STAT_SPECTATOR] && !p->ps.stats[STAT_CHASE];
+    }
+    if (!mvd->gamedir[0] || !Q_stricmp(mvd->gamedir, "baseq2"))
+        return !p->ps.stats[STAT_SPECTATOR];
+    if (!Q_stricmp(mvd->gamedir, "openffa"))
+        return p->ps.stats[STAT_SPECTATOR] != mvd->csr->general + 3;
+    return true;
+}
+
 // periodically builds a fake demo packet used to reconstruct delta compression
 // state, configstrings and layouts at the given server frame.
 static void demo_emit_snapshot(mvd_t *mvd)
@@ -1557,6 +1599,23 @@ static void demo_emit_snapshot(mvd_t *mvd)
     size_t len;
     int i;
 
+#if USE_CLIENT
+    // Called after every complete demo packet, including skipped frames.
+    // Observations belong to each player, independently of the camera.
+    bool tdm = !Q_stricmp(mvd->gamedir, "opentdm") || !Q_stricmp(mvd->gamedir, "opentdm-x");
+    int count = 0;
+    for (i = 0; i < mvd->maxclients; i++) {
+        mvd_player_t *p = &mvd->players[i];
+        if (MVD_CanFollow(mvd, p)) {
+            AH_RecordDemoFrame(&p->loadout, &p->ps, mvd->csr, mvd->configstrings,
+                               i, tdm, p->ammo_boxes);
+            count++;
+        } else {
+            p->loadout.valid = false;
+        }
+        p->ammo_boxes = 0;
+    }
+#endif
     if (mvd_snaps->integer <= 0)
         return;
 
@@ -1618,12 +1677,13 @@ static void demo_emit_snapshot(mvd_t *mvd)
         }
     }
 
-    // write layout
-    if (mvd->clientNum != -1) {
-        len = 2 + strlen(mvd->layout);
+    // A file without a dummy still receives player layouts. In this
+    // private seek snapshot any valid slot can carry the shared layout.
+    len = 2 + strlen(mvd->layout);
+    if (mvd->maxclients > 0 && len < (1u << (16 - SVCMD_BITS))) {
         MSG_WriteByte(mvd_unicast | (len >> 8 << SVCMD_BITS));
         MSG_WriteByte(len & 255);
-        MSG_WriteByte(mvd->clientNum);
+        MSG_WriteByte(max(0, mvd->clientNum));
         MSG_WriteByte(svc_layout);
         MSG_WriteString(mvd->layout);
     }
@@ -1631,11 +1691,25 @@ static void demo_emit_snapshot(mvd_t *mvd)
     if (msg_write.overflowed) {
         Com_DWPrintf("%s: message buffer overflowed\n", __func__);
     } else {
-        snap = MVD_Malloc(sizeof(*snap) + msg_write.cursize - 1);
+        size_t bytes = sizeof(*snap) + msg_write.cursize - 1;
+#if USE_CLIENT
+        bytes += count * sizeof(arena_loadout_t);
+#endif
+        snap = MVD_Malloc(bytes);
         snap->framenum = mvd->framenum;
         snap->filepos = pos;
         snap->msglen = msg_write.cursize;
         memcpy(snap->data, msg_write.data, msg_write.cursize);
+#if USE_CLIENT
+        // Private snapshot tail, outside msglen. Restore without replaying
+        // the pickup displayed in the snapshot as a second acquisition.
+        snap->loadouts = 0;
+        for (i = 0; i < mvd->maxclients; i++) {
+            const arena_loadout_t *k = &mvd->players[i].loadout;
+            if (k->valid)
+                memcpy(snap->data + snap->msglen + snap->loadouts++ * sizeof(*k), k, sizeof(*k));
+        }
+#endif
 
         if (!mvd->snapshots)
             mvd->snapshots = MVD_Malloc(sizeof(mvd->snapshots[0]) * MIN_SNAPSHOTS);
@@ -3355,7 +3429,8 @@ static void MVD_Seek_f(void)
                 goto done;
             }
 
-            // clear delta state
+            // Never retain a layout from a later position in the file.
+            mvd->layout[0] = 0;
             MVD_ClearState(mvd, false);
 
             // reset configstrings
@@ -3377,6 +3452,15 @@ static void MVD_Seek_f(void)
 
             MVD_ParseMessage(mvd);
             mvd->framenum = snap->framenum;
+            mvd->layout_frame = snap->framenum;
+#if USE_CLIENT
+            for (i = 0; i < snap->loadouts; i++) {
+                arena_loadout_t k;
+                memcpy(&k, snap->data + snap->msglen + i * sizeof(k), sizeof(k));
+                if (k.player >= 0 && k.player < mvd->maxclients)
+                    mvd->players[k.player].loadout = k;
+            }
+#endif
         } else if (back_seek) {
             Com_Printf("[%s] Couldn't seek backwards without snapshots!\n", mvd->name);
             goto done;
@@ -3462,6 +3546,10 @@ static void MVD_Seek_f(void)
 
     // wait one frame to give entity events a chance to be communicated back to
     // clients
+#if USE_CLIENT
+    if (mvd == find_local_channel())
+        CL_ResetDemoTimers(mvd->framenum);
+#endif
     gtv->demowait = true;
 
     demo_update(gtv);

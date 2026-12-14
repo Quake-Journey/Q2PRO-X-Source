@@ -244,6 +244,7 @@ void CL_WglHdrTransition_PrintInfo(void);
 
 /* Q2PRO-X demo visual storage target. See demo.c for hook sites. */
 bool Q2PROX_DemoVisualActive(void);
+void CL_ResetDemoTimers(int mvd_frame);
 void Q2PROX_DemoVisualEnter(void);
 void Q2PROX_DemoVisualApply(void);
 void Q2PROX_DemoVisualLeave(void);

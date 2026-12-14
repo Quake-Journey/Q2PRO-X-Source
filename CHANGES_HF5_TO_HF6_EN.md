@@ -1,12 +1,14 @@
-Q2PRO-X 1.6 HF6 by ly
-Changes since 1.6 HF5
+﻿Q2PRO-X 1.6.1 HF6
 
-- Improved remote player movement smoothing on connections running above 10 Hz. The client now accounts for longer intervals between position changes and adjusts the buffer for each player independently; one player's infrequent updates do not increase the delay for everyone else.
-- Movement resumes with a short smoothed transition after long gaps in updates. The presentation clock no longer spends extended periods catching up with accumulated position history. Gaps longer than the selected buffer can still cause stops.
-- The same smoothing also applies when spectating from another player's point of view.
-- Online game settings → Server update rate → Player smoothing now includes a delay limit from 100 to 1000 ms, with a default of 250 ms. The setting applies immediately and is shared across mods. It caps the adaptive buffer rather than adding a fixed delay to every player; raising it covers longer gaps but displays older target positions and does not change server hit detection.
-- Added Russian and English setting descriptions in the console, Cvar Browser and menus, together with smoothing diagnostics for investigating stutter. Diagnostics are off by default, and enabling them lasts only until the client is closed.
-- Added lossless and high-quality JPEG XL, 10-bit and 12-bit AVIF PQ, and Ultra HDR JPEG for HDR screenshots. Choose a format under “HDR Settings → HDR Screenshots”. JXR is the default.
-- The `screenshothdr all` command saves the same HDR frame in all six formats and reports each file’s size and write time.
-- The modern OpenTDM-X, OpenTDM, and OpenFFA HUD has separate backgrounds for the followed player’s name in live play and in demos. The background defaults to on in live play and off in demos.
-- Local item timers freeze when DM2 or MVD2 playback is paused and resume when playback continues.
+MVD2 playback
+
+- You can open the scoreboard from the start of a match, even if the server saved no scoreboard in the recording. The client shows names and current scores until a full scoreboard becomes available. Seeking back restores the score at the selected point in the match.
+- The camera list and player switching now skip spectators. In a duel, you can switch directly between the two players.
+- Scoreboard and player switching keys work with the demo controls open and while paused, including F, Alt and Ctrl when bound to these actions. Each press switches players once. Space still toggles pause.
+
+Arena HUD and item timers
+
+- MVD2 playback tracks each player's weapons and ammo separately. In OpenTDM and OpenTDM-X, the HUD accounts for repeated pickups, shared ammo, respawns and seeking. A dash indicates an unknown ammo count.
+- The Arena HUD now groups the player name, score and match clock together. Duplicate labels have been removed, and pickup messages stay clear of the crosshair.
+- The Arena HUD, scoreboard and item timers make room for the demo controls. Timers move out of the way without changing their saved positions.
+- Seeking in either direction in MVD2 and DM2 clears manual and automatic item timers. The next pickup starts a new countdown. Timers stop when playback is paused and follow playback speed when you change timescale.

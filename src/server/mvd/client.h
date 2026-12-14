@@ -19,6 +19,9 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #pragma once
 
 #include "../server.h"
+#if USE_CLIENT
+#include "client/arena_loadout.h"
+#endif
 #include <setjmp.h>
 
 #define MVD_Malloc(size)    Z_TagMalloc(size, TAG_MVD)
@@ -68,6 +71,10 @@ typedef struct {
     bool inuse;
     char name[16];
     mvd_cs_t *configstrings;
+#if USE_CLIENT
+    arena_loadout_t loadout;
+    byte ammo_boxes;
+#endif
 } mvd_player_t;
 
 typedef struct {
@@ -120,6 +127,9 @@ typedef struct {
     int framenum;
     unsigned msglen;
     int64_t filepos;
+#if USE_CLIENT
+    int loadouts;
+#endif
     byte data[1];
 } mvd_snap_t;
 
@@ -195,6 +205,7 @@ typedef struct mvd_s {
     int             numplayers; // number of active players in frame
     int             clientNum;
     mvd_flags_t     flags;
+    int         layout_frame; // last recorded layout in a local demo
     char        layout[MAX_NET_STRING];
     char        oldscores[MAX_NET_STRING]; // layout is copied here
     bool        intermission;
@@ -262,6 +273,8 @@ void MVD_PrepWorldFrame(void);
 void MVD_GameClientNameChanged(edict_t *ent, const char *name);
 void MVD_GameClientDrop(edict_t *ent, const char *prefix, const char *reason);
 void MVD_UpdateClients(mvd_t *mvd);
+bool MVD_IsFile(const mvd_t *mvd);
+bool MVD_CanFollow(const mvd_t *mvd, const mvd_player_t *p);
 void MVD_FreePlayer(mvd_player_t *player);
 void MVD_UpdateConfigstring(mvd_t *mvd, int index);
 void MVD_WriteStringList(mvd_client_t *client, mvd_cs_t *cs);

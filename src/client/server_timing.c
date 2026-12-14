@@ -475,6 +475,10 @@ void CL_ServerTiming_AcceptFrame(void)
 
         cl.servertime = c.servertime;
         cl.prevservertime = c.prevservertime;
+        // Only the destination DM2 snapshot gets its clock accepted
+        // during a seek. Rebase item timers on that clock.
+        if (cls.demo.seeking)
+            CL_ResetDemoTimers(0);
 #if USE_FPS
         if (cl.frametime_exact)
             cl.frametime_inv = c.inv;

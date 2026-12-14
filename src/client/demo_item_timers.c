@@ -10,6 +10,7 @@ See demo_item_timers.h for the public API.
 #include "client.h"
 #include "arena_hud.h"
 #include "demo_item_timers.h"
+#include "live_item_timers.h"
 #include "interface_font.h"
 #include "refresh/refresh.h"
 #include <math.h>
@@ -490,8 +491,22 @@ void DIT_OnScanStart(void)
     s.filled = false;
 }
 
+// The pre-scan is immutable. Ignore old pickup cycles after a seek instead
+// of erasing the future transitions needed by the next real pickup.
+static int seek_ms = -1;
+static bool dm_clock_valid;
+
+void CL_ResetDemoTimers(int mvd_frame)
+{
+    LiveIT_OnSeek();
+    dm_clock_valid = false;
+    seek_ms = mvd_frame > 0 ? (mvd_frame - 1) * BASE_FRAMETIME : cl.servertime;
+}
+
 void DIT_OnDemoEnd(void)
 {
+    seek_ms = -1;
+    dm_clock_valid = false;
     /* Drop all scan data on demo end.  Leaving it around would let a
      * subsequent live game render respawn predictions for the previous
      * demo's item anchors — that would be a cheat in multiplayer. */
@@ -745,6 +760,12 @@ bool DIT_GetItemInfos(int servertime_ms,
                 break;
         }
 
+        if (seek_ms >= 0 && (last_ev_idx < 0 || it->events[last_ev_idx].servertime_ms <= seek_ms ||
+            (it->events[last_ev_idx].visible && (last_ev_idx == 0 ||
+             it->events[last_ev_idx-1].servertime_ms <= seek_ms)))) {
+            n--;
+            continue;
+        }
         if (last_ev_idx < 0) {
             /* Servertime is BEFORE any observed event for this item.
              * Pre-scan knows when the first transition happens — use
@@ -864,6 +885,10 @@ bool DIT_GetItemInfos(int servertime_ms,
                 break;
         }
 
+        if (seek_ms >= 0 && prev_pickup <= seek_ms) {
+            n--;
+            continue;
+        }
         if (prev_pickup < 0) {
             /* Servertime is BEFORE any observed pickup for this
              * cluster — item must be in initial spawned state. */
@@ -921,31 +946,24 @@ int DIT_GetDisplayServertime(void)
     int framenum = 0;
     bool mvd_playing = MVD_GetDemoStatus(NULL, NULL, &framenum);
     int cur;
-    if (mvd_playing) {
-        int t = framenum > 0 ? framenum - 1 : 0;
-        cur = t * BASE_FRAMETIME;
-    } else {
-        cur = cl.servertime;
-    }
+    if (mvd_playing)
+        return max(0, framenum - 1) * BASE_FRAMETIME;
+    cur = cl.servertime;
 
     /* DM2-only extra pause handling: cl.servertime may keep ticking
      * even when cls.demo.paused is set (client-side interpolation).
      * MVD doesn't need this because framenum itself freezes. */
     static int  last_src_ms = 0;
     static int  accum_ms    = 0;
-    static bool initialized = false;
 
-    bool paused = false;
-    if (!mvd_playing) {
-        if (cls.demo.paused) paused = true;
-        if (sv_paused && sv_paused->integer &&
-            cl_paused && cl_paused->integer) paused = true;
-    }
+    bool paused = cls.demo.paused ||
+        (sv_paused && sv_paused->integer && cl_paused && cl_paused->integer);
 
-    if (!initialized) {
+    // Rebase before checking pause, including backward seeks while frozen.
+    if (!dm_clock_valid) {
         accum_ms    = cur;
         last_src_ms = cur;
-        initialized = true;
+        dm_clock_valid = true;
         return accum_ms;
     }
 
@@ -1300,6 +1318,8 @@ void DIT_AddWorldOverlays(void)
          *                       to HIDDEN, the item was visible
          *                       before (real model rendered, skip
          *                       ghost). */
+        if (seek_ms >= 0 && (last_ev_idx < 0 || it->events[last_ev_idx].servertime_ms <= seek_ms))
+            continue;
         bool currently_visible;
         if (last_ev_idx >= 0) {
             currently_visible = it->events[last_ev_idx].visible;
@@ -1342,6 +1362,11 @@ void DIT_AddWorldOverlays(void)
         if (dit_synth_is_dropped_noise(c)) continue;
         if (!dit_subtype_enabled(c->subtype)) continue;
         if (dit_real_covers_synth(c->subtype, c->anchor)) continue;
+        if (seek_ms >= 0) {
+            int k = c->pickup_time_count - 1;
+            while (k >= 0 && c->pickup_times[k] > now_ms) k--;
+            if (k < 0 || c->pickup_times[k] <= seek_ms) continue;
+        }
 
         int interval = dit_synth_interval_ms(c);
         if (interval <= 0) continue;

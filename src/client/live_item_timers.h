@@ -48,6 +48,7 @@ Public surface (hook sites are the Codex-binding answers, 2026-07-05):
 void LiveIT_Init(void);
 void LiveIT_Shutdown(void);
 void LiveIT_Reset(void);
+void LiveIT_OnSeek(void);
 void LiveIT_Configstring(int index, const char *value);
 void LiveIT_RegisterMedia(void);
 void LiveIT_RegisterSounds(void);

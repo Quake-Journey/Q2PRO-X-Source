@@ -171,7 +171,7 @@ bool ModUI_DecodeScore(const char *layout,modui_score_t *out)
             tdm_observers=true;r->skip=true;continue;
         }
         if(tdm_observers) {tdm_spectator(r);continue;}
-        if(!strcmp(r->text,"Team          Frags")) columns=2;
+        if(!strcmp(r->text,"Team          Frags") || !strcmp(r->text,"Player           Frags")) columns=2;
         else if(!strcmp(r->text,"Name            Frags Dths Net Ping")) columns=5;
         else if(!strcmp(r->text,"Player          Frg Dth Eff% FPH Time Ping")) columns=7;
         else if(!strcmp(r->text,"Name") && i+1<out->count && out->rows[i+1].y==r->y && !strcmp(out->rows[i+1].text,"Ping")) {

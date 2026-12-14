@@ -16,6 +16,7 @@ void AH_Shutdown(void);
 void AH_Clear(void);
 void AH_Frame(void);
 void AH_BeginDraw(void);
+void AH_FitTimerStrip(int w,int h,int pw,int ph,int *x,int *y);
 // Actual painted bounds, in the drawing pass's logical coordinates or
 // raw window pixels (including overlays in the pillarbox margins).
 bool AH_Picking(void);
@@ -35,6 +36,8 @@ void AH_RegisterMedia(void);
 bool AH_ReplacesStatus(void);
 bool AH_ReplacesStat(int stat);
 bool AH_OwnsMatchStat(int stat);
+bool AH_OwnsFollowLayout(void);
+bool AH_DrawPickup(int w, int h, qhandle_t icon, const char *name);
 bool SCR_ArenaRussian(void);
 int SCR_ArenaLabel(int x,int y,int cw,int ch,const char *s,bool classic,uint32_t color);
 bool AH_LoadoutActive(void);

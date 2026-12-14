@@ -115,13 +115,14 @@ typedef struct {
     int state; unsigned realtime;
     struct { int protocol; int message; } netchan;
     netadr_t serverAddress;
-    struct { int playback; } demo;
+    struct { int playback, seeking; } demo;
 } client_static_t;
 
 extern client_state_t cl;
 extern client_static_t cls;
 extern cvar_t *sv_running;
 extern bool fx_playback, fx_ru;
+void CL_ResetDemoTimers(int mvd_frame);
 
 void MSG_WriteByte(int c);
 void MSG_WriteShort(int c);
@@ -163,6 +164,8 @@ cvar_t *cl_updaterate;
 static cvar_t cv_running = { "sv_running", 0, 0, NULL, "0" };
 cvar_t *sv_running = &cv_running;
 bool fx_playback, fx_ru = true;
+static int demo_resets;
+void CL_ResetDemoTimers(int frame) { if (!frame) demo_resets++; }
 static bool fx_packet_bypass;
 
 static int wire[64], nwire, flushes, status_sent, errors;
@@ -436,6 +439,15 @@ static void test_requests(void)
     nwire = 0; CL_ServerTiming_SendRequest(false); CHECK(nwire == 0, "unchanged request is not resent");
     fx_playback = true; connect_fresh(36, 1, 0); begin(); fx_playback = false;
     CHECK(nwire == 0, "demo/MVD playback sends nothing");
+    cls.demo.playback = 1;
+    accept(10);
+    CHECK(!demo_resets,"no timer reset on normal playback");
+    cls.demo.seeking = 1;
+    accept(11);
+    cls.demo.seeking = 0;
+    accept(12);
+    CHECK(demo_resets==1,"one reset per DM2 destination frame");
+    cls.demo.playback = 0;
 }
 
 static void run_frames(int first, int count, int *last_time)
