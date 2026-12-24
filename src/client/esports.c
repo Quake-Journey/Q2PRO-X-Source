@@ -91,6 +91,12 @@ static void reset_meter(void)
     memset(&meter, 0, sizeof(meter));
     if (!++generation) generation = 1;
 }
+/* The selected profile belongs to this connection, not the last mod edited. */
+const char *CL_EsportsActiveModeName(void)
+{
+    return active ? active->mode->name : NULL;
+}
+
 static void profile_changed(cvar_t *unused)
 {
     const int mode = active ? active->mode->integer : 0;

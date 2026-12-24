@@ -83,7 +83,6 @@ static bool Con_CopySelection(void)
     return true;
 }
 
-#define CON_SUGGEST_MAX 12
 typedef struct {
     char name[MAX_QPATH];
     int rank;
@@ -93,9 +92,9 @@ typedef struct {
 
 static struct {
     char query[MAX_FIELD_TEXT * 3];
-    con_match_t list[CON_SUGGEST_MAX];
-    int count, selected, limit;
-    bool descriptions, dismissed;
+    con_match_t *list;
+    int count, capacity, selected, first, limit;
+    bool descriptions, dismissed, explicit_avfx, rail_query, rai_prefix;
     con_tab_rect_t box;
 } suggest;
 
@@ -103,6 +102,7 @@ static void Con_ResetInteraction(void)
 {
     memset(&con_sel, 0, sizeof(con_sel));
     con_view.count = 0;
+    Z_Free(suggest.list);
     memset(&suggest, 0, sizeof(suggest));
     suggest.selected = -1;
 }
@@ -114,62 +114,176 @@ static bool Con_PublicVar(const cvar_t *cv)
         !Q_stristr(cv->name, "secret") && !Q_stristr(cv->name, "apikey");
 }
 
-static void Con_AddMatch(const char *name, bool command, int rank)
+// Rows limit the viewport only. Keep owned names because registered commands
+// and variables may disappear between a search and the next console draw.
+enum {
+    CON_MATCH_EXACT, CON_MATCH_PREFIX, CON_MATCH_COMPONENT,
+    CON_MATCH_SUBSTRING = CON_MATCH_COMPONENT + MAX_QPATH,
+    CON_MATCH_HELP
+};
+
+static int Con_MatchRank(const char *name)
+{
+    if (!Q_stricmp(name, suggest.query)) return CON_MATCH_EXACT;
+    const char *term = suggest.rail_query ? "rail" : suggest.query;
+    const char *hit = Q_stristr(name, term);
+    if (!hit) return -1;
+    if (hit == name) return CON_MATCH_PREFIX;
+    // Prefer cl_rail... to cl_item_jelly_railgun... and incidental "trail".
+    for (const char *p = hit; p; p = Q_stristr(p + 1, term)) {
+        if (p[-1] == '_') return CON_MATCH_COMPONENT + (int)(p - name);
+        if ((suggest.rail_query || suggest.rai_prefix) && p - name >= 2 && !Q_strncasecmp(p - 2, "fx", 2))
+            return CON_MATCH_COMPONENT + (int)(p - name);
+    }
+    return (suggest.rail_query || suggest.rai_prefix) ? -1 : CON_MATCH_SUBSTRING;
+}
+
+static void Con_AddMatch(const char *name, bool command, bool help)
 {
     if (strlen(name) >= sizeof(suggest.list[0].name) || strpbrk(name, " ;\"\r\n")) return;
-    int i;
-    for (i = 0; i < suggest.count; i++) {
-        con_match_t *m = &suggest.list[i];
-        int cmp = Q_stricmp(name, m->name);
-        if (!cmp) return;
-        if (rank < m->rank || (rank == m->rank && cmp < 0)) break;
+    int rank = Con_MatchRank(name);
+    if (rank < 0 && !help) return;
+    if (rank < 0) rank = CON_MATCH_HELP;
+    if (suggest.count == suggest.capacity) {
+        suggest.capacity = suggest.capacity ? suggest.capacity * 2 : 64;
+        suggest.list = Z_ReallocArray(suggest.list, suggest.capacity, sizeof(*suggest.list), TAG_GENERAL);
     }
-    if (i >= suggest.limit) return;
-    suggest.count = min(suggest.count + 1, suggest.limit);
-    memmove(suggest.list + i + 1, suggest.list + i, (suggest.count - i - 1) * sizeof(con_match_t));
-    con_match_t *m = &suggest.list[i];
+    con_match_t *m = &suggest.list[suggest.count++];
     Q_strlcpy(m->name, name, sizeof(m->name));
     m->command = command;
     m->has_menu = -1;
     m->rank = rank;
+    if (rank != CON_MATCH_EXACT && !suggest.explicit_avfx && Q_stristr(name, "avfx"))
+        m->rank += CON_MATCH_HELP + 1;
 }
 
-static bool Con_SearchHelp(void)
+static int Con_CompareMatches(const void *a, const void *b)
 {
-    return suggest.descriptions && (suggest.count < suggest.limit ||
-           suggest.list[suggest.count - 1].rank == 3);
-}
-
-static void Con_MatchName(const char *name, bool command)
-{
-    if (!Q_stricmp(name, suggest.query)) Con_AddMatch(name, command, 0);
-    else if (Q_stristr(name, suggest.query) == name) Con_AddMatch(name, command, 1);
-    else if (CBQ_ContainsCI(name, suggest.query)) Con_AddMatch(name, command, 2);
+    const con_match_t *x = a, *y = b;
+    if (x->rank != y->rank) return x->rank - y->rank;
+    return Q_stricmp(x->name, y->name);
 }
 
 static void Con_MatchCommand(const char *name, void *unused)
 {
-    Con_MatchName(name, true);
-    if (!Con_SearchHelp()) return;
-    for (int lang = 0; lang < 2; lang++) {
-        const char *desc = NULL, *usage = NULL;
-        if (Q2PX_CmdCatalog_Describe(name, lang, &desc, &usage) &&
-            desc && CBQ_ContainsCI(desc, suggest.query)) {
-            Con_AddMatch(name, true, 3);
-            return;
-        }
+    Con_AddMatch(name, true, false);
+}
+
+static bool Con_HelpMatch(const char *en, const char *ru)
+{
+    // Match rail, railgun and the two Russian stems, but not trail / трейл.
+    if (suggest.rail_query || suggest.rai_prefix) {
+        const char *term = suggest.rai_prefix ? "rai" : "rail";
+        return CBQ_ContainsWordStartCI(en, term) || CBQ_ContainsWordStartCI(ru, term) ||
+               CBQ_ContainsWordStartCI(ru, "рейл") || CBQ_ContainsWordStartCI(ru, "рельс");
     }
+    return (en && CBQ_ContainsCI(en, suggest.query)) ||
+           (ru && CBQ_ContainsCI(ru, suggest.query));
 }
 
 static void Con_MatchDescriptions(const q2prox_cvar_info_t *table, int count)
 {
     for (int i = 0; i < count; i++) {
         const q2prox_cvar_info_t *info = &table[i];
-        if (((info->desc && CBQ_ContainsCI(info->desc, suggest.query)) ||
-             (info->desc_ru && CBQ_ContainsCI(info->desc_ru, suggest.query))) &&
-            Con_PublicVar(Cvar_FindVar(info->name)))
-            Con_AddMatch(info->name, false, 3);
+        if (Con_HelpMatch(info->desc, info->desc_ru) && Con_PublicVar(Cvar_FindVar(info->name)))
+            Con_AddMatch(info->name, false, true);
     }
+}
+
+static bool Con_RailAlias(const char *query)
+{
+    static const char *const names[] = {
+        "рел", "рель", "рельс", "рельса", "рельсы", "рельсу", "рельсой",
+        "рей", "рейл", "рейлг", "рейлга", "рейлган"
+    };
+    for (size_t i = 0; i < q_countof(names); i++)
+        if (strlen(query) == strlen(names[i]) && CBQ_ContainsCI(query, names[i])) return true;
+    return false;
+}
+
+static void Con_BuildMatches(void)
+{
+    const char *q = suggest.query;
+    suggest.explicit_avfx = Q_stristr(q, "avfx") || Q_stristr("cl_avfx", q);
+    // Russian help uses all three spellings (рельса, рейл, railgun).
+    suggest.rail_query = !Q_stricmp(q, "rail") || (suggest.descriptions && Con_RailAlias(q));
+    suggest.rai_prefix = !Q_stricmp(q, "rai");
+    for (cvar_t *v = cvar_vars; v; v = v->next)
+        if (Con_PublicVar(v)) Con_AddMatch(v->name, false, false);
+    Cmd_ForEach(Con_MatchCommand, NULL);
+    if (suggest.descriptions) {
+        Con_MatchDescriptions(q2prox_cvar_info_q2prox, q2prox_cvar_info_q2prox_count);
+        Con_MatchDescriptions(q2prox_cvar_info_q2pro, q2prox_cvar_info_q2pro_count);
+        for (int i = 0; i < Q2PX_CmdCatalog_Count(); i++) {
+            const q2px_cmdcat_entry_t *e = Q2PX_CmdCatalog_Get(i);
+            if (Con_HelpMatch(e->en_desc, e->ru_desc) && Cmd_Exists(e->name))
+                Con_AddMatch(e->name, true, true);
+        }
+    }
+    // A name can also match its description. Both get the same name rank.
+    if (suggest.count < 2) return;
+    qsort(suggest.list, suggest.count, sizeof(*suggest.list), Con_CompareMatches);
+    int n = 1;
+    for (int i = 1; i < suggest.count; i++) {
+        if (!Q_stricmp(suggest.list[n - 1].name, suggest.list[i].name)) continue;
+        if (n != i) suggest.list[n] = suggest.list[i];
+        n++;
+    }
+    suggest.count = n;
+}
+
+static void Con_RevealSelection(void)
+{
+    suggest.first = Q_clip(suggest.first, 0, max(0, suggest.count - suggest.limit));
+    if (suggest.selected < 0) return;
+    if (suggest.selected < suggest.first) suggest.first = suggest.selected;
+    if (suggest.selected >= suggest.first + suggest.limit)
+        suggest.first = suggest.selected - suggest.limit + 1;
+}
+
+// The popup uses its own font and palette, independent of scrollback and tabs.
+enum { HINT_NAME, HINT_VALUE, HINT_TEXT, HINT_ACCENT, HINT_PANEL, HINT_SELECTION, HINT_COLORS };
+static cvar_t *hint_size, *hint_colors[HINT_COLORS];
+static uint32_t hint_rgb[HINT_COLORS];
+
+static void Con_HintColorChanged(cvar_t *var)
+{
+    for (int i = 0; i < HINT_COLORS; i++) {
+        if (hint_colors[i] != var) continue;
+        color_t c = {.u32 = U32_WHITE};
+        if (!SCR_ParseColor(var->string, &c))
+            SCR_ParseColor(var->default_string, &c);
+        c.u8[3] = 255;
+        hint_rgb[i] = c.u32;
+        return;
+    }
+}
+
+static void Con_InitHintStyle(void)
+{
+    const int flags = CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL;
+    hint_size = Cvar_Get("cl_suggestions_font_size", "100", flags);
+    hint_colors[HINT_NAME] = Cvar_Get("con_suggestions_color_name", "#7CDEFF", flags);
+    hint_colors[HINT_VALUE] = Cvar_Get("con_suggestions_color_value", "#FFD28A", flags);
+    hint_colors[HINT_TEXT] = Cvar_Get("con_suggestions_color_text", "#D6E4F2", flags);
+    hint_colors[HINT_ACCENT] = Cvar_Get("con_suggestions_color_accent", "#64DCCF", flags);
+    hint_colors[HINT_PANEL] = Cvar_Get("con_suggestions_color_panel", "#101C2C", flags);
+    hint_colors[HINT_SELECTION] = Cvar_Get("con_suggestions_color_selection", "#244C70", flags);
+    for (int i = 0; i < HINT_COLORS; i++) {
+        hint_colors[i]->changed = Con_HintColorChanged;
+        Con_HintColorChanged(hint_colors[i]);
+    }
+}
+
+enum { HINT_PAD = 2, HINT_SHADOW = 3 };
+static int Con_HintCell(int base)
+{
+    return (base * Q_clip(hint_size->integer, 75, 150) + 50) / 100;
+}
+
+static int Con_HintHeader(int fh)
+{
+    return fh + 2 * HINT_PAD + 1;
 }
 
 static bool Con_UpdateSuggestions(void)
@@ -177,13 +291,15 @@ static bool Con_UpdateSuggestions(void)
     const char *s = con.prompt.inputLine.text;
     bool prefix = *s == '/' || *s == '\\';
     if (prefix) s++;
-    int fit = (con_view.bottom - max(con_text_top, 2 * Con_FontH())) / Con_FontH() - 1;
-    int limit = min(fit, Q_clip(con_suggestions_rows->integer, 2, CON_SUGGEST_MAX));
+    int fh = Con_HintCell(12);
+    int available = con_view.bottom - max(con_text_top, 2 * Con_FontH());
+    int limit = (available - Con_HintHeader(fh) - HINT_PAD - HINT_SHADOW) / fh;
     if (!(cls.key_dest & KEY_CONSOLE) || !con_suggestions->integer ||
         con.mode == CON_REMOTE || CTO_IsActive() || Key_ConsoleCovered() || limit < 1 ||
         (!prefix && cls.state == ca_active && (con_auto_chat->integer == CHAT_DEFAULT ||
                                                 con_auto_chat->integer == CHAT_TEAM)) ||
-        (int)strlen(s) < Q_clip(con_suggestions_min->integer, 1, 5) || strpbrk(s," \t;\"/\\\r\n")) {
+        (int)strlen(s) < Q_clip(con_suggestions_min->integer, 3, 5) || strpbrk(s," \t;\"/\\\r\n")) {
+        suggest.box.w = 0;
         suggest.query[0] = 0;
         suggest.selected = -1;
         suggest.count = 0;
@@ -192,20 +308,18 @@ static bool Con_UpdateSuggestions(void)
     char query[MAX_FIELD_TEXT * 3];
     Q2PROX_Cp1251ToUtf8(s, query, sizeof(query));
     bool desc = con_suggestions_text->integer != 0;
-    if (suggest.limit != limit || suggest.descriptions != desc || strcmp(query, suggest.query)) {
+    if (suggest.limit != limit) {
+        suggest.limit = limit;
+        Con_RevealSelection();
+    }
+    if (suggest.descriptions != desc || strcmp(query, suggest.query)) {
         Q_strlcpy(suggest.query, query, sizeof(suggest.query));
         suggest.count = 0;
-        suggest.limit = limit;
+        suggest.first = 0;
         suggest.selected = -1;
         suggest.descriptions = desc;
         suggest.dismissed = false;
-        for (cvar_t *v = cvar_vars; v; v = v->next)
-            if (Con_PublicVar(v)) Con_MatchName(v->name, false);
-        Cmd_ForEach(Con_MatchCommand, NULL);
-        if (Con_SearchHelp()) {
-            Con_MatchDescriptions(q2prox_cvar_info_q2prox, q2prox_cvar_info_q2prox_count);
-            Con_MatchDescriptions(q2prox_cvar_info_q2pro, q2prox_cvar_info_q2pro_count);
-        }
+        Con_BuildMatches();
     }
     return suggest.count && !suggest.dismissed;
 }
@@ -225,10 +339,22 @@ static bool Con_InsertMatch(int index)
 
 static bool Con_SuggestionKey(int key)
 {
-    if (key != K_TAB && key != K_ENTER && key != K_KP_ENTER &&
+    bool wheel = key == K_MWHEELUP || key == K_MWHEELDOWN;
+    bool page = key == K_PGUP || key == K_PGDN;
+    if (!wheel && !page && key != K_TAB && key != K_ENTER && key != K_KP_ENTER &&
         key != K_UPARROW && key != K_DOWNARROW && key != K_ESCAPE && key != K_F1)
         return false;
     if (!Con_UpdateSuggestions()) return false;
+    if (wheel || page) {
+        // Ctrl keeps the original console scrollback available while searching.
+        if (Key_IsDown(K_CTRL) || suggest.count <= suggest.limit) return false;
+        int step = page ? suggest.limit : 1;
+        if (key == K_PGUP || key == K_MWHEELUP) step = -step;
+        suggest.selected = Q_clip(max(0, suggest.selected) + step, 0, suggest.count - 1);
+        suggest.first += step;
+        Con_RevealSelection();
+        return true;
+    }
     if (key == K_ESCAPE) {
         suggest.dismissed = true;
         suggest.box.w = 0;
@@ -246,37 +372,88 @@ static bool Con_SuggestionKey(int key)
     bool back = key == K_UPARROW || (key == K_TAB && Key_IsDown(K_SHIFT));
     if (suggest.selected < 0) suggest.selected = back ? suggest.count - 1 : 0;
     else suggest.selected = (suggest.selected + (back ? -1 : 1) + suggest.count) % suggest.count;
+    Con_RevealSelection();
     return true;
 }
 
-static void Con_SuggestionLine(int x, int y, const char *s, int columns)
+static int Con_HintText(int x, int y, const char *s, int columns, uint32_t color, bool bold)
 {
-    if (columns < 1) return;
-    int len = 0;
-    while (s[len] && columns-- > 0) {
-        len++;
-        while (((byte)s[len] & 0xC0) == 0x80) len++;
+    if (!s || columns <= 0) return 0;
+    int fw = Con_HintCell(8), fh = Con_HintCell(12);
+    q2px_text_cursor_t cursor = {0};
+    R_SetColor(color);
+    int n = 0;
+    while (*s && n < columns) {
+        int b = Con_ConsumeDisplayByte(&s, true, NULL, &cursor);
+        if (b == '\r' || b == '\n') break;
+        Con_DrawHintGlyph(x, y, b, fw, fh);
+        if (bold) Con_DrawHintGlyph(x + .5f, y, b, fw, fh);
+        x += fw;
+        n++;
     }
-    char temp[1024];
-    if (len >= sizeof(temp)) len = sizeof(temp) - 1;
-    memcpy(temp, s, len);
-    temp[len] = 0;
-    Con_DrawText(x, y, 0, temp);
+    return n;
 }
 
 static void Con_DrawSuggestions(int bottom)
 {
     suggest.box.w = 0;
     if (!Con_UpdateSuggestions()) return;
-    int fw = Con_FontW(), fh = Con_FontH(), x = con_text_left + fw;
-    int cols = min(120, (con.vidWidth - x) / fw - 1);
+    int fw = Con_HintCell(8), fh = Con_HintCell(12);
+    int x = con_text_left + fw, w = con.vidWidth - x - fw;
+    int cols = w / fw - 2;
     if (cols <= 0) return;
-    int h = fh * (suggest.count + 1), y = bottom - h;
-    suggest.box = (con_tab_rect_t){x, y, cols * fw, h};
-    bool ru = CL_RussianDisplayEnabled();
+    int rows = min(suggest.count, suggest.limit);
+    int header = Con_HintHeader(fh);
+    int h = header + rows * fh + HINT_PAD;
+    int y = bottom - HINT_SHADOW - h;
+    suggest.box = (con_tab_rect_t){x, y, w, h};
+    bool ru = CL_RussianDisplayEnabled(), more = suggest.count > rows;
+    bool menu = false;
+#if USE_UI
+    con_match_t *active = &suggest.list[max(0, suggest.selected)];
+    if (active->has_menu < 0)
+        active->has_menu = !active->command && UI_ConsoleSetting(active->name, false);
+    menu = active->has_menu;
+#endif
+    // Opaque face, offset shadow and a narrow highlight along the raised edge.
     R_ClearColor();
-    R_DrawFill32(x, y, cols * fw, h, MakeColor(12, 17, 24, 246));
-    for (int i = 0; i < suggest.count; i++, y += fh) {
+    for (int d = HINT_SHADOW; d > 0; d--)
+        R_DrawFill32(x + d, y + d, w, h, MakeColor(0, 0, 0, 116 - d * 25));
+    R_DrawFill32(x, y, w, h, hint_rgb[HINT_PANEL]);
+    R_DrawFill32(x, y, w, header, MakeColor(255, 255, 255, 19));
+    R_DrawFill32(x, y, w, 1, hint_rgb[HINT_ACCENT]);
+    R_DrawFill32(x, y + 1, 1, h - 1, MakeColor(255, 255, 255, 60));
+    R_DrawFill32(x, y + header - 1, w, 1, MakeColor(255, 255, 255, 36));
+    R_DrawFill32(x, y + h - 1, w, 1, MakeColor(0, 0, 0, 160));
+    R_DrawFill32(x + w - 1, y + 1, 1, h - 1, MakeColor(0, 0, 0, 116));
+
+    char title[96], keys[256];
+    Q_snprintf(title, sizeof(title), ru ? "ПОДСКАЗКИ   %d-%d из %d" : "SUGGESTIONS   %d-%d of %d",
+               suggest.first + 1, suggest.first + rows, suggest.count);
+    int left = x + fw;
+    int used = Con_HintText(left, y + HINT_PAD, title, cols, hint_rgb[HINT_ACCENT], true);
+    int space = cols - used - 2;
+    Q_snprintf(keys, sizeof(keys), "%s%s%s",
+               more && space >= 80 ? (ru ? "Колесо / PgUp PgDn   " : "Wheel / PgUp PgDn   ") : "",
+               space >= 48 ? (ru ? "Tab выбор   Enter подставить   Esc скрыть" : "Tab select   Enter insert   Esc hide") :
+               "Tab   Enter   Esc",
+               menu ? (space >= 60 ? (ru ? "   F1 настройки" : "   F1 settings") : "   F1") : "");
+    int key_cols = 0;
+    for (const byte *p = (const byte *)keys; *p; p++)
+        if ((*p & 0xC0) != 0x80) key_cols++;
+    if (key_cols <= space)
+        Con_HintText(left + (cols - key_cols) * fw, y + HINT_PAD, keys, key_cols, hint_rgb[HINT_TEXT], false);
+
+    // Keep the columns aligned. Long identifiers take priority over their help.
+    int names = 0;
+    for (int i = suggest.first; i < suggest.first + rows; i++) {
+        int len = (int)strlen(suggest.list[i].name);
+        names = max(names, len);
+    }
+    names = min(names, cols / 2);
+    int value_cells = con_suggestions_values->integer ? Q_clip(cols / 10, 6, 14) : 0;
+    y += header;
+    for (int i = suggest.first; i < suggest.first + rows; i++, y += fh) {
         const con_match_t *m = &suggest.list[i];
         const char *desc = NULL, *value = NULL, *usage = NULL;
         if (m->command) {
@@ -285,27 +462,30 @@ static void Con_DrawSuggestions(int bottom)
             const cvar_t *cv = Cvar_FindVar(m->name);
             const q2prox_cvar_info_t *info = Q2PROX_CvarInfo_Find(m->name);
             if (info) desc = ru && info->desc_ru ? info->desc_ru : info->desc;
-            if (con_suggestions_values->integer && Con_PublicVar(cv)) value = cv->string;
+            if (value_cells && Con_PublicVar(cv)) value = cv->string;
         }
-        if (i == suggest.selected)
-            R_DrawFill32(x, y, cols * fw, fh, MenuColors_Get(MENU_COLOR_CON_SELECTED, MakeColor(45,76,108,255)));
-        char row[1024];
-        Q_snprintf(row, sizeof(row), " %s%s%.48s  %s", m->name, value ? " = " : "",
-                   value ? value : "", desc ? desc : "");
-        R_SetColor(MenuColors_Get(MENU_COLOR_CON_TEXT, U32_WHITE));
-        Con_SuggestionLine(x, y, row, cols);
+        bool selected = i == suggest.selected;
+        if (selected) {
+            R_DrawFill32(x + 1, y, w - 2, fh, hint_rgb[HINT_SELECTION]);
+            R_DrawFill32(x + 1, y, 2, fh, hint_rgb[HINT_ACCENT]);
+        } else if (i & 1) {
+            R_DrawFill32(x + 1, y, w - 2, fh, MakeColor(255, 255, 255, 8));
+        }
+        int n = Con_HintText(left, y, m->name, cols, hint_rgb[HINT_NAME], selected);
+        int start = max(n, names) + 2;
+        if (value_cells) {
+            int value_len = Con_HintText(left + start * fw, y, value, min(cols - start, 48),
+                                         hint_rgb[HINT_VALUE], false);
+            start += max(value_cells, value_len) + 1;
+        }
+        Con_HintText(left + start * fw, y, desc, cols - start, hint_rgb[HINT_TEXT], false);
     }
-    bool menu = false;
-#if USE_UI
-    con_match_t *active = &suggest.list[max(0, suggest.selected)];
-    if (active->has_menu < 0)
-        active->has_menu = !active->command && UI_ConsoleSetting(active->name, false);
-    menu = active->has_menu;
-#endif
-    R_SetColor(MenuColors_Get(MENU_COLOR_CON_ACCENT, MakeColor(250,211,124,255)));
-    Con_SuggestionLine(x, y, ru ?
-        (menu ? " Tab  выбор   Enter  подставить   Esc  скрыть   F1  настройки" : " Tab  выбор   Enter  подставить   Esc  скрыть") :
-        (menu ? " Tab  select   Enter  insert   Esc  dismiss   F1  settings" : " Tab  select   Enter  insert   Esc  dismiss"), cols);
+    if (more) {
+        int track = rows * fh, thumb = max(3, track * rows / suggest.count);
+        int offset = (track - thumb) * suggest.first / (suggest.count - rows);
+        R_DrawFill32(x + w - 3, y - track, 2, track, MakeColor(0, 0, 0, 90));
+        R_DrawFill32(x + w - 3, y - track + offset, 2, thumb, hint_rgb[HINT_ACCENT]);
+    }
     R_ClearColor();
 }
 
@@ -322,7 +502,10 @@ bool Con_InteractionKey(int key, bool down)
     if (!down || !con_mouse_inside) return false;
     memset(&con_sel, 0, sizeof(con_sel));
     if (Con_InRect(suggest.box) && Con_UpdateSuggestions()) {
-        Con_InsertMatch((con_mouse_y - suggest.box.y) / Con_FontH());
+        int fh = Con_HintCell(12);
+        int dy = con_mouse_y - suggest.box.y - Con_HintHeader(fh);
+        if (dy >= 0 && dy / fh < min(suggest.count, suggest.limit))
+            Con_InsertMatch(suggest.first + dy / fh);
         return true;
     }
     suggest.dismissed = true;

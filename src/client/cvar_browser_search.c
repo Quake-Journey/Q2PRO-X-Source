@@ -118,16 +118,17 @@ static uint32_t cb_codepoint_tolower(uint32_t cp)
 /* UTF-8-aware case-insensitive substring search.  Walks both haystack
  * and needle codepoint-by-codepoint, applying the Cyrillic/ASCII fold
  * above to each codepoint before comparing.  Empty needle = match. */
-static bool contains_ci(const char *s, const char *needle, bool fold_yo)
+static bool contains_ci(const char *s, const char *needle, bool fold_yo, bool word_start)
 {
     if (!needle || !*needle) return true;
     if (!s || !*s)           return false;
 
+    bool inside_word = false;
     while (*s) {
         const char *hp = s;
         const char *np = needle;
-        bool ok = true;
-        while (*np) {
+        bool ok = !inside_word;
+        while (ok && *np) {
             if (!*hp) { ok = false; break; }
             uint32_t a = cb_codepoint_tolower(UTF8_ReadCodePoint(&hp));
             uint32_t b = cb_codepoint_tolower(UTF8_ReadCodePoint(&np));
@@ -139,13 +140,16 @@ static bool contains_ci(const char *s, const char *needle, bool fold_yo)
         }
         if (ok) return true;
         /* Advance one codepoint in the haystack. */
-        UTF8_ReadCodePoint(&s);
+        uint32_t cp = UTF8_ReadCodePoint(&s);
+        inside_word = word_start && (Q_isalpha(cp) || (cp >= 0x0410 && cp <= 0x044f) ||
+                                     cp == 0x0401 || cp == 0x0451);
     }
     return false;
 }
 
-bool CBQ_ContainsCI(const char *s, const char *needle) { return contains_ci(s, needle, false); }
-bool CBQ_ContainsFAQ(const char *s, const char *needle) { return contains_ci(s, needle, true); }
+bool CBQ_ContainsCI(const char *s, const char *needle) { return contains_ci(s, needle, false, false); }
+bool CBQ_ContainsWordStartCI(const char *s, const char *needle) { return contains_ci(s, needle, false, true); }
+bool CBQ_ContainsFAQ(const char *s, const char *needle) { return contains_ci(s, needle, true, false); }
 
 void CBQ_AddRussian(cb_query_t *q)
 {

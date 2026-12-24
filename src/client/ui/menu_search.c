@@ -155,22 +155,28 @@ void UI_PushMenuPath(menuFrameWork_t *dest, const char *setting)
     }
 }
 
-// Look up an actual bound control, then reuse the menu search path and focus.
-bool UI_ConsoleSetting(const char *name, bool open)
+menuCommon_t *UI_FindSettingItem(const char *name)
 {
-    const cvar_t *cv = Cvar_FindVar(name);
-    if (!cv) return false;
+    const cvar_t *cv = name ? Cvar_FindVar(name) : NULL;
+    if (!cv) return NULL;
     menuFrameWork_t *page;
     LIST_FOR_EACH(menuFrameWork_t, page, &ui_menus, entry) {
         if (!UI_IsMenuPage(page) || !page->name || !strcmp(page->name, "opentdm_x") ||
             !strncmp(page->name, "q2prox_personal", strlen("q2prox_personal"))) continue;
         for (int i = 0; i < page->nitems; i++) {
-            if (UI_ItemBoundCvar(page->items[i]) != cv) continue;
-            if (open) UI_PushMenuPath(page, name);
-            return true;
+            if (UI_ItemBoundCvar(page->items[i]) == cv)
+                return page->items[i];
         }
     }
-    return false;
+    return NULL;
+}
+
+bool UI_ConsoleSetting(const char *name, bool open)
+{
+    menuCommon_t *item = UI_FindSettingItem(name);
+    if (!item) return false;
+    if (open) UI_PushMenuPath(item->parent, name);
+    return true;
 }
 
 static int Search_Match(const char *s)
@@ -240,7 +246,8 @@ static void Search_Update(void)
             Menu_Init(menu);
         for (int row = 0; row < menu->nitems; row++) {
             menuCommon_t *item = menu->items[row];
-            if (!UI_IsItemSelectable(item)) continue;
+            // The same contextual shortcut appears on every AVFX preset page.
+            if (!UI_IsItemSelectable(item) || (item->flags & QMF_AVFX_ESPORTS_LINK)) continue;
             const char *label = Menu_ResolveName(item);
             if (!label || !*label) continue;
             const char *target = UI_MenuLinkTarget(item);

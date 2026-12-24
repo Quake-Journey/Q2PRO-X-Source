@@ -223,7 +223,7 @@ void M_Menu_FontPickers(void)
         "modui_opentdm_score", "modui_opentdm_hud",
         "modui_opentdm_x_score", "modui_opentdm_x_hud",
         "modui_openffa_score", "modui_openffa_hud",
-        "esports_baseq2", "esports_opentdm", "esports_openffa", "esports_opentdm_x", "loadout", "draw", "timers"};
+        "esports_baseq2", "esports_opentdm", "esports_openffa", "esports_opentdm_x", "loadout", "draw", "timers", "suggestions"};
     static font_picker_t pickers[q_countof(targets) * 2];
     for (int i = 0; i < q_countof(pickers); i++) {
         font_picker_t *p = &pickers[i];

@@ -5,6 +5,7 @@ typedef enum { ESPORTS_OFF, ESPORTS_BALANCED, ESPORTS_MAXIMUM } esports_mode_t;
 /* Only the connected server's profile selects this value. Renderers read it
  * independently of archived cvars, including while a config is being saved. */
 extern esports_mode_t cl_esports_mode;
+const char *CL_EsportsActiveModeName(void);
 void CL_EsportsInit(void);
 void CL_EsportsServer(const char *gamedir);
 void CL_EsportsDisconnect(void);

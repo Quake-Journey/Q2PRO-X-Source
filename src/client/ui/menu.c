@@ -26,6 +26,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "server/server.h"
 #include "../avfx.h"
 #include "../avfx_contact_preset.h"
+#include "client/esports.h"
 #include "../lighting_preset.h"
 #include "../appearance_preset.h"
 #include "../visibility_preset.h"
@@ -846,7 +847,7 @@ static void Menu_DrawStyledText(const menuCommon_t *item, int x, int y,
     }
     bool custom = item && !(item->flags & QMF_INACTIVE) && MenuColors_Custom(MENU_COLOR_TEXT);
     if (custom) {
-        menu_color_role_t role = (item->flags & QMF_SECTION_HEADER) ? MENU_COLOR_SECTION_TEXT
+        menu_color_role_t role = (item->flags & (QMF_SECTION_HEADER | QMF_AVFX_ESPORTS_LINK)) ? MENU_COLOR_SECTION_TEXT
                                : (item->flags & QMF_HASFOCUS) ? MENU_COLOR_SELECTED_TEXT
                                : MENU_COLOR_TEXT;
         R_SetColor(MenuColors_Get(role, U32_WHITE));
@@ -3717,12 +3718,14 @@ bool Menu_UpdateVisibility(menuFrameWork_t *menu)
                 item->flags &= ~QMF_SOUND_UNAVAILABLE;
             changed = true;
         }
-        if (!(item->flags & QMF_Q2PROX_GAME_ONLY) && !item->show_if_cvar)
+        if (!(item->flags & (QMF_Q2PROX_GAME_ONLY | QMF_AVFX_ESPORTS_LINK)) && !item->show_if_cvar)
             continue;
 
         /* `--show-if`: hidden while the cvar holds none of the listed
          * values; the row keeps its value meanwhile. */
         bool want_hidden = (item->flags & QMF_Q2PROX_GAME_ONLY) && !active;
+        if (item->flags & QMF_AVFX_ESPORTS_LINK)
+            want_hidden = cl_esports_mode == ESPORTS_OFF;
         if (item->show_if_cvar) {
             const int v = item->show_if_cvar->integer;
             const bool match = v >= 0 && v <= 31 && (item->show_if_mask & (1u << v));
@@ -4082,8 +4085,8 @@ static bool Menu_SizeCustomPresets(menuFrameWork_t *menu)
     const bool lighting = Menu_IsLightingPresetPage(menu);
     const int rows = lighting ? 2 : musical ? 3 : 6;
     int prefix_count = 0, prefix_h = 0;
-    if (lighting) {
-        /* Authored presets remain full-width above the four user slots. */
+    if (lighting || (menu->nitems && (((menuCommon_t *)menu->items[0])->flags & QMF_AVFX_ESPORTS_LINK))) {
+        /* Keep the contextual link or authored presets above the slot grid. */
         while (prefix_count < menu->nitems) {
             menuCommon_t *item = menu->items[prefix_count];
             if (Menu_CustomPresetItemSlot(item, NULL))

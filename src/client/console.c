@@ -177,7 +177,7 @@ static bool con_prompt_chat;
 static con_tab_t con_tab;
 static cvar_t *con_categories;
 static int con_mouse_x, con_mouse_y;
-static cvar_t *con_suggestions, *con_suggestions_min, *con_suggestions_rows, *con_suggestions_text, *con_suggestions_values;
+static cvar_t *con_suggestions, *con_suggestions_min, *con_suggestions_text, *con_suggestions_values;
 static bool con_mouse_inside;
 typedef struct { int row, col; } con_point_t;
 static struct {
@@ -185,13 +185,14 @@ static struct {
     bool dragging;
 } con_sel;
 static void Con_ResetInteraction(void);
+static void Con_InitHintStyle(void);
 static void con_view_rebase(void);
 static void Con_SelectionMove(void);
 static void Con_SelectionDraw(int row, int start, int count, int x, int y);
 
 typedef struct { int x, y, w, h; } con_tab_rect_t;
 static con_tab_rect_t con_tab_rects[CON_TAB_COUNT];
-static con_tab_rect_t con_categories_button;
+static con_tab_rect_t con_categories_button, con_suggestions_button;
 static int con_text_left, con_text_top;
 static void Con_CategoriesChanged(cvar_t *self);
 static void Con_CategoriesFixture_f(void);
@@ -625,6 +626,11 @@ static void con_width_changed(cvar_t *self)
     }
 }
 
+static void con_suggestions_min_changed(cvar_t *self)
+{
+    Cvar_ClampInteger(self, 3, 5);
+}
+
 static void con_timestampscolor_changed(cvar_t *self)
 {
     if (!SCR_ParseColor(self->string, &con.ts_color)) {
@@ -694,10 +700,12 @@ void Con_Init(void)
     con_categories = Cvar_Get("cl_console_categories", "0",
         CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     con_suggestions = Cvar_Get("con_suggestions", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
-    con_suggestions_min = Cvar_Get("con_suggestions_min", "2", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
-    con_suggestions_rows = Cvar_Get("con_suggestions_rows", "6", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    con_suggestions_min = Cvar_Get("con_suggestions_min", "3", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    con_suggestions_min->changed = con_suggestions_min_changed;
+    con_suggestions_min_changed(con_suggestions_min);
     con_suggestions_text = Cvar_Get("con_suggestions_text", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     con_suggestions_values = Cvar_Get("con_suggestions_values", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    Con_InitHintStyle();
     con_categories->changed = Con_CategoriesChanged;
 
     IF_Init(&con.prompt.inputLine, 0, MAX_FIELD_TEXT - 1);
@@ -732,6 +740,7 @@ Con_Shutdown
 */
 void Con_Shutdown(void)
 {
+    Con_ResetInteraction();
     if (con_history->integer > 0) {
         Prompt_SaveHistory(&con.prompt, COM_HISTORYFILE_NAME, con_history->integer);
     }
@@ -1637,6 +1646,7 @@ static void Con_DrawSolidConsole(void)
     vislines = con.vidHeight * con.currentHeight;
     CTO_SetConsoleButton(0, 0, 0, 0, con.scale);
     memset(&con_categories_button, 0, sizeof(con_categories_button));
+    memset(&con_suggestions_button, 0, sizeof(con_suggestions_button));
     if (vislines <= 0)
         return;
 
@@ -1929,6 +1939,12 @@ static void Con_DrawSolidConsole(void)
             Con_DrawButton((con_tab_rect_t){cbx,by,cbw,bh},category_label,
                             CON_TOOLBAR_TEXT_ZOOM,toolbar_color.u8,Con_CategoryMode()!=0,a);
             con_categories_button = (con_tab_rect_t){cbx, by, cbw, bh};
+            char hints[48];
+            bool enabled = con_suggestions->integer != 0;
+            con_suggestions_button = Con_SuggestionsButtonRect(con_categories_button, hints, sizeof(hints));
+            if (con_suggestions_button.w > 0)
+                Con_DrawButton(con_suggestions_button, hints, CON_TOOLBAR_TEXT_ZOOM,
+                               toolbar_color.u8, enabled, a);
         }
     }
 

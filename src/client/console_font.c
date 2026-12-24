@@ -71,6 +71,7 @@ static qhandle_t ensure_atlas(void)
 void ConFont_Init(void)
 {
     CustomFont_Init();
+    CustomFont_Bind(CUSTOM_FONT_SUGGESTIONS, "cl_suggestions_font");
     if (!cl_console_font_mode)
         cl_console_font_mode = Cvar_Get("cl_console_font_mode", "1",
                                         CVAR_ARCHIVE);
@@ -100,6 +101,18 @@ int Con_FontW(void)
 int Con_FontH(void)
 {
     return ConFont_ModernEnabled() ? SF_OUT_H : CONCHAR_HEIGHT;
+}
+
+// Independent of cl_console_font_mode. Use the same bundled CP1251 atlas
+// when a custom family/file is not selected or cannot provide the glyph.
+void Con_DrawHintGlyph(float x, float y, int code, int w, int h)
+{
+    if (code <= 32 || code == 127) return;
+    if (CustomFont_DrawByte(CUSTOM_FONT_SUGGESTIONS, x, y, code, w, h)) return;
+    qhandle_t atlas = ensure_atlas();
+    if (!atlas) return;
+    float u = (code & 15) / 16.0f, v = ((code >> 4) & 15) / 16.0f;
+    R_DrawStretchPicUV(x, y, w, h, u, v, u + 1.0f/16, v + 1.0f/16, atlas);
 }
 
 int Con_FontDrawByte(int x, int y, int flags, int byte)

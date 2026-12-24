@@ -2610,7 +2610,8 @@ qhandle_t R_UpdateInterfaceFontAtlas(int role, int width, int height, byte *pixe
         "pics/__q2prox_esports_base_font.png", "pics/__q2prox_esports_tdm_font.png",
         "pics/__q2prox_esports_ffa_font.png", "pics/__q2prox_esports_tdmx_font.png",
         "pics/__q2prox_loadout_font.png",
-        "pics/__q2prox_draw_font.png", "pics/__q2prox_timers_font.png"
+        "pics/__q2prox_draw_font.png", "pics/__q2prox_timers_font.png",
+        "pics/__q2prox_suggestions_font.png"
     };
     if (role < 0 || role >= q_countof(names)) return 0;
     return update_menu_font_image(names[role], width, height, pixels);

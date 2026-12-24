@@ -40,6 +40,7 @@ int Con_FontH(void);
 // must fall back to R_DrawChar. ALT/XOR select the green text style without
 // changing glyph metrics or the surrounding run's tint/alpha.
 int  Con_FontDrawByte(int x, int y, int flags, int byte);
+void Con_DrawHintGlyph(float x, float y, int code, int w, int h);
 
 // Render a NUL-terminated string without adding it to console history.
 // Uses the console's UTF-8/Quake-byte decoder, current font, fallback and bold

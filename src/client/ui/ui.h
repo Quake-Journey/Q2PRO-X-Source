@@ -116,6 +116,7 @@ typedef enum {
 #define QMF_REFRESH_PAGE_ON_CHANGE BIT(21)
 /* Separate from script/show-if state: capability changes cannot clear it. */
 #define QMF_SOUND_UNAVAILABLE BIT(22)
+#define QMF_AVFX_ESPORTS_LINK BIT(23)
 #define QMF_INACTIVE (QMF_GRAYED | QMF_SOUND_UNAVAILABLE)
 
 typedef enum {
@@ -598,6 +599,7 @@ void UI_PersonalSearchCatalog(void);
 void UI_PersonalFitSearch(menuFrameWork_t *menu, vrect_t *field);
 void UI_OTXSearchCatalog(void);
 void UI_MenuSearchInit(void);
+menuCommon_t *UI_FindSettingItem(const char *name);
 void UI_PushMenuPath(menuFrameWork_t *menu, const char *setting);
 bool UI_IsMenuPage(const menuFrameWork_t *menu);
 bool UI_MenuBookDrawerAtCursor(void);

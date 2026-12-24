@@ -924,7 +924,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x-mp.menu2",
    "text": true,
-   "sha256_lf": "8b5b2584720925fabb20c7cb6d52f86dc6d6dfca18c155b51c4de87b5f3bf1b9"
+   "sha256_lf": "2449c9f384bedea0c157be566bcb8b77db67f394ac90b1af476785d281724458"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro-x.menu",
@@ -945,7 +945,7 @@
    "from": "repo",
    "path": "src/client/ui/q2pro-x.menu2",
    "text": true,
-   "sha256_lf": "57bb104ad6283dd34632b77df401528c279096e0aabfb20a3fb4a2a8c81fe9f3"
+   "sha256_lf": "8a943f289e988fd0e5982bd8c16396afd39788001b4b52ccbc2da343f4bce7a7"
   },
   {
    "dist": "baseq2/q2pro-x/q2pro.modhelp",

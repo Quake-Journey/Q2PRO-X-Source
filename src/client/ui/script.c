@@ -22,6 +22,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "common/cvar.h"
 #include "../avfx.h"
 #include "../avfx_contact_preset.h"
+#include "client/esports.h"
 #include "../lighting_preset.h"
 #include "../visibility_preset.h"
 #include "../menu_colors.h"
@@ -618,6 +619,44 @@ static void Parse_Range(menuFrameWork_t *menu)
     }
 
     Menu_AddItem(menu, s);
+}
+
+static menuSound_t OpenEsportsMode(menuCommon_t *self)
+{
+    menuCommon_t *mode = UI_FindSettingItem(CL_EsportsActiveModeName());
+    if (!mode || cl_esports_mode == ESPORTS_OFF)
+        return QMS_BEEP;
+
+    /* Keep this AVFX page on the stack, including any unsaved slot names. */
+    menuFrameWork_t *profile = mode->parent;
+    UI_PushMenu(profile);
+    if (uis.activeMenu != profile)
+        return QMS_BEEP;
+    Menu_SetFocus(mode);
+    UI_TraceStart(NULL, mode);
+    return QMS_SILENT;
+}
+
+static void AddAVFXEsportsLink(menuFrameWork_t *menu)
+{
+    const char *name = menu->name;
+    if (strcmp(name, "q2prox_presets") && strcmp(name, "q2prox_avfx") &&
+        strcmp(name, "q2prox_avfx_generator") &&
+        strncmp(name, "q2prox_avfx_presets", strlen("q2prox_avfx_presets")) &&
+        strncmp(name, "q2prox_avfx_contact_", strlen("q2prox_avfx_contact_")))
+        return;
+
+    menuAction_t *link = UI_Mallocz(sizeof(*link));
+    link->generic.type = MTYPE_ACTION;
+    link->generic.activate = OpenEsportsMode;
+    link->generic.uiFlags = UI_CENTER;
+    link->generic.flags = QMF_AVFX_ESPORTS_LINK | QMF_HIDDEN | QMF_CUSTOM_COLOR;
+    link->generic.color.u32 = MakeColor(255, 202, 102, 255);
+    link->generic.name = UI_CopyString("AVFX is off in competitive mode. Settings...");
+    link->generic.name_ru = UI_CopyString("AVFX отключены в киберспортивном режиме. Настройки...");
+    link->generic.status = UI_CopyString("To restore AVFX, set Session mode to Off for this mod.");
+    link->generic.status_ru = UI_CopyString("Чтобы вернуть AVFX, в строке «Режим игры» выбери «Выключено».");
+    Menu_AddItem(menu, link);
 }
 
 static void Parse_Action(menuFrameWork_t *menu)
@@ -1637,6 +1676,8 @@ static bool Parse_File_Ext(const char *path, int depth)
                     menu->image = uis.backgroundHandle;
                     menu->color.u32 = uis.color.background.u32;
                     menu->transparent = uis.transparent;
+                    if (!COM_CompareExtension(path, ".menu2"))
+                        AddAVFXEsportsLink(menu);
                 } else if (!strcmp(cmd, "inject")) {
                     char *parent_name = Cmd_Argv(1);
                     int order = Q_atoi(Cmd_Argv(2));

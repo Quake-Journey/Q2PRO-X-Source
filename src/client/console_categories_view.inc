@@ -16,6 +16,7 @@ static void Con_CategoriesChanged(cvar_t *self)
     Cvar_ClampInteger(self, 0, 2);
     memset(con_tab_rects, 0, sizeof(con_tab_rects));
     memset(&con_categories_button, 0, sizeof(con_categories_button));
+    memset(&con_suggestions_button, 0, sizeof(con_suggestions_button));
     con_text_left = con_text_top = 0;
     if (!Con_TranslatorAllowed()) CTO_OnConsoleClosed();
 }
@@ -39,6 +40,27 @@ static void Con_LabelText(const char *s, char *out, size_t size)
         out[n++] = Con_ConsumeDisplayByte(&s, true, &ru, &cursor);
     }
     out[n] = 0;
+}
+
+// Anchor to the Categories button. Keep the hit area stable when toggled.
+static con_tab_rect_t Con_SuggestionsButtonRect(con_tab_rect_t categories, char *out, size_t size)
+{
+    bool ru = CL_RussianDisplayEnabled();
+    bool enabled = con_suggestions->integer != 0;
+    int right = categories.x - CON_BUTTON_GAP;
+    const char *on = ru ? "Подсказки: вкл." : "Suggestions: on";
+    const char *off = ru ? "Подсказки: выкл." : "Suggestions: off";
+    Con_LabelText(off, out, size);
+    int w = ConButtons_Width(strlen(out), Con_FontW(), CON_TOOLBAR_TEXT_ZOOM);
+    if (w > right) {
+        on = ru ? "Подск. +" : "Hints +";
+        off = ru ? "Подск. -" : "Hints -";
+        Con_LabelText(off, out, size);
+        w = ConButtons_Width(strlen(out), Con_FontW(), CON_TOOLBAR_TEXT_ZOOM);
+        if (w > right) return (con_tab_rect_t){0};
+    }
+    if (enabled) Con_LabelText(on, out, size);
+    return (con_tab_rect_t){right - w, categories.y, w, categories.h};
 }
 
 static void Con_TabLabel(int tab, char *out, size_t size)
@@ -208,6 +230,13 @@ bool Con_CategoriesKeyEvent(int key, bool down)
 {
     if (!(cls.key_dest & KEY_CONSOLE) || !con_mouse_inside || key != K_MOUSE1)
         return false;
+    if (Con_InRect(con_suggestions_button)) {
+        if (down) {
+            Cvar_SetInteger(con_suggestions, !con_suggestions->integer, FROM_MENU);
+            Con_ResetInteraction();
+        }
+        return true;
+    }
     if (Con_InRect(con_categories_button)) {
         if (down) Cvar_SetInteger(con_categories, (Con_CategoryMode() + 1) % 3, FROM_MENU);
         return true;
@@ -381,6 +410,29 @@ static void Con_CategoriesFixture_f(void)
         }
     }
     Cvar_SetInteger(con_categories, 0, FROM_MENU);
+    // Route a press and release through the same rectangles as the toolbar.
+    int old_hints = con_suggestions->integer;
+    IF_Replace(&con.prompt.inputLine, "rail");
+    for (int mode = 0; mode <= 2; mode++) {
+        Cvar_SetInteger(con_categories, mode, FROM_MENU);
+        con_categories_button = (con_tab_rect_t){300, 2, 100, 18};
+        char label[48];
+        for (int pressed = 0; pressed < 2; pressed++) {
+            con_suggestions_button = Con_SuggestionsButtonRect(con_categories_button, label, sizeof(label));
+            con_tab_rect_t r = con_suggestions_button;
+            CC_CHECK(r.w > 0 && r.x >= 0 && r.x + r.w < con_categories_button.x);
+            con_mouse_x = r.x + r.w / 2;
+            con_mouse_y = r.y + r.h / 2;
+            con_mouse_inside = true;
+            bool prior = con_suggestions->integer != 0;
+            CC_CHECK(Con_InteractionKey(K_MOUSE1, true));
+            CC_CHECK(Con_InteractionKey(K_MOUSE1, false));
+            CC_CHECK(con_suggestions->integer == !prior && Con_CategoryMode() == mode);
+            CC_CHECK(!strcmp(con.prompt.inputLine.text, "rail"));
+        }
+    }
+    Cvar_SetInteger(con_suggestions, old_hints, FROM_MENU);
+    Cvar_SetInteger(con_categories, 0, FROM_MENU);
     for (int expected = 1; expected <= 3; expected++) {
         con_categories_button = (con_tab_rect_t){1,1,200,24};
         con_mouse_x = con_mouse_y = 2; con_mouse_inside = true;
@@ -398,6 +450,7 @@ static void Con_CategoriesFixture_f(void)
     con_chat_message_id = old_chat;
     memset(con_tab_rects, 0, sizeof(con_tab_rects));
     memset(&con_categories_button, 0, sizeof(con_categories_button));
+    memset(&con_suggestions_button, 0, sizeof(con_suggestions_button));
     Com_Printf("console_categories_fixture: checks=%d failures=%d result=%s\n",
                checks, failures, failures ? "FAIL" : "PASS");
 #undef CC_CHECK
