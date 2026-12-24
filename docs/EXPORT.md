@@ -4,7 +4,7 @@ This repository is a clean developer copy of the accepted **Q2PRO-X 1.6.2 by
 ly** client source. It starts a new history; the internal development and
 recovery repositories remain authoritative and are not linked from here.
 
-* Accepted 1.6.2 source commit: `4734f8b40110f838160f0769e3a43a12b3ab9130`.
+* Accepted 1.6.2 source commit: `07ebdf9db979cc92d267c088600ae4b7f34e2b9b`.
 * Every file of this tree is listed in `EXPORT_MANIFEST.json` with size,
   SHA-256, purpose and provenance (the source Git blob, an export transform,
   or an export-authored file).

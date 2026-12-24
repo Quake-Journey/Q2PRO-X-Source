@@ -1,7 +1,7 @@
 {
  "format": 1,
  "product": "Q2PRO-X 1.6.2 by ly",
- "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130",
+ "source_commit": "07ebdf9db979cc92d267c088600ae4b7f34e2b9b",
  "note": "Clean developer export of the accepted client source. Paths, sizes and SHA-256 of every file in this tree; provenance names the source Git blob or marks an export-authored file.",
  "files": [
   {
@@ -2030,11 +2030,11 @@
   {
    "path": "docs/EXPORT.md",
    "bytes": 4133,
-   "sha256": "535ffa9deb0a8e10e48097cb0539d14dd829d5c913a3818152b20c3397a0616b",
+   "sha256": "96b28750d99801e463e489e0b0caa6d247efb163a21a1c36735001e9a022226f",
    "purpose": "Portable HF8 FAQ build input",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "1.6.2-arena-hud-export",
+    "source_commit": "07ebdf9db979cc92d267c088600ae4b7f34e2b9b"
    }
   },
   {
@@ -3528,12 +3528,12 @@
   },
   {
    "path": "src/client/arena_hud.c",
-   "bytes": 69198,
-   "sha256": "bf4b34c10d519f1d1052f10055dc5368a5a106f954cd0bcb613149dac9adad8c",
+   "bytes": 69853,
+   "sha256": "0036e654397176e799c669c37c33af7bb9fbdf0f7f4414c9727b66fac87fedd6",
    "purpose": "Client source",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "1.6.2-arena-hud-export",
+    "source_commit": "07ebdf9db979cc92d267c088600ae4b7f34e2b9b"
    }
   },
   {
@@ -5808,12 +5808,12 @@
   },
   {
    "path": "src/client/q2prox_cvar_info_q2prox.c",
-   "bytes": 2293179,
-   "sha256": "8fd891daac3a7f53c2923fae95d0471faf5a0bcd942b2ca6d0f50ac5ba76acc0",
+   "bytes": 2293156,
+   "sha256": "2422a4685401037b433c4cd16f2b8afb84ff60c22cea81d2cded2cbd6c8225f5",
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "1.6.2-arena-hud-export",
+    "source_commit": "07ebdf9db979cc92d267c088600ae4b7f34e2b9b"
    }
   },
   {
@@ -6738,12 +6738,12 @@
   },
   {
    "path": "src/client/ui/q2pro-x-mp.menu2",
-   "bytes": 2527908,
-   "sha256": "393b9e9e9c90b2de2efe01d53c3dc5dc3f8022851d4ad41a042332be81353ed5",
+   "bytes": 2527885,
+   "sha256": "8b5b2584720925fabb20c7cb6d52f86dc6d6dfca18c155b51c4de87b5f3bf1b9",
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "1.6.2-arena-hud-export",
+    "source_commit": "07ebdf9db979cc92d267c088600ae4b7f34e2b9b"
    }
   },
   {
@@ -6768,12 +6768,12 @@
   },
   {
    "path": "src/client/ui/q2pro-x.menu2",
-   "bytes": 2525403,
-   "sha256": "6ab00ae885a6e69e95fa0267188e9e9ea94148f816add5db436be91b687ba060",
+   "bytes": 2525380,
+   "sha256": "57bb104ad6283dd34632b77df401528c279096e0aabfb20a3fb4a2a8c81fe9f3",
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "1.6.2-arena-hud-export",
+    "source_commit": "07ebdf9db979cc92d267c088600ae4b7f34e2b9b"
    }
   },
   {
@@ -11763,11 +11763,11 @@
   {
    "path": "tools/runtime_layout.json",
    "bytes": 84792,
-   "sha256": "6aabd2ff666ce9abd12d8fd6dc28087c83d4a4d10a5e91d0cc9d922a45fe3862",
+   "sha256": "4a596d10aef2213244359736c650d935ab02168c1a06984e0c8d03e2f9d263d5",
    "purpose": "export-authored developer file",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "1.6.2-arena-hud-export",
+    "source_commit": "07ebdf9db979cc92d267c088600ae4b7f34e2b9b"
    }
   },
   {

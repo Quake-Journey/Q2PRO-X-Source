@@ -1500,14 +1500,33 @@ static void fight_draw(int w, int h)
     int x=Q_rint((w-width)*Q_clip(scr_fight_x->integer,0,100)*.01f);
     int y=Q_rint((h-height)*Q_clip(scr_fight_y->integer,0,100)*.01f);
     vrect_t box={x,y,width,height};
+    // Match the Arena status label. Keep just a glyph shadow over the world.
     color_t ink={.u32=MakeColor(242,223,135,255)};
-    uint32_t bg=MakeColor(9,17,26,192);
+    uint32_t accent;
     if (scr_fight_theme->integer) {
-        ink.u32=MenuColors_Get(MENU_COLOR_TEXT,ink.u32);
-        bg=MenuColors_Get(MENU_COLOR_PANEL,bg);
-    } else SCR_ParseColor(scr_fight_color->string,&ink);
-    R_DrawFill32(x,y,width,height,faded(bg,alpha));
-    SCR_ArenaLabel(x+5,y+3,cw,ch,text,kit_font->integer==0,faded(ink.u32,alpha));
+        update_palette(kit_theme,kit_custom);
+        ink.u32=colors[AC_TEXT] | 0xff000000u;
+        accent=colors[AC_ACCENT] | 0xff000000u;
+    } else {
+        SCR_ParseColor(scr_fight_color->string,&ink);
+        accent=ink.u32;
+    }
+
+    bool classic=kit_font->integer==0;
+    int offset=max(1,ch/12);
+    x+=5; y+=3;
+    SCR_ArenaLabel(x+offset,y+offset,cw,ch,text,classic,faded(MakeColor(0,0,0,210),alpha));
+    char *weapon_end=strchr(text,' '), *percent=strchr(text,'~');
+    const char *score=text;
+    if (weapon_end && percent && weapon_end<percent) {
+        *weapon_end=0;
+        SCR_ArenaLabel(x,y,cw,ch,text,classic,faded(accent,alpha));
+        SCR_ArenaLabel(x+(percent-text)*cw,y,cw,ch,percent,classic,faded(accent,alpha));
+        *percent=0;
+        score=weapon_end+1;
+        x+=(score-text)*cw;
+    }
+    SCR_ArenaLabel(x,y,cw,ch,score,classic,faded(ink.u32,alpha));
     AH_PickBox(AH_FIGHT,box,w,h);
 }
 

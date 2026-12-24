@@ -11286,7 +11286,7 @@ begin q2prox_fight
     range --live --precision 0 --show-if "scr_fight_accuracy 1" --status "From the top to the bottom edge of the visible area." --status-ru "От верхнего до нижнего края видимой области." --name-ru "По вертикали, %" "Vertical position, %" scr_fight_y 0 100 1
     range --live --precision 1 --show-if "scr_fight_accuracy 1" --status "Scale the text and background relative to the HUD. A sample is shown with the menu open." --status-ru "Масштаб текста и подложки относительно HUD. При открытом меню показан пример." --name-ru "Размер индикатора" "Indicator size" scr_fight_scale 0.5 3 0.1
     range --live --precision 2 --show-if "scr_fight_accuracy 1" --status "0 hides the indicator and 1 is fully opaque." --status-ru "0 скрывает индикатор, 1 даёт максимальную непрозрачность." --name-ru "Прозрачность" "Opacity" scr_fight_alpha 0 1 0.05
-    toggle --q2prox --live --refresh --show-if "scr_fight_accuracy 1" --status "Use the current theme for text and background." --status-ru "Использовать цвета активной темы для текста и подложки." --name-ru "Цвета из темы" --items-ru "Нет|Да" "Use theme colors" scr_fight_theme
+    toggle --q2prox --live --refresh --show-if "scr_fight_accuracy 1" --status "Use the Arena HUD text and accent colors." --status-ru "Взять цвет текста и акцентный цвет из HUD арены." --name-ru "Цвета из темы" --items-ru "Нет|Да" "Use theme colors" scr_fight_theme
     pairs --palette --q2prox --live --show-if "~scr_fight_theme 0" --status "Custom result color when theme colors are off." --status-ru "Собственный цвет результата при отключённой палитре темы." --name-ru "Цвет текста" "Text color" scr_fight_color
 end
 
