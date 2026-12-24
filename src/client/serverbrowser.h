@@ -45,3 +45,9 @@ float SB_GetScale(void);
  * reset the presentation rect before calling SB_Draw, and by SB itself
  * to choose between content-local and full-window mouse gating. */
 bool SB_IsWorkspaceFull(void);
+
+void CL_RequestWatchedStatus(const netadr_t *address);
+bool SB_WatchFullRow(serverslot_t *slot);
+void SB_WatchFrame(void);
+bool SB_WatchReply(const netadr_t *address, const char *info, int players, unsigned sent);
+void SB_WatchDraw(int width, int height, qhandle_t font);

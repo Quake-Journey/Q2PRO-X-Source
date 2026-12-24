@@ -1,10 +1,10 @@
 # About this repository
 
-This repository is a clean developer copy of the accepted **Q2PRO-X 1.6.1 HF6 by
+This repository is a clean developer copy of the accepted **Q2PRO-X 1.6.2 by
 ly** client source. It starts a new history; the internal development and
 recovery repositories remain authoritative and are not linked from here.
 
-* Accepted 1.6.1 HF6 source commit: `c79e5200aac11a7a9f197f3537a0c8b51bc70420`.
+* Accepted 1.6.2 source commit: `4734f8b40110f838160f0769e3a43a12b3ab9130`.
 * Every file of this tree is listed in `EXPORT_MANIFEST.json` with size,
   SHA-256, purpose and provenance (the source Git blob, an export transform,
   or an export-authored file).
@@ -49,7 +49,7 @@ history of this repository only grows.
 
 * Built from a fresh clone of this repository with the documented steps only;
   no file of the internal trees was used (build graph audited).
-* Every non-built file of the assembled `dist\` equals the accepted HF6
+* Every non-built file of the assembled `dist\` equals the accepted 1.6.2
   distribution (text files with line endings normalised).
 * The required-feature guard, the build-profile gates, the 32-bit helper gates
   and the maintained checks in `tools/checks.json` pass.

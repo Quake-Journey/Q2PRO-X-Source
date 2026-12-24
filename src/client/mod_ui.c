@@ -227,7 +227,7 @@ static void back_or_close(void)
     const char *title=snapshot.rows[0].text;
     /* These are the mod's own Back actions, not locally emulated pages. */
     if(!strcmp(title,"Choose bot opponent") || !strcmp(title,"Bot options") ||
-       !strcmp(title,"Bot play style") || !strcmp(title,"Bot gameplay")) {
+       !strcmp(title,"Bot play style") || !strcmp(title,"Bot gameplay") || ModUI_TeamPicker(title)) {
         for(int i=snapshot.count-1;i>0;i--) if(!strcmp(snapshot.rows[i].text,"Back") && ModUI_RowActionHint(&snapshot,i)) {
             back_pending=true;back_deadline=Sys_Milliseconds()+2500;
             send_action(ModUI_Select(&navigation,&snapshot,i,Sys_Milliseconds()));return;

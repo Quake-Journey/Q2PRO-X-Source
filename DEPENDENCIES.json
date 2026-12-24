@@ -8,7 +8,7 @@
  "items": [
   {
    "id": "runtime-resources",
-   "kind": "private-release-asset",
+   "kind": "release-asset",
    "asset": "q2prox-1.6-hf5-runtime-resources.zip",
    "sha256": "fb363457349cfe10e411213564f7e154ec4e0564df3f58c511089ab5b62dbce3",
    "bytes": 452649770,
@@ -20,7 +20,7 @@
   },
   {
    "id": "build-deps",
-   "kind": "private-release-asset",
+   "kind": "release-asset",
    "asset": "q2prox-1.6-hf5-build-deps-win64.zip",
    "sha256": "86461793b9fb1d99400a8c81e5c9f5bd0867a8cfa26d85b1e305f56d9ad3c859",
    "bytes": 18523488,
@@ -77,7 +77,7 @@
   },
   {
    "id": "hf9-runtime",
-   "kind": "private-release-asset",
+   "kind": "release-asset",
    "tag": "resources-1.6-hf9",
    "asset": "q2prox-1.6-hf9-menu-weather-and-hdr.zip",
    "sha256": "9803ed2ad60d002d12265b875b15ed7d739c4e1414fac86929a60bd139016994",
@@ -124,7 +124,7 @@
   },
   {
    "id": "hf11-hdr",
-   "kind": "private-release-asset",
+   "kind": "release-asset",
    "asset": "q2prox-1.6-hf11-hdr-codec.zip",
    "tag": "resources-1.6-hf11",
    "description": "HF11 HDR codec binary",

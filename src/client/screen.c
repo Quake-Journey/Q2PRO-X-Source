@@ -136,6 +136,8 @@ static cvar_t   *ch_green;
 static cvar_t   *ch_blue;
 static cvar_t   *ch_alpha;
 
+static cvar_t *ch_distance, *ch_distance_min, *ch_distance_near, *ch_distance_far, *ch_distance_smooth;
+static cvar_t *cl_zoom_ch_distance, *cl_zoom_ch_distance_min, *cl_zoom_ch_distance_near, *cl_zoom_ch_distance_far, *cl_zoom_ch_distance_smooth;
 static cvar_t   *ch_scale;
 static cvar_t   *ch_x;
 static cvar_t   *ch_y;
@@ -3078,6 +3080,16 @@ void SCR_Init(void)
     ch_alpha = Cvar_Get("ch_alpha", "1", 0);
     ch_alpha->changed = ch_color_changed;
 
+    ch_distance = Cvar_Get("ch_distance", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    ch_distance_min = Cvar_Get("ch_distance_min", "60", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    ch_distance_near = Cvar_Get("ch_distance_near", "200", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    ch_distance_far = Cvar_Get("ch_distance_far", "2200", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    ch_distance_smooth = Cvar_Get("ch_distance_smooth", "100", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_zoom_ch_distance = Cvar_Get("cl_zoom_ch_distance", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_zoom_ch_distance_min = Cvar_Get("cl_zoom_ch_distance_min", "60", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_zoom_ch_distance_near = Cvar_Get("cl_zoom_ch_distance_near", "200", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_zoom_ch_distance_far = Cvar_Get("cl_zoom_ch_distance_far", "2200", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_zoom_ch_distance_smooth = Cvar_Get("cl_zoom_ch_distance_smooth", "100", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     ch_scale = Cvar_Get("ch_scale", "1", 0);
     ch_scale->changed = ch_scale_changed;
     ch_x = Cvar_Get("ch_x", "0", 0);
@@ -4881,6 +4893,59 @@ void SCR_GetMenuCrosshair(crosshair_sample_t *sample)
     SCR_GetCrosshairSample(false, sample);
 }
 
+// Resolve only game sights here. Menu thumbnails keep the configured size.
+static void SCR_GameSight(bool zoom, crosshair_sample_t *sample)
+{
+    static struct {
+        unsigned stamp;
+        int server, player;
+        float scale;
+    } last[2];
+    SCR_GetCrosshairSample(zoom, sample);
+    int z = zoom ? 1 : 0;
+    const cvar_t *enabled = zoom ? cl_zoom_ch_distance : ch_distance;
+    const refdef_t *fd = &cl.refdef;
+    if (!enabled->integer || sample->style <= 0 || !cl.frame.valid ||
+        !fd->width || !fd->height) {
+        last[z].scale = 0;
+        return;
+    }
+    float low = Q_clip((zoom ? cl_zoom_ch_distance_min : ch_distance_min)->integer,20,100) * .01f;
+    if (low >= 1) { last[z].scale = 0; return; }
+    float start = Q_clip((zoom ? cl_zoom_ch_distance_near : ch_distance_near)->integer,0,1000);
+    float stop = Q_clip((zoom ? cl_zoom_ch_distance_far : ch_distance_far)->integer,1100,5000);
+    int smooth = Q_clip((zoom ? cl_zoom_ch_distance_smooth : ch_distance_smooth)->integer,0,500);
+    unsigned dt = cls.realtime - last[z].stamp;
+    bool reset = !last[z].scale || last[z].server != cl.servercount ||
+                 last[z].player != cl.frame.clientNum || dt > 250;
+    // Zoom blur and the sight share this result. Never test player hitboxes.
+    if (reset || dt) {
+        vec3_t forward, right, up, end, zero = {0};
+        trace_t tr;
+        AngleVectors(fd->viewangles,forward,right,up);
+        if (sample->x || sample->y) {
+            float dx = 2.f * sample->x / (sample->hud_scale * fd->width);
+            float dy = 2.f * sample->y / (sample->hud_scale * fd->height);
+            VectorMA(forward,dx * tanf(DEG2RAD(fd->fov_x*.5f)),right,forward);
+            VectorMA(forward,-dy * tanf(DEG2RAD(fd->fov_y*.5f)),up,forward);
+            VectorNormalize(forward);
+        }
+        VectorMA(fd->vieworg,stop,forward,end);
+        CL_TraceWorldBrushes(&tr,fd->vieworg,end,zero,zero,MASK_SOLID);
+        float fraction = Q_clipf((tr.fraction*stop-start)/(stop-start),0,1);
+        float target = 1.f - (1.f-low)*fraction;
+        float t = reset || !smooth ? 1.f : -expm1f(-(float)dt/smooth);
+        last[z].scale = Q_clipf(last[z].scale + (target-last[z].scale)*t,low,1);
+        last[z].server = cl.servercount;
+        last[z].player = cl.frame.clientNum;
+        last[z].stamp = cls.realtime;
+    }
+    float factor = last[z].scale;
+    sample->width = max(1,Q_rint(sample->width*factor));
+    sample->height = max(1,Q_rint(sample->height*factor));
+    sample->design_scale *= factor;
+}
+
 static void SCR_DrawZoomBlur(void)
 {
     if (!cl_zoom_blur->integer || cl_esports_mode == ESPORTS_MAXIMUM || !cl.frame.valid)
@@ -4891,7 +4956,7 @@ static void SCR_DrawZoomBlur(void)
 
     crosshair_sample_t sight;
     bool zoom_sight = cl_zoom_crosshair_enable->integer && CL_ZoomIsHeld();
-    SCR_GetCrosshairSample(zoom_sight, &sight);
+    SCR_GameSight(zoom_sight, &sight);
     float scale = sight.hud_scale;
     float cx = (Q_rint(scr_present.width * scale) / 2 + sight.x) / scale - scr_vrect.x;
     float cy = (Q_rint(scr_present.height * scale) / 2 + sight.y) / scale - scr_vrect.y;
@@ -4911,7 +4976,7 @@ static void SCR_DrawCrosshair(void)
     bool design = CH_DesignEnabled(zoom);
     if (!design && !zoom && !scr_crosshair->integer) return;
     crosshair_sample_t sample;
-    SCR_GetCrosshairSample(zoom, &sample);
+    SCR_GameSight(zoom, &sample);
     if (sample.style > 0) {
         bool react = CH_TargetEnabled(zoom);
         if (react) CH_BeginTarget(zoom, &sample, scr.hud_width/2, scr.hud_height/2);
@@ -6629,6 +6694,10 @@ void SCR_UpdateScreen(void)
     if (console_on_top) {
         Con_DrawConsole();
     }
+
+    R_SetScale(scr.hud_scale);
+    SB_WatchDraw(Q_rint(scr_present.width*scr.hud_scale),Q_rint(scr_present.height*scr.hud_scale),scr.font_pic);
+    R_SetScale(1.0f);
 
     /* Translator window above the console. Its entry button is drawn with
      * console typography in Con_DrawSolidConsole, not on this HUD scale. */

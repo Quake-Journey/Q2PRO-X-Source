@@ -857,6 +857,10 @@ UI_MouseEvent
 */
 void UI_MouseEvent(int x, int y)
 {
+    if (Key_GetDest() & KEY_CONSOLE) {
+        Con_MouseEvent(x, y);
+        return;
+    }
     // Q2PRO-X: raw window pixels → content-local pixels so menus stay
     // accurate inside an aspect-preserved (pillarbox) content rect.
     // mouseInside drives click rejection in UI_KeyEvent: motion still

@@ -2548,7 +2548,9 @@ static LRESULT WINAPI Win_MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARA
             SB_MouseEvent(mx, my);
             CB_MouseEvent(mx, my);
             CTO_MouseEvent(mx, my);
+#if !USE_UI
             Con_MouseEvent(mx, my);
+#endif
             DB_MouseEvent(mx, my);
             GS_MouseEvent(mx, my);
             DP_MouseEvent(mx, my);
@@ -4022,46 +4024,21 @@ void Win_SetClipboardData(const char *data)
         return;
     }
 
-    if (!OpenClipboard(NULL)) {
-        Com_DPrintf("Couldn't open clipboard.\n");
+    // Prepare the full Unicode string before touching the owner's clipboard.
+    // Windows can synthesize CF_TEXT in the consumer's ANSI code page.
+    int n = MultiByteToWideChar(CP_UTF8, 0, data, -1, NULL, 0);
+    if (!n) return;
+    HGLOBAL mem = GlobalAlloc(GMEM_MOVEABLE, (size_t)n * sizeof(wchar_t));
+    if (!mem) return;
+    wchar_t *dst = GlobalLock(mem);
+    int converted = dst ? MultiByteToWideChar(CP_UTF8, 0, data, -1, dst, n) : 0;
+    if (dst) GlobalUnlock(mem);
+    if (!converted || !win.wnd || !OpenClipboard(win.wnd)) {
+        GlobalFree(mem);
         return;
     }
-
-    EmptyClipboard();
-
-    /* Q2PRO-X: publish the text as both CF_UNICODETEXT (authoritative,
-     * supports full Cyrillic / any UTF-8 source) and CF_TEXT (ANSI
-     * fallback for legacy consumers). Prior implementation shipped only
-     * CF_TEXT, which mangled Cyrillic when a caller — e.g. the cvar
-     * browser Copy button — passed UTF-8 bytes. */
-    int wlen = MultiByteToWideChar(CP_UTF8, 0, data, -1, NULL, 0);
-    if (wlen > 0) {
-        HANDLE h = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE,
-                               wlen * sizeof(wchar_t));
-        if (h) {
-            wchar_t *dst = GlobalLock(h);
-            if (dst) {
-                MultiByteToWideChar(CP_UTF8, 0, data, -1, dst, wlen);
-                GlobalUnlock(h);
-                SetClipboardData(CF_UNICODETEXT, h);
-            }
-        }
-    }
-
-    /* ANSI fallback — best-effort round-trip via current code page so
-     * legacy CF_TEXT consumers still get something readable. Characters
-     * outside the active code page are replaced with '?'. */
-    size_t alen = strlen(data) + 1;
-    HANDLE clipdata = GlobalAlloc(GMEM_MOVEABLE | GMEM_DDESHARE, alen);
-    if (clipdata) {
-        char *cliptext = GlobalLock(clipdata);
-        if (cliptext) {
-            memcpy(cliptext, data, alen);
-            GlobalUnlock(clipdata);
-            SetClipboardData(CF_TEXT, clipdata);
-        }
-    }
-
+    if (!EmptyClipboard() || !SetClipboardData(CF_UNICODETEXT, mem))
+        GlobalFree(mem);
     CloseClipboard();
 }
 

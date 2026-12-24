@@ -43,8 +43,94 @@ static struct {
 static cvar_t *s_hitsound, *s_hitsound_style;
 static qhandle_t hit_single, hit_tones[4];
 
+static cvar_t *scr_fight_accuracy, *scr_fight_time;
+
+// One server muzzle event = one discharge. A burst/pellet spread can
+// contribute at most one hit, even across adjacent messages.
+static struct {
+    unsigned when, serial;
+    weapon_sound_group_t weapon;
+    int player, gun, shots, hits;
+    bool scored;
+} fight;
+
+static const char *fight_weapon(weapon_sound_group_t weapon)
+{
+    switch (weapon) {
+    case WSG_MACHINEGUN: return "MG";
+    case WSG_CHAINGUN: return "CG";
+    case WSG_RAILGUN: return "RG";
+    case WSG_SHOTGUN: return "SG";
+    case WSG_SUPERSHOTGUN: return "SSG";
+    default: return NULL;
+    }
+}
+
+bool CL_FightEnabled(void)
+{
+    return scr_fight_accuracy && scr_fight_accuracy->integer;
+}
+
+static void fight_changed(cvar_t *self)
+{
+    memset(&fight, 0, sizeof(fight));
+}
+
+static bool fight_playing(void)
+{
+    if (!CL_FightEnabled() || cls.demo.playback ||
+        (sv_running && sv_running->integer == ss_broadcast) ||
+        cls.state != ca_active || !cl.frame.valid || cl.frame.ps.pmove.pm_type != PM_NORMAL ||
+        cl.frame.ps.stats[STAT_HEALTH] <= 0 || cl.frame.ps.stats[STAT_SPECTATOR] ||
+        cl.frame.ps.stats[STAT_CHASE]) {
+        fight.shots = 0;
+        return false;
+    }
+    if (fight.player != cl.frame.clientNum || fight.gun != cl.frame.ps.gunindex ||
+        cls.realtime - fight.when > Q_clipf(scr_fight_time->value,1,10)*1000)
+        fight.shots = 0;
+    return true;
+}
+
+static void fight_shot(const hit_shot_t *shot)
+{
+    if (!fight_playing() || !fight_weapon(shot->weapon)) {
+        fight.shots = 0;
+        return;
+    }
+    if (!fight.shots || fight.weapon != shot->weapon) {
+        memset(&fight,0,sizeof(fight));
+        fight.player = cl.frame.clientNum;
+        fight.gun = cl.frame.ps.gunindex;
+        fight.weapon = shot->weapon;
+    }
+    fight.shots++;
+    fight.scored = false;
+    fight.when = shot->time;
+    fight.serial = shot->serial;
+}
+
+static void fight_hit(unsigned serial, bool confirmed)
+{
+    if (!fight.shots || fight.scored || cls.realtime - fight.when > 150) return;
+    if (serial != fight.serial && !confirmed) return;
+    fight.scored = true;
+    fight.hits++;
+}
+
+bool CL_FightResult(char *out, size_t size)
+{
+    if (!fight_playing() || !fight.shots) return false;
+    Q_snprintf(out,size,"%s  %d/%d  ~%.0f%%",fight_weapon(fight.weapon),
+               fight.hits,fight.shots,100.0*fight.hits/fight.shots);
+    return true;
+}
+
 void CL_HitSound_Init(void)
 {
+    scr_fight_accuracy = Cvar_Get("scr_fight_accuracy", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_fight_accuracy->changed = fight_changed;
+    scr_fight_time = Cvar_Get("scr_fight_time", "3", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     s_hitsound = Cvar_Get("s_hitsound", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     s_hitsound_style = Cvar_Get("s_hitsound_style", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
 }
@@ -61,6 +147,7 @@ void CL_HitSound_RegisterSounds(void)
 void CL_HitSound_Reset(void)
 {
     memset(&hit, 0, sizeof(hit));
+    memset(&fight, 0, sizeof(fight));
 }
 
 bool CL_HitSound_BeginServerMessage(void)
@@ -71,7 +158,7 @@ bool CL_HitSound_BeginServerMessage(void)
     if (hit.in_message)
         return false;
     hit.in_message = true;
-    hit.open = s_hitsound && s_hitsound->integer && !cls.demo.seeking;
+    hit.open = s_hitsound && !cls.demo.seeking && (s_hitsound->integer || fight_playing());
     hit.damage = hit.contacts = hit.muzzles = hit.rails = hit.explosions = hit.voices = 0;
     return true;
 }
@@ -199,6 +286,7 @@ static void hit_store_muzzles(void)
         if (!shot->serial)
             shot->serial = ++hit.next_serial;
         if (ent == cl.frame.clientNum + 1) {
+            if (scr_fight_accuracy->integer) fight_shot(shot);
             /* Received pose, not the newer predicted aim. A late confirmation
              * must remain tied to the shot the server actually processed. */
             for (int a = 0; a < 3; a++) {
@@ -439,7 +527,7 @@ void CL_HitSound_EndServerMessage(void)
     if (!hit.open)
         return;
     hit.open = false;
-    if (!s_hitsound->integer || cls.demo.seeking || cls.state != ca_active || !cl.frame.valid)
+    if (cls.demo.seeking || cls.state != ca_active || !cl.frame.valid)
         return;
     hit_store_muzzles();
     if (!hit.damage) {
@@ -452,7 +540,11 @@ void CL_HitSound_EndServerMessage(void)
             RocketDiag_Log("HIT_BODY", "body=%d pos=%.3f,%.3f,%.3f", body, pos[0], pos[1], pos[2]);
             if (!body)
                 continue;
-            bool owned = hit_owned_path(pos, false, &serial, false) || hit_owned_rail(pos);
+            bool path = hit_owned_path(pos, false, &serial, false);
+            bool rail = !path && hit_owned_rail(pos);
+            bool owned = path || rail;
+            if (owned && scr_fight_accuracy->integer)
+                fight_hit(path ? serial : 0,rail && fight.weapon == WSG_RAILGUN);
             RocketDiag_Log("HIT_PATH", "body=%d owned=%d", body, owned);
             for (int e = 0; e < hit.explosions && !owned; e++) {
                 const float *blast = hit.explosion[e].pos;
@@ -478,7 +570,16 @@ void CL_HitSound_EndServerMessage(void)
         }
     } else {
         source = 3;
+        // A server damage total does not identify a delayed splash. Only
+        // associate it with a single local hitscan event in this message.
+        if (scr_fight_accuracy->integer && !hit.explosions && fight.when == cls.realtime) {
+            int own=0;
+            for (int i=0;i<hit.muzzles;i++)
+                if (hit.muzzle[i].entity==cl.frame.clientNum+1) own++;
+            if (own==1) fight_hit(0,true);
+        }
     }
+    if (!s_hitsound->integer) return;
     qhandle_t sound = hit_single;
     if (hit.damage && s_hitsound_style->integer == 1)
         sound = hit_tones[min((hit.damage - 1) / 25, 3)];

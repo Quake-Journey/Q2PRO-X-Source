@@ -20,6 +20,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "common/files.h"
 #include "common/net/net.h"
 #include "client/video.h"
+#include "../serverbrowser.h"
 #include "system/system.h"
 #include "../q2servers_cache.h"
 
@@ -363,6 +364,17 @@ void UI_StatusEvent(const serverStatus_t *status)
 
     UpdateStatus();
     UpdateSelection();
+}
+
+// Refresh only an existing row. Never insert an address from a previous
+// source or replace the timestamp of a pending foreground refresh.
+void UI_WatchStatus(const serverStatus_t *status, unsigned ping)
+{
+    if (!m_servers.args || m_servers.pingstage) return;
+    serverslot_t *slot = FindSlot(&net_from, NULL);
+    if (!slot || slot->status != SLOT_VALID) return;
+    slot->timestamp = com_eventTime - min(com_eventTime, ping);
+    UI_StatusEvent(status);
 }
 
 /*
@@ -1009,6 +1021,7 @@ static menuSound_t Connect(menuCommon_t *self)
     if (slot->status == SLOT_ERROR)
         return QMS_BEEP;
 
+    if (SB_WatchFullRow(slot)) return QMS_SILENT;
     Cbuf_AddText(&cmd_buffer, va("connect %s\n", slot->hostname));
     return QMS_SILENT;
 }

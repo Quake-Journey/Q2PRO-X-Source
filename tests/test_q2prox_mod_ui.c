@@ -76,6 +76,52 @@ int main(int argc,char **argv)
     ModUI_PresentRow(&vote,1,true,shown,sizeof(shown),help,sizeof(help));assert(!strcmp(shown,"> Максимальная агрессия <"));
     strcpy(vote.rows[0].text,"Choose bot opponent");strcpy(vote.rows[1].text,"  Back");
     ModUI_PresentRow(&vote,1,true,shown,sizeof(shown),help,sizeof(help));assert(!strcmp(shown,"Back"));
+    // OpenTDM-X Beta 19. Click targets still use the original layout bytes.
+    modui_snapshot_t team;
+    assert(ModUI_Decode("xv 32 yv 8 picn inventory yv 32 xv 114 string2 \"TDM | Team B\" "
+        "yv 40 xv 64 string \"Skill profile | Train off\" "
+        "yv 48 xv 56 string2 \"\rOpponent 1 Back\" yv 56 xv 64 string \"Opponent 2 <empty>\" "
+        "yv 64 xv 64 string \"Teammate   human\" yv 80 xv 64 string \"Swap sides (vote)\" "
+        "yv 88 xv 64 string \"Return to 1v1 (vote)\" yv 96 xv 64 string \"Clear picks\" "
+        "yv 112 xv 64 string \"Pick a slot, then a bot\" yv 120 xv 64 string \"Busy bots swap places\"",&team));
+    const char *team_ru[]={"TDM | Команда B","Сложность: из профиля | Тренировка: выкл",
+        "Соперник 1: Back","Соперник 2: свободно","Напарник: игрок","Сменить сторону (голосование)",
+        "Вернуться к дуэли (голосование)","Убрать всех ботов","Выбери место, затем бота","Занятые боты меняются местами"};
+    assert(team.count==10);
+    preserved=team;
+    for(int r=0;r<team.count;r++) {
+        ModUI_PresentRow(&team,r,true,shown,sizeof(shown),help,sizeof(help));
+        assert(!strcmp(shown,team_ru[r]) && strstr(help,"В оригинале: "));
+        assert(ModUI_RowActionHint(&team,r)==(r==2 || r==3 || (r>=5 && r<=7)));
+        ModUI_PresentRow(&team,r,false,shown,sizeof(shown),help,sizeof(help));
+        assert(!strcmp(shown,team.rows[r].text));
+    }
+    assert(!memcmp(&team,&preserved,sizeof(team)));
+    strcpy(team.rows[0].text,"TDM | Team A");strcpy(team.rows[1].text,"Skill 200 | Train on");
+    strcpy(team.rows[4].text,"Teammate   Next page");
+    ModUI_PresentRow(&team,1,true,shown,sizeof(shown),help,sizeof(help));
+    assert(!strcmp(shown,"Сложность: 200 | Тренировка: вкл"));
+    ModUI_PresentRow(&team,4,true,shown,sizeof(shown),help,sizeof(help));
+    assert(!strcmp(shown,"Напарник: Next page") && ModUI_RowActionHint(&team,4));
+    strcpy(team.rows[0].text,"Quake II - OpenTDM (TDM)");strcpy(team.rows[1].text,"TDM bots and sides");
+    ModUI_PresentRow(&team,1,true,shown,sizeof(shown),help,sizeof(help));
+    assert(!strcmp(shown,"Боты и команды в TDM"));
+    assert(ModUI_Decode("xv 32 yv 8 picn inventory yv 32 xv 98 string2 \"TDM | Teammate\" "
+        "yv 40 xv 64 string \"1/2 opponents, A ally\" yv 48 xv 56 string2 \"\rA Back            200\" "
+        "yv 56 xv 64 string \"Previous page\" yv 64 xv 64 string \"Next page\" "
+        "yv 72 xv 64 string \"Remove bot\" yv 80 xv 64 string \"Back\"",&team));
+    const char *picker_ru[]={"TDM | Напарник","1 и 2 — соперники, A — напарник","A Back            200",
+                             "Предыдущая страница","Следующая страница","Убрать бота","Назад"};
+    assert(team.count==7);
+    for(int r=0;r<team.count;r++){
+        ModUI_PresentRow(&team,r,true,shown,sizeof(shown),help,sizeof(help));
+        assert(!strcmp(shown,picker_ru[r]) && ModUI_RowActionHint(&team,r)==(r>=2));
+    }
+    for(int role=1;role<=2;role++) {
+        snprintf(team.rows[0].text,sizeof(team.rows[0].text),"TDM | Opponent %d",role);
+        ModUI_PresentRow(&team,0,true,shown,sizeof(shown),help,sizeof(help));
+        assert(!strcmp(shown,role==1?"TDM | Соперник 1":"TDM | Соперник 2"));
+    }
     static modui_score_t score;
     assert(ModUI_DecodeScore("xv 0 yv 0 cstring \"High Scores for ztn2dm4\" yv 16 cstring2 \"  # Name             FPH Date      \" yv 24 cstring \"  1 NULL            1022 2011-03-06\" yv 32 cstring \"* 3 Casey Ryback     942 2011-03-05\" yv 40 cstring \" 10 Casey Ryback     900 2011-05-11\"",&score));
     assert(score.highscores && !strcmp(score.map,"ztn2dm4") && score.rows[0].skip);

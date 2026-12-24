@@ -242,6 +242,7 @@ typedef enum {
     REQ_FREE,
     REQ_STATUS_CL,
     REQ_STATUS_UI,
+    REQ_STATUS_WATCH,
     REQ_STATUS_LIVE_TIMER_AUTH,   /* server sv_allow_timers probe for auto item timers */
     REQ_STATUS_AVFX_MIRROR_POLICY,/* authoritative deathmatch probe for mirror surfaces */
     REQ_STATUS_PING_ADAPT,        /* silent peer-ping feed for Ping adaptation */
@@ -314,7 +315,7 @@ bool CL_HasRecentServerStatusRequest(const netadr_t *adr, unsigned max_age_ms,
     return false;
 }
 
-static request_t *CL_FindRequest(void)
+static request_t *CL_FindRequest(bool status)
 {
     request_t *r;
     int i;
@@ -325,6 +326,7 @@ static request_t *CL_FindRequest(void)
         if (!r->type) {
             continue;
         }
+        if (r->type == REQ_STATUS_WATCH && (!status || !NET_IsEqualAdr(&r->adr, &net_from))) continue;
         if (r->adr.type == NA_BROADCAST) {
             if (cls.realtime - r->time > 3000) {
                 continue;
@@ -1417,9 +1419,14 @@ static void CL_ParsePrintMessage(void)
 
     MSG_ReadString(string, sizeof(string));
 
-    r = CL_FindRequest();
+    r = CL_FindRequest(string[0] == '\\');
     if (r) {
         switch (r->type) {
+        case REQ_STATUS_WATCH:
+            CL_ParseStatusResponse(&status,string);
+            if (SB_WatchReply(&net_from, status.infostring, status.numPlayers, r->time))
+                UI_WatchStatus(&status, cls.realtime - r->time);
+            break;
         case REQ_STATUS_CL:
             CL_ParseStatusResponse(&status, string);
             LiveITAuth_OnServerStatus(&r->adr, status.infostring);
@@ -1548,7 +1555,7 @@ static void CL_ParseInfoMessage(void)
     char string[MAX_QPATH];
     request_t *r;
 
-    r = CL_FindRequest();
+    r = CL_FindRequest(false);
     if (!r)
         return;
     if (r->type != REQ_INFO)
@@ -1685,6 +1692,13 @@ bool CL_RunResolvedStartupAction(void)
 CL_SendStatusRequest
 =================
 */
+void CL_RequestWatchedStatus(const netadr_t *address)
+{
+    NET_Config(NET_CLIENT);
+    CL_AddRequest(address,REQ_STATUS_WATCH);
+    OOB_PRINT(NS_CLIENT,address,"status");
+}
+
 void CL_SendStatusRequest(const netadr_t *address)
 {
     NET_Config(NET_CLIENT);
@@ -8933,6 +8947,7 @@ unsigned CL_Frame(unsigned msec)
 #endif
     main_extra += msec;
     cls.realtime += msec;
+    SB_WatchFrame();
 
     /* Q2PRO-X 1.5 Network God — local stall evidence.  A long client frame is
      * exact local evidence and must suppress network blame for the receive

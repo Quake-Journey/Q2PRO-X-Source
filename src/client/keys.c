@@ -1041,6 +1041,30 @@ void Key_Event(unsigned key, bool down, unsigned time)
     Key_EventWithUIKey(key, key, down, time);
 }
 
+// Mouse routing follows SCR_UpdateScreen's paint order, top down. Execute
+// in the cvar browser is the special case that raises the console above it.
+static bool Key_OverlayAboveConsole(int key, bool down)
+{
+    if (CB_IsActive() && CB_WantsConsoleOnTop()) return false;
+#define ROUTE_MOUSE(active, handler) do { if (active) { if (key) handler(key, down); return true; } } while (0)
+    ROUTE_MOUSE(OnlineMusic_OverlayIsActive(), OnlineMusic_OverlayKeyEvent);
+    ROUTE_MOUSE(GS_IsActive(), GS_KeyEvent);
+    ROUTE_MOUSE(DB_IsActive(), DB_KeyEvent);
+    ROUTE_MOUSE(DP_IsActive(), DP_KeyEvent);
+    ROUTE_MOUSE(CL_AvfxSurfaceVolumes_OverlayActive(), CL_AvfxSurfaceVolumes_KeyEvent);
+    ROUTE_MOUSE(CL_AvfxSurfaceDrawing_OverlayActive(), CL_AvfxSurfaceDrawing_KeyEvent);
+    ROUTE_MOUSE(CL_NetworkGod_OverlayActive(), CL_NetworkGod_OverlayKeyEvent);
+    ROUTE_MOUSE(CB_IsActive(), CB_KeyEvent);
+    ROUTE_MOUSE(SB_IsActive(), SB_KeyEvent);
+#undef ROUTE_MOUSE
+    return false;
+}
+
+bool Key_ConsoleCovered(void)
+{
+    return Key_OverlayAboveConsole(0, false);
+}
+
 void Key_EventWithUIKey(unsigned key, unsigned ui_key, bool down, unsigned time)
 {
     char    *kb;
@@ -1103,10 +1127,22 @@ void Key_EventWithUIKey(unsigned key, unsigned ui_key, bool down, unsigned time)
             return;
     }
 
-    /* Console category/toolbar clicks precede background HUD hit tests.
-     * A modal translator keeps ownership when it is visible. */
-    if ((cls.key_dest & KEY_CONSOLE) && !CTO_IsActive() && Con_CategoriesKeyEvent(key, down))
-        return;
+    // Preserve releases for +commands held before opening the console.
+    if ((cls.key_dest & KEY_CONSOLE) && (down || !Q_IsBitSet(buttondown, key))) {
+        if (key >= K_MOUSEFIRST && key <= K_MOUSELAST) {
+            if (CTO_IsActive()) {
+                CTO_KeyEvent(key, down);
+                return;
+            }
+            if (Key_OverlayAboveConsole(key, down)) return;
+            if (Con_InteractionKey(key, down)) return;
+            if (down && (key == K_MWHEELUP || key == K_MWHEELDOWN || key == K_MOUSE3))
+                Key_Console(key);
+            return; // never click through the console into the HUD or game
+        }
+        if (!CTO_IsActive() && !Key_ConsoleCovered() && Con_InteractionKey(key, down))
+            return;
+    }
 
     // Laghax HUD settings gear: lightweight click path for the small
     // on-widget gear button. Only checked when no top-level overlay is

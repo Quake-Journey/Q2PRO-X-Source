@@ -1429,12 +1429,119 @@ static void SB_RemoveFavoriteSelected(void)
         SB_DoRefreshAll();
 }
 
+static cvar_t *cl_slot_watch, *cl_slot_interval, *cl_slot_auto;
+
+// One watched address, independent of browser rows (which are rebuilt on
+// refresh). Only a matching response may change availability.
+static struct {
+    bool active, open, countdown, confirm, verified;
+    netadr_t address;
+    unsigned started, sent, replied, ready;
+    int ping;
+    char map[MAX_QPATH];
+} watch;
+
+static bool SB_WatchFull(const netadr_t *address)
+{
+    if (!cl_slot_watch || !cl_slot_watch->integer || NET_IsLocalAddress(address) ||
+        address->type == NA_BROADCAST || address->type == NA_UNSPECIFIED) return false;
+    if (watch.active && NET_IsEqualAdr(address,&watch.address)) {
+        watch.active = false;
+        return true;
+    }
+    memset(&watch,0,sizeof(watch));
+    watch.active = true;
+    watch.address = *address;
+    watch.started = watch.replied = cls.realtime;
+    watch.sent = cls.realtime - 30000;
+    return true;
+}
+
+static bool watch_menu(void)
+{
+    return cls.state == ca_disconnected && !sb_visible && cls.key_dest == KEY_MENU &&
+           uis.activeMenu && uis.activeMenu == UI_FindMenu("main") &&
+           (!sv_running || !sv_running->integer) && cls.active == ACT_ACTIVATED;
+}
+
+static void watch_join(void)
+{
+    netadr_t address=watch.address;
+    watch.active=false;
+    sb_visible=false;
+    CL_ConnectAddress(&address,NULL);
+    IN_Activate();
+}
+
+bool SB_WatchReply(const netadr_t *address, const char *info, int players, unsigned sent)
+{
+    if (!watch.active || !NET_IsEqualAdr(address,&watch.address) || sent!=watch.sent) return false;
+    const char *value=Info_ValueForKey(info,"maxclients");
+    if (!COM_IsUint(value)) return false;
+    int limit=Q_atoi(value);
+    if (limit<1 || limit>MAX_CLIENTS || players<0) return false;
+    watch.replied=cls.realtime;
+    watch.ping=cls.realtime-sent;
+    Q_strlcpy(watch.map,Info_ValueForKey(info,"mapname"),sizeof(watch.map));
+    for (char *p=watch.map;*p;p++) if ((byte)*p<32 || (byte)*p>=127) *p='?';
+    watch.open=players<limit;
+    watch.verified=watch.confirm && watch.open;
+    if (!watch.open) watch.countdown=watch.confirm=false;
+    return true;
+}
+
+void SB_WatchFrame(void)
+{
+    if (!watch.active) return;
+    if (!cl_slot_watch->integer || cls.realtime-watch.started>=1800000 ||
+        cls.realtime-watch.replied>=60000 ||
+        (cls.state >= ca_connecting && NET_IsEqualAdr(&watch.address,&cls.serverAddress))) {
+        watch.active=false;
+        return;
+    }
+    unsigned interval=Q_clip(cl_slot_interval->integer,3,30)*1000;
+    if (cls.realtime-watch.replied>interval+3000) watch.open=false;
+    if (!watch.open || !cl_slot_auto->integer || !watch_menu()) {
+        watch.countdown=watch.confirm=false;
+    } else if (!watch.countdown) {
+        watch.countdown=true;
+        watch.ready=cls.realtime;
+    } else if (cls.realtime-watch.ready>=5000) {
+        if (watch.confirm && watch.verified &&
+            cls.realtime-watch.replied<1000) {
+            watch_join();
+            return;
+        }
+        if (!watch.confirm) {
+            watch.confirm=true;
+            watch.verified=false;
+            watch.sent=cls.realtime-interval;
+        }
+    }
+    if (cls.realtime-watch.sent>=interval) {
+        watch.sent=cls.realtime;
+        CL_RequestWatchedStatus(&watch.address);
+    }
+}
+
+bool SB_WatchFullRow(serverslot_t *slot)
+{
+    if (!cl_slot_watch || !cl_slot_watch->integer || slot->status!=SLOT_VALID || Key_IsDown(K_SHIFT)) return false;
+    if (watch.active && watch.open && NET_IsEqualAdr(&watch.address,&slot->address))
+        return false;
+    const char *s=UI_GetColumn(slot->name,SB_COL_PLAYERS);
+    int current,maximum;
+    return s && sscanf(s,"%d/%d",&current,&maximum)==2 && maximum>0 && current>=maximum &&
+           SB_WatchFull(&slot->address);
+}
+
 static void SB_DoConnect(void)
 {
     if (sb_selected < 0 || sb_selected >= sb_num_sorted) return;
     serverslot_t *slot = UI_GetServerSlot(sb_sorted[sb_selected]);
     if (!slot || slot->status == SLOT_ERROR) return;
 
+    if (SB_WatchFullRow(slot)) return;
     CL_ConnectAddress(&slot->address, SB_GetAddress(slot));
     sb_visible = false;
     IN_Activate();
@@ -2193,6 +2300,33 @@ static void SB_DrawText(int x, int y, int max_w, const char *text,
                         uint32_t color, int font_pic)
 {
     SB_DrawChromeText(x, y, max_w, text, color, font_pic);
+}
+
+
+void SB_WatchDraw(int w, int h, qhandle_t font)
+{
+    if (!watch.active || !cl_slot_watch->integer || (cls.key_dest&KEY_CONSOLE) ||
+        (!sb_visible && !watch.open) || w<120 || h<60) return;
+    bool ru=sb_lang_is_ru();
+    char title[128],hint[128];
+    const char *address=NET_AdrToString(&watch.address);
+    const char *label=watch.open ? (ru ? "Есть место" : "Slot open") :
+                                  (ru ? "Ждём место" : "Waiting for slot");
+    Q_snprintf(title,sizeof(title),"%s  %s  %.20s  %d ms",label,address,watch.map,watch.ping);
+    if (sb_visible)
+        Q_strlcpy(hint,watch.open ? (ru ? "F8  Подключиться    F9  Отмена" : "F8  Join    F9  Cancel")
+                                   : (ru ? "F9  Отмена" : "F9  Cancel"),sizeof(hint));
+    else if (watch.countdown)
+        Q_snprintf(hint,sizeof(hint),ru ? "Вход через %d с. Открой браузер для отмены" : "Joining in %d s. Open server browser to cancel",
+                   max(0,5-(int)((cls.realtime-watch.ready)/1000)));
+    else Q_strlcpy(hint,ru ? "Браузер серверов    F8  Войти    F9  Отмена" :
+                              "Server browser    F8  Join    F9  Cancel",sizeof(hint));
+    int width=min(448,w-6), x=(w-width)/2;
+    uint32_t saved=R_GetColor();
+    R_DrawFill32(x,3,width,31,MakeColor(9,17,26,238));
+    SB_DrawChromeText(x+6,7,width-12,title,MenuColors_Get(MENU_COLOR_ACCENT,U32_YELLOW),font);
+    SB_DrawChromeText(x+6,20,width-12,hint,MenuColors_Get(MENU_COLOR_TEXT,U32_WHITE),font);
+    R_SetColor(saved);
 }
 
 // =========================================================================
@@ -3374,6 +3508,9 @@ bool SB_KeyEvent(int key, bool down)
 {
     if (!sb_visible) return false;
 
+    if (down && watch.active && key==K_F9) { watch.active=false; return true; }
+    if (down && watch.active && watch.open && key==K_F8) { watch_join(); return true; }
+
     // Handle resize/move/scroll drag release
     if (!down) {
         if (key == K_MOUSE1) {
@@ -4087,6 +4224,9 @@ static const cmdreg_t sb_cmds[] = {
 
 void SB_Init(void)
 {
+    cl_slot_watch = Cvar_Get("cl_slot_watch", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_slot_interval = Cvar_Get("cl_slot_interval", "5", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    cl_slot_auto = Cvar_Get("cl_slot_auto", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_serverbrowser_ui             = Cvar_Get("cl_serverbrowser_ui",             "1",    CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_serverbrowser_alpha          = Cvar_Get("cl_serverbrowser_alpha",          "0.85", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     cl_serverbrowser_scale          = Cvar_Get("cl_serverbrowser_scale",          "1",    CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
@@ -4132,6 +4272,7 @@ void SB_Init(void)
 
 void SB_Shutdown(void)
 {
+    watch.active=false;
     Cmd_Deregister(sb_cmds);
     sb_visible = false; IN_Activate();
 }

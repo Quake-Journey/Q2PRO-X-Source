@@ -155,6 +155,24 @@ void UI_PushMenuPath(menuFrameWork_t *dest, const char *setting)
     }
 }
 
+// Look up an actual bound control, then reuse the menu search path and focus.
+bool UI_ConsoleSetting(const char *name, bool open)
+{
+    const cvar_t *cv = Cvar_FindVar(name);
+    if (!cv) return false;
+    menuFrameWork_t *page;
+    LIST_FOR_EACH(menuFrameWork_t, page, &ui_menus, entry) {
+        if (!UI_IsMenuPage(page) || !page->name || !strcmp(page->name, "opentdm_x") ||
+            !strncmp(page->name, "q2prox_personal", strlen("q2prox_personal"))) continue;
+        for (int i = 0; i < page->nitems; i++) {
+            if (UI_ItemBoundCvar(page->items[i]) != cv) continue;
+            if (open) UI_PushMenuPath(page, name);
+            return true;
+        }
+    }
+    return false;
+}
+
 static int Search_Match(const char *s)
 {
     if (!s || !*s) return 0;

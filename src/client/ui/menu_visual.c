@@ -26,6 +26,7 @@ static const hud_link_t panel_links[AH_KIND_COUNT]={
     [AH_TEAM]={"q2prox_opentdm_teamhud","cl_opentdm_team_hud","OpenTDM team HUD","Командная панель OpenTDM"},
     [AH_PERF]={"q2prox_perf_hud","cl_perf_hud","Performance HUD","Панель производительности"},
     [AH_NETWORK]={"q2prox_network_god_hud","cl_network_god_hud","Network God HUD","Панель Network God"},
+    [AH_FIGHT]={"q2prox_fight","scr_fight_accuracy","Fight accuracy","Точность перестрелки"},
     [AH_FEED]={"q2prox_fragfeed","cl_fragfeed_kills","Frag notifications","Уведомления о фрагах"},
     [AH_DEATH]={"q2prox_fragfeed","cl_fragfeed_deaths","Death notification","Уведомление о гибели"},
     [AH_DIAGNOSTICS]={"g_interface_size","scr_scale","Diagnostic HUD scale","Масштаб панели диагностики"},

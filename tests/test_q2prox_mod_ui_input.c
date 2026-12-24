@@ -75,6 +75,16 @@ static void check_parent_navigation(void)
     assert(!strcmp(last_command,"invuse"));before=commands;
     server_page("xv 32 yv 8 picn inventory yv 32 xv 80 string2 \"Bot options\" yv 64 xv 56 string2 \"\rStyle: Arcade\" yv 96 string2 \"Back\"");
     assert(commands==before && parent_count==0 && !navigation.pending && !restore_selection);
+    // Right click on a team bot list must confirm the server's own Back entry.
+    const char *team="xv 32 yv 8 picn inventory yv 32 xv 114 string2 \"TDM | Team A\" yv 40 xv 64 string \"Skill profile | Train off\" yv 48 xv 56 string2 \"\rOpponent 1 David\"";
+    ModUI_Reset();server_page(team);
+    server_page("xv 32 yv 8 picn inventory yv 32 xv 90 string2 \"TDM | Opponent 1\" yv 40 xv 64 string \"1/2 opponents, A ally\" yv 48 xv 56 string2 \"\r1 David 150\" yv 56 xv 64 string \"Back\"");
+    assert(ModUI_KeyEvent(K_MOUSE2,true) && !strcmp(last_command,"invnext"));
+    server_page("xv 32 yv 8 picn inventory yv 32 xv 90 string2 \"TDM | Opponent 1\" yv 40 xv 64 string \"1/2 opponents, A ally\" yv 48 xv 64 string \"1 David 150\" yv 56 xv 56 string2 \"\rBack\"");
+    assert(!strcmp(last_command,"invuse"));before=commands;
+    server_page(team);
+    assert(commands==before && parent_count==0 && !navigation.pending && snapshot.selected==2);
+
 }
 #ifndef MODUI_DRAW_TEST
 int main(void)

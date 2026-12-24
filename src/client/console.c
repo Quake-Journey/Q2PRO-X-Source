@@ -30,6 +30,8 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "client/translate.h"
 #include "common/q2prox_cmd_catalog.h"
 #include "console_categories.h"
+#include "q2prox_cvar_info.h"
+#include "cvar_browser_search.h"
 
 #define CON_TIMES       16
 #define CON_TIMES_MASK  (CON_TIMES - 1)
@@ -96,6 +98,7 @@ typedef enum {
 typedef struct {
     byte    color;
     byte    ts_len;
+    bool    continuation;   // only a physical line break caused by word wrap
     uint64_t chat_id;       /* logical player-chat provenance, 0 = not chat */
     unsigned categories;    /* union for the rare mixed-origin physical row */
     char    text[CON_LINEWIDTH];
@@ -174,13 +177,25 @@ static bool con_prompt_chat;
 static con_tab_t con_tab;
 static cvar_t *con_categories;
 static int con_mouse_x, con_mouse_y;
+static cvar_t *con_suggestions, *con_suggestions_min, *con_suggestions_rows, *con_suggestions_text, *con_suggestions_values;
 static bool con_mouse_inside;
+typedef struct { int row, col; } con_point_t;
+static struct {
+    con_point_t anchor, focus;
+    bool dragging;
+} con_sel;
+static void Con_ResetInteraction(void);
+static void con_view_rebase(void);
+static void Con_SelectionMove(void);
+static void Con_SelectionDraw(int row, int start, int count, int x, int y);
+
 typedef struct { int x, y, w, h; } con_tab_rect_t;
 static con_tab_rect_t con_tab_rects[CON_TAB_COUNT];
 static con_tab_rect_t con_categories_button;
 static int con_text_left, con_text_top;
 static void Con_CategoriesChanged(cvar_t *self);
 static void Con_CategoriesFixture_f(void);
+static bool Con_SelectionFixture(void);
 static void Con_CommandCategoriesFixture_f(void);
 
 static cvar_t   *con_notifytime;
@@ -218,6 +233,7 @@ Con_ClearTyping
 */
 void Con_ClearTyping(void)
 {
+    Con_ResetInteraction();
     // clear any typing
     IF_Clear(&con.prompt.inputLine);
     Prompt_ClearState(&con.prompt);
@@ -368,6 +384,7 @@ Con_Clear_f
 */
 static void Con_Clear_f(void)
 {
+    Con_ResetInteraction();
     memset(con.text, 0, sizeof(con.text));
     con.display = con.current = 0;
     con.newline = '\r';
@@ -378,6 +395,32 @@ static void Con_Dump_c(genctx_t *ctx, int argnum)
     if (argnum == 1) {
         FS_File_g("condumps", ".txt", FS_SEARCH_STRIPEXT, ctx);
     }
+}
+
+// Preserve the distinction between colored legacy ASCII and localized cells.
+// Writes at most three UTF-8 bytes per cell. Caller supplies the terminator.
+static int Con_EncodeCells(const consoleLine_t *line, int start, int end, char *buffer)
+{
+    int out = 0;
+
+    for (int i = start; i < end && line->text[i]; i++) {
+        byte b = (byte)line->text[i];
+        if (!(line->char_flags[i] & CON_GLYPH_CP1251)) {
+            buffer[out++] = Q_charascii(b);
+            continue;
+        }
+
+        // Only cells decoded from localized UTF-8 use the CP1251 atlas.
+        uint32_t cp = Q2PX_Cp1251Codepoint(b);
+        if (cp < 0x800) {
+            buffer[out++] = (char)(0xC0 | (cp >> 6));
+        } else {
+            buffer[out++] = (char)(0xE0 | (cp >> 12));
+            buffer[out++] = (char)(0x80 | ((cp >> 6) & 0x3F));
+        }
+        buffer[out++] = (char)(0x80 | (cp & 0x3F));
+    }
+    return out;
 }
 
 /*
@@ -414,25 +457,7 @@ static void Con_Dump_f(void)
     for (; l <= con.current; l++) {
         const consoleLine_t *line = &con.text[l & CON_TOTALLINES_MASK];
         char buffer[CON_LINEWIDTH * 3 + 1];  // UTF-8 for each atlas cell, then newline
-        int out = 0;
-
-        for (int i = 0; i < CON_LINEWIDTH && line->text[i]; i++) {
-            byte b = (byte)line->text[i];
-            if (!(line->char_flags[i] & CON_GLYPH_CP1251)) {
-                buffer[out++] = Q_charascii(b);
-                continue;
-            }
-
-            // Only cells decoded from localized UTF-8 use the CP1251 atlas.
-            uint32_t cp = Q2PX_Cp1251Codepoint(b);
-            if (cp < 0x800) {
-                buffer[out++] = (char)(0xC0 | (cp >> 6));
-            } else {
-                buffer[out++] = (char)(0xE0 | (cp >> 12));
-                buffer[out++] = (char)(0x80 | ((cp >> 6) & 0x3F));
-            }
-            buffer[out++] = (char)(0x80 | (cp & 0x3F));
-        }
+        int out = Con_EncodeCells(line, 0, CON_LINEWIDTH, buffer);
         buffer[out++] = '\n';
 
         FS_Write(buffer, out, f);
@@ -668,6 +693,11 @@ void Con_Init(void)
     con_auto_chat = Cvar_Get("con_auto_chat", "0", 0);
     con_categories = Cvar_Get("cl_console_categories", "0",
         CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    con_suggestions = Cvar_Get("con_suggestions", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    con_suggestions_min = Cvar_Get("con_suggestions_min", "2", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    con_suggestions_rows = Cvar_Get("con_suggestions_rows", "6", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    con_suggestions_text = Cvar_Get("con_suggestions_text", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    con_suggestions_values = Cvar_Get("con_suggestions_values", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     con_categories->changed = Con_CategoriesChanged;
 
     IF_Init(&con.prompt.inputLine, 0, MAX_FIELD_TEXT - 1);
@@ -720,6 +750,7 @@ static void Con_CarriageRet(void)
     if (con_timestamps->integer)
         con.x = Com_FormatLocalTime(line->text, con.linewidth, con_timestampsformat->string);
     line->ts_len = con.x;
+    line->continuation = false;
     line->chat_id = con_chat_message_id;
     line->categories = 0;
 
@@ -742,13 +773,14 @@ static void Con_CarriageRet(void)
         con.times[con.current & CON_TIMES_MASK] = cls.realtime;
 }
 
-static void Con_Linefeed(void)
+static void Con_Linefeed(bool wrapped)
 {
     if (con.display == con.current)
         con.display++;
     con.current++;
 
     Con_CarriageRet();
+    con.text[con.current & CON_TOTALLINES_MASK].continuation = wrapped;
 
     if (con_scroll->integer & 2) {
         con.display = con.current;
@@ -758,6 +790,9 @@ static void Con_Linefeed(void)
 
     // wrap to avoid integer overflow
     if (con.current >= CON_TOTALLINES * 2) {
+        con_sel.anchor.row -= CON_TOTALLINES;
+        con_sel.focus.row -= CON_TOTALLINES;
+        con_view_rebase();
         con.current -= CON_TOTALLINES;
         con.display -= CON_TOTALLINES;
     }
@@ -905,7 +940,7 @@ void Con_PrintTagged(const char *txt, const print_metadata_t *metadata)
     while (*txt) {
         if (con.newline) {
             if (con.newline == '\n') {
-                Con_Linefeed();
+                Con_Linefeed(false);
             } else {
                 Con_CarriageRet();
             }
@@ -923,7 +958,7 @@ void Con_PrintTagged(const char *txt, const print_metadata_t *metadata)
 
         // word wrap
         if (l < con.linewidth && con.x + l > con.linewidth) {
-            Con_Linefeed();
+            Con_Linefeed(true);
         }
 
         switch (*txt) {
@@ -934,7 +969,7 @@ void Con_PrintTagged(const char *txt, const print_metadata_t *metadata)
             break;
         default:    // display character and advance
             if (con.x == con.linewidth) {
-                Con_Linefeed();
+                Con_Linefeed(true);
             }
             {
                 consoleLine_t *line = &con.text[con.current & CON_TOTALLINES_MASK];
@@ -1400,6 +1435,7 @@ static int Con_DrawLineSlice(int v, int row, float alpha, bool notify,
                            w - ts_len, s + ts_len, cf + ts_len,
                            alpha * Cvar_ClampValue(con_alpha, 0, 1));
 
+    if (!notify) Con_SelectionDraw(row, start, w, x, v);
     if (notify) {
         s += ts_len;
         cc += ts_len;
@@ -1584,6 +1620,7 @@ static int con_translate_button_x(int console_width, int button_width,
 }
 
 #include "console_categories_view.inc"
+#include "console_interaction.inc"
 
 static void Con_DrawSolidConsole(void)
 {
@@ -1596,6 +1633,7 @@ static void Con_DrawSolidConsole(void)
     float           alpha;
     int             widths[2];
 
+    con_view.count = 0;
     vislines = con.vidHeight * con.currentHeight;
     CTO_SetConsoleButton(0, 0, 0, 0, con.scale);
     memset(&con_categories_button, 0, sizeof(con_categories_button));
@@ -1621,8 +1659,8 @@ static void Con_DrawSolidConsole(void)
     int prestep = con_prestep();
     int fw = Con_FontW();
     int fh = Con_FontH();
-    con_visible_row_t visible[CON_TOTALLINES];
-    rows = Con_BuildVisibleRows(visible, q_countof(visible));
+    con_visible_row_t *visible = con_view.rows;
+    rows = Con_BuildVisibleRows(visible, CON_TOTALLINES);
     y = vislines - prestep;
 
 // draw arrows to show the buffer is backscrolled
@@ -1639,6 +1677,14 @@ static void Con_DrawSolidConsole(void)
 
 // draw from the bottom up
     R_ClearColor();
+    con_view.count = rows;
+    con_view.bottom = y + fh;
+    if (con_sel.dragging && (!(cls.key_dest & KEY_CONSOLE) || CTO_IsActive() ||
+                             Key_ConsoleCovered() || !Key_IsDown(K_MOUSE1)))
+        con_sel.dragging = false;
+    if (con_sel.dragging && con_view.display != con.display)
+        Con_SelectionMove();
+    con_view.display = con.display;
     widths[0] = widths[1] = 0;
     for (i = 0; i < rows; i++) {
         x = Con_DrawLineSlice(y, visible[i].row, 1, false,
@@ -1850,6 +1896,8 @@ static void Con_DrawSolidConsole(void)
         MenuColors_DrawVersion(con.vidWidth - ver_width, y, fh, APP_VERSION,
                                con_version_width, con_version_draw);
     }
+
+    Con_DrawSuggestions(vislines - prestep + fh);
 
     /* Console font/scale/fade, not the translation window's opacity. */
     if (cls.key_dest & KEY_CONSOLE) {
@@ -2421,6 +2469,10 @@ Interactive line editing and console scrollback
 */
 void Key_Console(int key)
 {
+    if (Key_IsDown(K_CTRL) && (key == 'c' || key == K_INS) && Con_CopySelection())
+        return;
+    if (Con_SuggestionKey(key))
+        return;
     if (key == 'l' && Key_IsDown(K_CTRL)) {
         Con_Clear_f();
         return;

@@ -24,7 +24,7 @@ def harness():
 typedef entity_state_t centity_state_t;
 typedef struct {centity_state_t current,prev;vec3_t mins,maxs;} centity_t;
 static centity_t cl_entities[MAX_EDICTS];
-static struct {int realtime,state;struct {bool seeking;} demo;} cls;
+static struct {int realtime,state;struct {bool seeking,playback;} demo;} cls;
 static struct {
  struct {bool valid;int clientNum,number,numEntities,firstEntity;player_state_t ps;} frame;
  int maxclients;centity_state_t entityStates[4096];
@@ -34,7 +34,14 @@ typedef struct {bool found;weapon_sound_group_t weapon;bool have_start;vec3_t st
 static bool CL_ResolveLocalContactSource(const vec3_t p,local_contact_source_t *out){(void)p;memset(out,0,sizeof(*out));return false;}
 static bool R_AvfxContact_MonsterDeathFrames(const char *model,int *first,int *last){(void)model;*first=*last=0;return false;}
 static cvar_t enabled,style,values[WSG_COUNT];static cvar_t *s_weapon_vol[WSG_COUNT];
-static cvar_t *Cvar_Get(const char *n,const char *v,int f){assert(!strcmp(v,"0"));(void)f;return !strcmp(n,"s_hitsound")?&enabled:&style;}
+static cvar_t accurate,timeout,server,*sv_running=&server;
+#define ss_broadcast 4
+#define Q_snprintf snprintf
+static cvar_t *Cvar_Get(const char *n,const char *v,int f){
+ if(!strcmp(n,"scr_fight_time")){assert(!strcmp(v,"3"));timeout.value=3;return &timeout;}
+ assert(!strcmp(v,"0"));
+ if(!strcmp(n,"scr_fight_accuracy"))return &accurate;
+ (void)f;return !strcmp(n,"s_hitsound")?&enabled:&style;}
 static int S_RegisterSound(const char *n){if(strstr(n,"marker.wav"))return 10;return 20+n[strlen(n)-5]-'1';}
 static void RocketDiag_Log(const char *e,const char *f,...){(void)e;(void)f;}
 static int listener_entnum=1,sounds,chosen;static weapon_sound_group_t chosen_group;
@@ -62,6 +69,26 @@ static void expect(int n){CL_HitSound_EndServerMessage();assert(sounds==n);if(n)
 int main(void){
  CL_HitSound_Init();assert(enabled.integer==0);CL_HitSound_RegisterSounds();int checks=0;
  for(int i=0;i<WSG_COUNT;i++){values[i].value=50;s_weapon_vol[i]=&values[i];}
+ // Accuracy counts volleys independently of sounds. Ignore other players,
+ // double pellet contacts, old shots, spectators, recordings and broadcasts.
+ char label[64];setup();enabled.integer=0;assert(!CL_FightEnabled());
+ accurate.integer=1;accurate.changed(&accurate);
+ CL_HitSound_BeginServerMessage();fire(MZ_SSHOTGUN);contact(enemy);contact(enemy);expect(0);
+ assert(CL_FightResult(label,sizeof(label)) && !strcmp(label,"SSG  1/1  ~100%"));checks++;
+ cls.realtime+=900;CL_HitSound_BeginServerMessage();fire(MZ_SSHOTGUN);expect(0);
+ assert(CL_FightResult(label,sizeof(label)) && !strcmp(label,"SSG  1/2  ~50%"));checks++;
+ cls.realtime+=300;CL_HitSound_BeginServerMessage();CL_HitSound_MuzzleFlash(2,MZ_RAILGUN);expect(0);
+ assert(fight.shots==2 && fight.hits==1);checks++;
+ cls.realtime+=400;CL_HitSound_BeginServerMessage();fire(MZ_RAILGUN);contact(enemy);expect(0);
+ assert(CL_FightResult(label,sizeof(label)) && !strcmp(label,"RG  1/1  ~100%"));checks++;
+ cls.realtime+=3001;assert(!CL_FightResult(label,sizeof(label)));checks++;
+ for(int i=0;i<3;i++){
+  setup();enabled.integer=0;cls.demo.playback=(i==0);server.integer=i==1?ss_broadcast:0;
+  cl.frame.ps.stats[STAT_SPECTATOR]=(i==2);
+  CL_HitSound_BeginServerMessage();fire(MZ_MACHINEGUN);contact(enemy);expect(0);
+  assert(!CL_FightResult(label,sizeof(label)));checks++;
+ }
+ accurate.integer=0;accurate.changed(&accurate);
  const int instant[]={MZ_MACHINEGUN,MZ_CHAINGUN1,MZ_CHAINGUN2,MZ_CHAINGUN3,MZ_SHOTGUN,MZ_SSHOTGUN,MZ_RAILGUN};
  /* Exact first outgoing hit in PO's 2026-10-14-18.35 recording. Nonzero
   * coordinates expose vector macros that evaluate an indexed argument three

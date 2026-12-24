@@ -211,6 +211,23 @@ int main(void)
     russian=false;ModUI_DrawMenu(320,240,1,.25f);
     assert(!strcmp(display_rows[1],"Powerups: Off") && !strstr(tooltip_text,"В оригинале"));
     assert(snapshot.selected==1 && !strcmp(snapshot.rows[1].text,"Powerups: 0"));
+    profiles[1].master->integer=1;
+    char old_game[sizeof(cl.gamedir)];
+    Q_strlcpy(old_game,cl.gamedir,sizeof(old_game));
+    Q_strlcpy(cl.gamedir,"opentdm-x",sizeof(cl.gamedir));
+    Q_strlcpy(cl.layout,"xv 32 yv 8 picn inventory yv 32 xv 114 string2 \"TDM | Team A\" "
+        "yv 40 xv 64 string \"Skill profile | Train off\" yv 48 xv 56 string2 \"\rOpponent 1 David\" "
+        "yv 56 xv 64 string \"Opponent 2 Purri\" yv 64 xv 64 string \"Teammate   human\" "
+        "yv 80 xv 64 string \"Swap sides (vote)\" yv 88 xv 64 string \"Return to 1v1 (vote)\" "
+        "yv 96 xv 64 string \"Clear picks\" yv 112 xv 64 string \"Pick a slot, then a bot\" "
+        "yv 120 xv 64 string \"Busy bots swap places\"",sizeof(cl.layout));
+    ModUI_LayoutReceived();russian=true;assert(ModUI_DrawMenu(320,240,1,.25f));
+    assert(!strcmp(display_rows[0],"TDM | Команда A") && !strcmp(display_rows[2],"Соперник 1: David"));
+    assert(!strcmp(display_rows[5],"Сменить сторону (голосование)") && snapshot.selected==2);
+    russian=false;assert(ModUI_DrawMenu(320,240,1,.25f));
+    assert(!strcmp(display_rows[5],"Swap sides (vote)") && !strcmp(snapshot.rows[2].text,"Opponent 1 David"));
+    profiles[1].master->integer=0;
+    Q_strlcpy(cl.gamedir,old_game,sizeof(cl.gamedir));ModUI_Reset();
     ModUI_Surface(1);fill_count=0;
     assert(ModUI_DrawScoreboard("xv 8 yv 48 string2 \" Name            Frags Dths Net Ping\" yv 56 string \"ly                   9    1   8   22\" yv 64 string \"sparkq2              0   10  -9   30\"",640,480,1));
     assert(fill_count==3 && draw_color==U32_WHITE); /* panel, accent edge, one table header */

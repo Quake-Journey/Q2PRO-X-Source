@@ -1,12 +1,12 @@
-# Q2PRO-X 1.6.1 HF6 — source
+# Q2PRO-X 1.6.2 — source
 
-Source of the Q2PRO-X Windows x64 client, version **1.6.1 HF6 by ly**: an
+Source of the Q2PRO-X Windows x64 client, version **1.6.2 by ly**: an
 extended Q2PRO-based Quake II client with a GL/GLES renderer (WGL and
 ANGLE/EGL), AVFX visual effects, contact effects, HUD/menu system, OpenAL
 sound with a 32-bit OpenAL bridge, LiveKit voice chat, online music via
 FFmpeg, demo browser/player and game statistics, and the local game module.
 
-This repository is a reviewed developer copy made from the accepted 1.6.1 HF6
+This repository is a reviewed developer copy made from the accepted 1.6.2
 source. It has its own history; see [docs/EXPORT.md](docs/EXPORT.md) for what
 it contains, what was left out and how it is updated.
 
@@ -19,8 +19,7 @@ Requirements (details in [docs/BUILD.md](docs/BUILD.md)):
 * MinGW-w64 **GCC 14.1** with 32-bit multilib (`-m32`), win32 thread model,
   on `PATH` (`x86_64-w64-mingw32-gcc`, `gcc`, `objdump`, `windres`);
 * Python 3.12+ with `pip install meson==1.10.2 ninja==1.12.1`;
-* read access to this repository (GitHub CLI `gh auth login`, Git Credential
-  Manager, or a `GH_TOKEN`) — needed once to download the release assets.
+* an internet connection for the first download of public dependencies. No GitHub sign-in is required.
 
 ```powershell
 git clone https://github.com/Quake-Journey/Q2PRO-X-Source.git
@@ -45,7 +44,7 @@ into a Quake II folder, then start `Q2PRO-X.exe`.
 | `tests/` | client unit tests, run by `tools/check_*.py` |
 | `tools/` | build entry, dependency fetcher, dist assembler, checks, asset generators |
 | `third_party/livekit/` | LiveKit SDK patch and the build wrapper of its static libraries |
-| `DEPENDENCIES.json` | pinned external inputs and the private release assets |
+| `DEPENDENCIES.json` | pinned external inputs and the public release assets |
 | `EXPORT_MANIFEST.json` | every file of this tree with size, SHA-256 and provenance |
 
 ## Checks
@@ -61,7 +60,7 @@ GPL-2.0, see [LICENSE](LICENSE). Third-party components and their licences:
 
 ## HDR screenshot codecs
 
-The Windows distribution fetches the pinned HF6 codec dependency and places q2prox-hdr-codecs.dll beside the executable. To rebuild the DLL separately, use Python, CMake, Ninja and MinGW-w64:
+The Windows distribution fetches the pinned HDR codec dependency and places q2prox-hdr-codecs.dll beside the executable. To rebuild the DLL separately, use Python, CMake, Ninja and MinGW-w64:
 
     python tools/build_hdr_codecs.py --cache .hdr-codecs-cache --out build-win64/q2prox-hdr-codecs.dll --mingw C:/msys64/mingw64
 

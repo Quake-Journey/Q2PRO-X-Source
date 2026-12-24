@@ -320,6 +320,30 @@ int ModUI_TextGlyphs(const char *text,bool byte_exact,modui_glyph_t *out,int cap
     return n;
 }
 
+// Beta 19 PMenu identifiers are plain server text. Localize only the
+// recognized pages and keep server-assigned profile names opaque.
+static bool team_panel(const char *title)
+{
+    return !strcmp(title,"TDM | Team A") || !strcmp(title,"TDM | Team B");
+}
+
+bool ModUI_TeamPicker(const char *title)
+{
+    return !strcmp(title,"TDM | Opponent 1") || !strcmp(title,"TDM | Opponent 2") ||
+           !strcmp(title,"TDM | Teammate");
+}
+
+static const char *team_role_value(const char *text, int slot)
+{
+    static const char *const roles[]={"Opponent 1","Opponent 2","Teammate"};
+    if(slot<2 || slot>4) return NULL;
+    size_t n=strlen(roles[slot-2]);
+    if(strncmp(text,roles[slot-2],n) || text[n]!=' ') return NULL;
+    text+=n;
+    while(*text==' ') text++;
+    return text;
+}
+
 bool ModUI_RowActionHint(const modui_snapshot_t *s,int row)
 {
     if(row<0 || row>=s->count) return false;
@@ -328,6 +352,13 @@ bool ModUI_RowActionHint(const modui_snapshot_t *s,int row)
     int slot=(s->rows[row].y-32)/8;
     if(row==0 || !*text || !strncmp(text,"Use [",5) || !strncmp(text,"Press Enter",11)) return false;
     if(!strncmp(title,"Quake II - OpenTDM",18)) return slot==3 || slot==6 || slot==9 || slot==12 || slot==13 || slot==14;
+    if(team_panel(title)) {
+        const char *v=team_role_value(text,slot);
+        if(v) return slot!=4 || strcmp(v,"human");
+        return !strcmp(text,"Swap sides (vote)") || !strcmp(text,"Return to 1v1 (vote)") ||
+               !strcmp(text,"Clear picks");
+    }
+    if(ModUI_TeamPicker(title)) return slot>=2;
     if(!strcmp(title,"OpenFFA - Main")) return slot==3 || (slot>=5 && slot<=9) || slot==11;
     if(!strcmp(title,"Choose bot opponent")) return s->rows[row].alternate && strcmp(text,"God bots") && strcmp(text,"Regular bots");
     if(!strcmp(title,"Bot options"))
@@ -353,12 +384,23 @@ bool ModUI_RowActionHint(const modui_snapshot_t *s,int row)
 /* Presentation dictionary is page-scoped: player, map and config names remain
  * opaque server data, even when a player happens to be called "Back" or "on".
  * Unknown server extensions are retained verbatim, never guessed as commands. */
-enum { MP_MAIN=1, MP_FFA=2, MP_VOTE=4, MP_OPTIONS=8, MP_STYLE=16, MP_GAMEPLAY=32, MP_PICK=64 };
+enum { MP_MAIN=1, MP_FFA=2, MP_VOTE=4, MP_OPTIONS=8, MP_STYLE=16, MP_GAMEPLAY=32, MP_PICK=64, MP_TEAM=128, MP_TEAM_PICK=256 };
 typedef struct { int pages; const char *en,*ru,*hint_en,*hint_ru; } modui_phrase_t;
 static const modui_phrase_t phrases[]={
  {MP_MAIN,"Spectate","Наблюдать","Switch to spectator mode or change the chase target.","Перейти в наблюдатели или сменить игрока, за которым следит камера."},
  {MP_MAIN,"Voting Menu","Голосование","Choose changes to the server rules and submit a vote.","Выбрать изменения правил сервера и вынести их на голосование."},
  {MP_MAIN,"Bot options","Настройки бота","Skill, ping adaptation, play style and gameplay presets for your bot opponent.","Сложность, адаптация к пингу, стиль и пресеты игры бота-соперника."},
+ {MP_MAIN,"TDM bots and sides","Боты и команды в TDM","Choose opponents and a teammate, change sides or return to a duel.","Выбери соперников и напарника, предложи сменить сторону или вернуться к дуэли."},
+ {MP_TEAM,"Swap sides (vote)","Сменить сторону (голосование)","Start a vote to switch between teams A and B.","Предложить перейти из команды A в B или из B в A."},
+ {MP_TEAM,"Return to 1v1 (vote)","Вернуться к дуэли (голосование)","Start a vote to leave the team game and return to 1v1.","Поставить на голосование возврат из командного режима в дуэль 1 на 1."},
+ {MP_TEAM,"Clear picks","Убрать всех ботов","Clear all selected bot slots. Human players keep their places.","Освободить все места, занятые ботами. Игроки останутся в своих командах."},
+ {MP_TEAM,"Pick a slot, then a bot","Выбери место, затем бота","Select a role to open the bot list.","Выбери соперника или напарника, чтобы открыть список ботов."},
+ {MP_TEAM,"Busy bots swap places","Занятые боты меняются местами","Choosing a bot already on the roster swaps the two slots.","Если бот уже в составе, он поменяется местами с ботом на выбранной позиции."},
+ {MP_TEAM_PICK,"1/2 opponents, A ally","1 и 2 — соперники, A — напарник","A marker beside a name shows that bot's current role. The number on the right is skill.","Метка перед именем показывает место бота в составе. Справа указана сложность."},
+ {MP_TEAM_PICK,"Previous page","Предыдущая страница","Show the previous page of bot profiles.","Показать предыдущую страницу списка ботов."},
+ {MP_TEAM_PICK,"Next page","Следующая страница","Show the next page of bot profiles.","Показать следующую страницу списка ботов."},
+ {MP_TEAM_PICK,"Remove bot","Убрать бота","Leave this slot empty. Other slots stay unchanged.","Освободить только выбранное место. Остальной состав сохранится."},
+ {MP_TEAM_PICK,"Back","Назад","Return to the team roster without changing this slot.","Вернуться к составу команд без изменения выбранного места."},
  {MP_MAIN,"Choose bot opponent","Выбрать бота","Choose an available bot for a duel.","Выбрать свободного бота для дуэли."},
  {MP_FFA,"Enter the game","Вступить в игру","Leave spectator mode and enter the match.","Выйти из наблюдения и вступить в матч."},
  {MP_FFA,"Leave the game","Перейти в наблюдатели","Leave the match and watch other players.","Выйти из матча и наблюдать за другими игроками."},
@@ -432,13 +474,18 @@ static void present_row(const modui_snapshot_t *s,int row,bool ru,char *out,size
         !strcmp(title,"OpenFFA - Main")?MP_FFA:
         !strcmp(title,"Vote menu")?MP_VOTE:!strcmp(title,"Bot options")?MP_OPTIONS:
         !strcmp(title,"Bot play style")?MP_STYLE:!strcmp(title,"Bot gameplay")?MP_GAMEPLAY:
-        !strcmp(title,"Choose bot opponent")?MP_PICK:0;
+        !strcmp(title,"Choose bot opponent")?MP_PICK:
+        team_panel(title)?MP_TEAM:ModUI_TeamPicker(title)?MP_TEAM_PICK:0;
     if(row>0) snprintf(hint,hcap,"%s",ModUI_RowActionHint(s,row)?
         (ru?"Пункт меню сервера. Нажми Enter или щёлкни мышью для выбора.":"Server menu item. Press Enter or click to select."):
         (ru?"Информация от сервера.":"Information from the server."));
     if(row==0) {
         const char *t=page==MP_MAIN?"Меню OpenTDM":page==MP_FFA?"Меню OpenFFA":page==MP_VOTE?"Голосование":page==MP_OPTIONS?"Настройки бота":page==MP_STYLE?"Стиль игры бота":page==MP_GAMEPLAY?"Режим игры бота":page==MP_PICK?"Выбор бота-соперника":text;
-        if(ru) snprintf(out,cap,"%s",t);
+        if(ru && page==MP_TEAM) snprintf(out,cap,"TDM | Команда %c",title[strlen(title)-1]);
+        else if(ru && page==MP_TEAM_PICK)
+            snprintf(out,cap,"TDM | %s",!strcmp(title,"TDM | Opponent 1")?"Соперник 1":
+                     !strcmp(title,"TDM | Opponent 2")?"Соперник 2":"Напарник");
+        else if(ru) snprintf(out,cap,"%s",t);
         return;
     }
     /* Opponent labels have a server-supplied two-space indent. A bot named
@@ -452,6 +499,43 @@ static void present_row(const modui_snapshot_t *s,int row,bool ru,char *out,size
             snprintf(out,cap,"%s",ru?p->ru:p->en);
             snprintf(hint,hcap,"%s",ru?p->hint_ru:p->hint_en);return;
         }
+    }
+    if(page==MP_TEAM) {
+        int slot=(s->rows[row].y-32)/8;
+        const char *v=team_role_value(text,slot);
+        if(v) {
+            static const char *const roles_ru[]={"Соперник 1","Соперник 2","Напарник"};
+            bool human=slot==4 && !strcmp(v,"human");
+            if(ru) snprintf(out,cap,"%s: %s",roles_ru[slot-2],
+                            human?"игрок":!strcmp(v,"<empty>")?"свободно":v);
+            if(human) snprintf(hint,hcap,"%s",ru?"Место напарника занято игроком. Заменить его ботом нельзя.":
+                                                "A human teammate occupies this slot and cannot be replaced by a bot.");
+            else snprintf(hint,hcap,"%s",ru?"Открыть список, чтобы выбрать бота для этого места или убрать его.":
+                                            "Open the list to assign or remove a bot for this slot.");
+            return;
+        }
+        if(slot==1 && !strncmp(text,"Skill ",6)) {
+            const char *val=text+6,*sep=strstr(val," | Train ");
+            if(!sep || sep==val) return;
+            size_t len=sep-val;
+            bool profile=len==7 && !strncmp(val,"profile",7);
+            if(!profile && strspn(val,"0123456789")!=len) return;
+            const char *train=sep+9;
+            if(strcmp(train,"on") && strcmp(train,"off")) return;
+            if(ru) {
+                const char *skill=profile?"из профиля":val;
+                snprintf(out,cap,"Сложность: %.*s | Тренировка: %s",
+                         profile?(int)strlen(skill):(int)len,skill,!strcmp(train,"on")?"вкл":"выкл");
+            }
+            snprintf(hint,hcap,"%s",ru?"Показаны настройки ботов. При выборе сложности из профиля каждый бот использует свой уровень.":
+                                      "Current bot settings. Profile skill uses each bot's own difficulty level.");
+            return;
+        }
+    }
+    if(page==MP_TEAM_PICK) {
+        snprintf(hint,hcap,"%s",ru?"Поставить этого бота на выбранное место. Если он уже в составе, места поменяются.":
+                                  "Assign this bot to the slot. A bot already in the roster will swap places.");
+        return;
     }
     if(page==MP_VOTE) for(size_t i=0;i<sizeof(vote_fields)/sizeof(vote_fields[0]);i++) {
         const modui_phrase_t *p=&vote_fields[i];size_t k=strlen(p->en);

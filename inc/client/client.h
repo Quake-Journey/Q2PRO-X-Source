@@ -302,6 +302,7 @@ int  Con_GetVisibleChatIds(uint64_t *out, int capacity, int *omitted);
 bool Con_TranslatorAllowed(void);
 void Con_MouseEvent(int x, int y);
 bool Con_CategoriesKeyEvent(int key, bool down);
+bool Con_InteractionKey(int key, bool down);
 int  Con_GetLineWidth(void);
 void Con_SkipNotify(bool skip);
 void Con_Print(const char *text);

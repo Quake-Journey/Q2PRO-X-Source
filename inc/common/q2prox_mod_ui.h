@@ -29,6 +29,7 @@ typedef struct { unsigned char byte; bool letter, alternate; } modui_glyph_t;
 int ModUI_TextGlyphs(const char *text,bool byte_exact,modui_glyph_t *out,int cap);
 /* Known server information rows are not clickable. Unknown actions still
  * require cursor confirmation; this hint never grants execution rights. */
+bool ModUI_TeamPicker(const char *title);
 bool ModUI_RowActionHint(const modui_snapshot_t *s,int row);
 /* Display only: never rewrite the server snapshot or navigation identity. */
 void ModUI_PresentRow(const modui_snapshot_t *s,int row,bool russian,

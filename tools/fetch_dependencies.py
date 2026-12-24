@@ -6,10 +6,7 @@ against its pinned SHA-256 before anything is unpacked, and every unpacked
 file against the archive's own manifest or the pinned file hashes.
 
 * public-download items come from their upstream URLs (no credentials).
-* private-release-asset items come from this repository's GitHub release and
-  need read access to the repository. The token is taken, in this order, from
-  GH_TOKEN / GITHUB_TOKEN, `gh auth token`, or `git credential fill` (Git
-  Credential Manager). It is kept in memory only and never written or logged.
+* release-asset items use this repository’s public GitHub release URLs.
 
 Safety: no absolute or `..` member paths, no links, existing files are never
 overwritten with different content (use --force only for files this tool
@@ -24,13 +21,10 @@ import argparse
 import hashlib
 import io
 import json
-import os
 from pathlib import Path, PurePosixPath
 import shutil
-import subprocess
 import sys
 import tempfile
-import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -53,64 +47,22 @@ def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
-class NoAuthRedirect(urllib.request.HTTPRedirectHandler):
-    """Drop the Authorization header when GitHub redirects to its file CDN."""
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        new = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new is not None and urllib.parse.urlsplit(newurl).netloc != urllib.parse.urlsplit(req.full_url).netloc:
-            new.remove_header('Authorization')
-        return new
-
-
-def github_token():
-    for name in ('GH_TOKEN', 'GITHUB_TOKEN'):
-        if os.environ.get(name):
-            return os.environ[name]
-    try:
-        p = subprocess.run(['gh', 'auth', 'token'], capture_output=True, text=True, timeout=30)
-        if p.returncode == 0 and p.stdout.strip():
-            return p.stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        pass
-    env = dict(os.environ, GIT_TERMINAL_PROMPT='0')
-    try:
-        p = subprocess.run(['git', 'credential', 'fill'], input='protocol=https\nhost=github.com\n\n',
-                           capture_output=True, text=True, timeout=120, env=env)
-        for line in p.stdout.splitlines():
-            if line.startswith('password='):
-                return line.split('=', 1)[1]
-    except (OSError, subprocess.SubprocessError):
-        pass
-    raise SystemExit('No GitHub credentials for the private release assets. Log in with '
-                     '`gh auth login` or Git Credential Manager, or set GH_TOKEN, then retry.')
-
-
-def download(url, dest, headers=None):
-    opener = urllib.request.build_opener(NoAuthRedirect())
-    req = urllib.request.Request(url, headers={'User-Agent': UA, **(headers or {})})
+def download(url, dest):
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
     tmp = dest.with_suffix(dest.suffix + '.part')
-    with opener.open(req, timeout=300) as r, open(tmp, 'wb') as f:
+    with urllib.request.urlopen(req, timeout=300) as r, open(tmp, 'wb') as f:
         shutil.copyfileobj(r, f, 1 << 20)
     tmp.replace(dest)
 
 
-def release_asset_url(item, token):
-    repo, tag = SPEC['release']['repository'], item.get('tag', SPEC['release']['tag'])
-    api = f'https://api.github.com/repos/{repo}/releases/tags/{urllib.parse.quote(tag, safe="")}'
-    req = urllib.request.Request(api, headers={'User-Agent': UA, 'Authorization': 'Bearer ' + token,
-                                               'Accept': 'application/vnd.github+json'})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            release = json.load(r)
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f'Cannot read release {tag} of {repo} (HTTP {e.code}). Read access to the repository is required.')
-    for asset in release.get('assets', []):
-        if asset['name'] == item['asset']:
-            return asset['url']
-    raise SystemExit(f'Release {tag} has no asset {item["asset"]}')
+def release_asset_url(item):
+    repo = SPEC['release']['repository']
+    tag = item.get('tag', SPEC['release']['tag'])
+    return (f'https://github.com/{repo}/releases/download/'
+            f'{urllib.parse.quote(tag, safe="")}/{urllib.parse.quote(item["asset"], safe="")}')
 
 
-def fetch(item, cache, token_box):
+def fetch(item, cache):
     name = item.get('asset') or PurePosixPath(urllib.parse.urlsplit(item['url']).path).name
     dest = cache / name
     if dest.exists() and sha256_file(dest) == item['sha256']:
@@ -118,11 +70,10 @@ def fetch(item, cache, token_box):
     print(f'download {item["id"]}: {name}', flush=True)
     if item['kind'] == 'public-download':
         download(item['url'], dest)
+    elif item['kind'] == 'release-asset':
+        download(release_asset_url(item), dest)
     else:
-        if token_box[0] is None:
-            token_box[0] = github_token()
-        url = release_asset_url(item, token_box[0])
-        download(url, dest, {'Authorization': 'Bearer ' + token_box[0], 'Accept': 'application/octet-stream'})
+        raise SystemExit(f'Unknown download type for {name}')
     got = sha256_file(dest)
     if got != item['sha256']:
         dest.unlink()
@@ -232,15 +183,13 @@ def main():
         sys.exit(verify_only(state))
     cache = Path(a.cache)
     cache.mkdir(parents=True, exist_ok=True)
-    token_box = [None]
     for item in SPEC['items']:
         if a.only and item['id'] not in a.only:
             continue
-        archive = fetch(item, cache, token_box)
+        archive = fetch(item, cache)
         unpack(item, archive, a.force, state)
         STATE.write_text(json.dumps(dict(sorted(state.items())), indent=1) + '\n', encoding='utf-8')
         print(f'ok {item["id"]}', flush=True)
-    token_box[0] = None
     sys.exit(verify_only(state))
 
 

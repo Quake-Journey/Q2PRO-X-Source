@@ -12,6 +12,7 @@ bool Con_TranslatorAllowed(void)
 
 static void Con_CategoriesChanged(cvar_t *self)
 {
+    Con_ResetInteraction();
     Cvar_ClampInteger(self, 0, 2);
     memset(con_tab_rects, 0, sizeof(con_tab_rects));
     memset(&con_categories_button, 0, sizeof(con_categories_button));
@@ -194,6 +195,7 @@ void Con_MouseEvent(int x, int y)
     con_mouse_inside = SCR_WindowToContent(x, y, &cx, &cy);
     con_mouse_x = (int)(cx * con.scale);
     con_mouse_y = (int)(cy * con.scale);
+    if (con_sel.dragging && (cls.key_dest & KEY_CONSOLE) && !Key_ConsoleCovered()) Con_SelectionMove();
 }
 
 static bool Con_InRect(con_tab_rect_t r)
@@ -214,6 +216,7 @@ bool Con_CategoriesKeyEvent(int key, bool down)
     for (int t = 0; t < CON_TAB_COUNT; t++) {
         if (!Con_InRect(con_tab_rects[t])) continue;
         if (down && con_tab != t) {
+            Con_ResetInteraction();
             con_tab = t;
             con.display = con.current;
             if (!Con_TranslatorAllowed()) CTO_OnConsoleClosed();
@@ -296,6 +299,7 @@ static void Con_CategoriesFixture_f(void)
     Cvar_SetInteger(con_timestamps, 0, FROM_MENU);
     CC_CHECK((con_categories->flags & (CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL)) ==
              (CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL));
+    CC_CHECK(Con_SelectionFixture());
     Con_Print("engine output\n");
     con_server_print = true;
     con_chat_message_id = 77; con.color = COLOR_ALT;

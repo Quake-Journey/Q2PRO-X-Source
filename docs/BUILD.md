@@ -2,7 +2,7 @@
 
 ## Toolchain
 
-| Tool | Version used for the accepted HF6 build | Notes |
+| Tool | Version used for the accepted 1.6.2 build | Notes |
 |---|---|---|
 | MinGW-w64 GCC | 14.1.0, x86_64-w64-mingw32 with i686 multilib, win32 thread model, MSVCRT (Equation Solution build) | must provide `x86_64-w64-mingw32-gcc`, `gcc`, `objdump`, `windres`, `strip` on `PATH`; `-m32` builds the two 32-bit helpers |
 | Python | 3.14 (3.12+ works) | runs Meson, version.py and the tools |
@@ -54,9 +54,9 @@ unpacked files.
 5. builds the optional client updater with the Windows .NET Framework 4.x C# compiler;
 6. assembles `dist\` with `tools/assemble_dist.py` from
    `tools/runtime_layout.json`; every non-built file is checked against the
-   accepted 1.6.1 HF6 distribution.
+   accepted 1.6.2 distribution.
 
-The visible version is `Q2PRO-X 1.6.1 HF6 by ly, <build date>`; the date is the
+The visible version is `Q2PRO-X 1.6.2 by ly, <build date>`; the date is the
 configure date.
 
 ## Running

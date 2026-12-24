@@ -128,6 +128,7 @@ bool        UI_Q2PROXMenuLogoEffectsActive(void);
 void        UI_DrawPrepWindowLogoEffect(bool foreground, int width, int height,
                                         int lx, int ly, int lw, int lh);
 void        UI_OpenMenu(uiMenu_t menu);
+bool        UI_ConsoleSetting(const char *name, bool open);
 /* Q2PRO-X 1.6 MAPGEN-1 - the generator's modal notice: a refusal shown
    where it was asked for, with one OK button. Silent when no menu is
    open, so a console run is unaffected. */
@@ -166,6 +167,7 @@ bool        UI_MapGen_ConfirmUrgent(const char *title, const char *body,
                                     mapgen_notice_confirm_fn on_confirm);
 void        UI_Frame(int msec);
 void        UI_StatusEvent(const serverStatus_t *status);
+void        UI_WatchStatus(const serverStatus_t *status, unsigned ping);
 void        UI_ErrorEvent(const netadr_t *from);
 void        UI_MouseEvent(int x, int y);
 bool        UI_IsTransparent(void);
@@ -220,6 +222,7 @@ void        Q2PX_MusicButtons_MuteProbe_f(void);
 #define     UI_MapGen_MapList(t, r, c) false
 #define     UI_Frame(msec)          (void)0
 #define     UI_StatusEvent(status)  (void)0
+#define     UI_WatchStatus(status,ping) (void)0
 #define     UI_ErrorEvent(from)     (void)0
 #define     UI_MouseEvent(x, y)     (void)0
 #define     UI_IsTransparent()      true

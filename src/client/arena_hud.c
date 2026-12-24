@@ -1300,6 +1300,41 @@ bool AH_DrawPickup(int w,int h,qhandle_t icon,const char *name)
     return true;
 }
 
+static cvar_t *scr_loadout_rail_warn, *scr_loadout_rail_damage;
+static cvar_t *scr_loadout_ammo_warn, *scr_loadout_ammo_shots;
+
+// The rail deals normal damage. Match the stock armor cap and rounding.
+// A power shield, an unknown icon or an active protection effect needs
+// more information than the ordinary HUD supplies.
+static bool kit_rail_lethal(int hp, int armor, bool *known)
+{
+    *known = false;
+    if (!scr_loadout_rail_warn->integer || hp <= 0) return hp <= 25;
+    int damage = Q_clip(scr_loadout_rail_damage->integer, 10, 250);
+    int save = 0;
+    const char *timer = stat_icon(STAT_TIMER_ICON);
+    if (timer && !Q_stricmp(timer, "p_invulnerability")) return false;
+    if (armor > 0) {
+        const char *icon = stat_icon(STAT_ARMOR_ICON);
+        float fraction;
+        if (!icon) return hp <= 25;
+        if (!Q_stricmp(icon,"i_jacketarmor")) fraction = .30f;
+        else if (!Q_stricmp(icon,"i_combatarmor")) fraction = .60f;
+        else if (!Q_stricmp(icon,"i_bodyarmor")) fraction = .80f;
+        else return hp <= 25;
+        save = min(armor, (int)ceilf(fraction * damage));
+    }
+    *known = true;
+    return hp <= damage - save;
+}
+
+static bool kit_ammo_low(int weapon, int amount)
+{
+    if (!scr_loadout_ammo_warn->integer || amount <= 0) return amount == 0;
+    int cost = weapon == LO_BFG ? 50 : weapon == LO_SSG ? 2 : weapon == LO_CHAINGUN ? 3 : 1;
+    return amount / cost <= Q_clip(scr_loadout_ammo_shots->integer,1,20);
+}
+
 static void kit_draw(int w,int h,qhandle_t font,int footer)
 {
     if (!AH_LoadoutActive() || w<=0 || h<=0 || h-footer<16) return;
@@ -1379,11 +1414,13 @@ static void kit_draw(int w,int h,qhandle_t font,int footer)
         }
         int sy=status.y+head;
         float x=status.x+(group_w-sw)/2;
+        bool known;
+        bool lethal=kit_rail_lethal(value[0],value[1],&known);
         for (int i=0;i<2;i++) {
             if (i) x+=sw-base_width;
             uint32_t mark=colors[i?AC_ACCENT:AC_HEALTH];
             uint32_t ink=colors[AC_TEXT];
-            if (!i && value[i]<=25) ink=mark=colors[AC_LOSS];
+            if (lethal && (!i || (known && value[i]>0))) ink=mark=colors[AC_LOSS];
             kit_mark(face.marks,12+i,x,sy+(sh-si*s)*.5f,si*s,si*s,mark,status_alpha*ia);
             x+=(si+2)*s;
             kit_digits(&face,x+span[i]*.5f*s,sy+(sh-st*s)*.5f,st*s,value[i],ink,status_alpha*ta);
@@ -1420,7 +1457,7 @@ static void kit_draw(int w,int h,qhandle_t font,int footer)
             int amount=max(0,cl.frame.ps.stats[STAT_AMMO]);
             float size=15*row*text;
             kit_digits(&face,x+30*unit+1.23f*size,cy-.5f*size,size,amount,
-                       colors[amount ? AC_TEXT : AC_LOSS],row_alpha*ta);
+                       colors[kit_ammo_low(kit.current,amount) ? AC_LOSS : AC_TEXT],row_alpha*ta);
             continue;
         }
         qhandle_t art=ia>0 && i && i!=LO_HAND ? kit_picture(i) : 0;
@@ -1438,10 +1475,40 @@ static void kit_draw(int w,int h,qhandle_t font,int footer)
         }
         int p=weapons[i].pool;
         int n=p<0 ? -2 : kit.ammo[p];
-        uint32_t color=n==0 ? colors[AC_LOSS] : colors[AC_TEXT];
+        uint32_t color=kit_ammo_low(i,n) ? colors[AC_LOSS] : colors[AC_TEXT];
         float size=15*row*text;
         kit_digits(&face,x+30*unit+1.23f*size,cy-.5f*size,size,n,color,row_alpha*ta);
     }
+}
+
+static cvar_t *scr_fight_x, *scr_fight_y, *scr_fight_scale, *scr_fight_alpha, *scr_fight_theme, *scr_fight_color;
+static void fight_draw(int w, int h)
+{
+    if (!CL_FightEnabled()) return;
+    char text[64];
+    if (!CL_FightResult(text,sizeof(text))) {
+        if (!(cls.key_dest & KEY_MENU) || AH_Picking()) return;
+        Q_strlcpy(text,"RG  3/5  ~60%",sizeof(text));
+    }
+    float alpha=Q_clipf(scr_fight_alpha->value,0,1);
+    if (!alpha || w<40 || h<16) return;
+    float scale=Q_clipf(scr_fight_scale->value,.5f,3);
+    int cw=min((w-10)/(int)strlen(text),Q_rint(8*scale));
+    int ch=min(h-6,Q_rint(12*scale));
+    if (cw<2 || ch<4) return;
+    int width=cw*(int)strlen(text)+10, height=ch+6;
+    int x=Q_rint((w-width)*Q_clip(scr_fight_x->integer,0,100)*.01f);
+    int y=Q_rint((h-height)*Q_clip(scr_fight_y->integer,0,100)*.01f);
+    vrect_t box={x,y,width,height};
+    color_t ink={.u32=MakeColor(242,223,135,255)};
+    uint32_t bg=MakeColor(9,17,26,192);
+    if (scr_fight_theme->integer) {
+        ink.u32=MenuColors_Get(MENU_COLOR_TEXT,ink.u32);
+        bg=MenuColors_Get(MENU_COLOR_PANEL,bg);
+    } else SCR_ParseColor(scr_fight_color->string,&ink);
+    R_DrawFill32(x,y,width,height,faded(bg,alpha));
+    SCR_ArenaLabel(x+5,y+3,cw,ch,text,kit_font->integer==0,faded(ink.u32,alpha));
+    AH_PickBox(AH_FIGHT,box,w,h);
 }
 
 void AH_Draw(int w,int h,qhandle_t font,bool status,int footer)
@@ -1462,6 +1529,7 @@ void AH_Draw(int w,int h,qhandle_t font,bool status,int footer)
             AH_PickBox(AH_LOADOUT,drawn[AH_LOADOUT],w,h);
         }
     }
+    if (status) fight_draw(w,h-footer);
     for (int i=0;meter.live && i<=AH_ROUTE;i++) {
         if ((!i && !motion->integer) || (i==AH_VITALS && (!vitals->integer || (status && AH_LoadoutActive()))) ||
             (i==AH_ROUTE && !local_training())) continue;
@@ -1610,6 +1678,16 @@ void AH_EditDraw(qhandle_t font)
 
 void AH_Init(void)
 {
+    scr_loadout_rail_warn = Cvar_Get("scr_loadout_rail_warn", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_loadout_rail_damage = Cvar_Get("scr_loadout_rail_damage", "100", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_loadout_ammo_warn = Cvar_Get("scr_loadout_ammo_warn", "0", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_loadout_ammo_shots = Cvar_Get("scr_loadout_ammo_shots", "3", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_fight_x = Cvar_Get("scr_fight_x", "50", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_fight_y = Cvar_Get("scr_fight_y", "65", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_fight_scale = Cvar_Get("scr_fight_scale", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_fight_alpha = Cvar_Get("scr_fight_alpha", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_fight_theme = Cvar_Get("scr_fight_theme", "1", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
+    scr_fight_color = Cvar_Get("scr_fight_color", "#F2DF87", CVAR_ARCHIVE | CVAR_Q2PROXCFG_GLOBAL);
     loadout=Cvar_Get("scr_loadout","0",SETTINGS);
     kit_sort=Cvar_Get("scr_loadout_sort","0",SETTINGS);
     replace_status=Cvar_Get("scr_loadout_replace","1",SETTINGS);
