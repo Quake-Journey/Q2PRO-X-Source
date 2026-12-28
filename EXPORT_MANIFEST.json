@@ -11764,12 +11764,12 @@
   },
   {
    "path": "tools/runtime_layout.json",
-   "bytes": 84792,
-   "sha256": "d8321f6903cf9407ffe0d292a8ab4ab66a3eec0008b6c0fd760fecf3f3556dd8",
-   "purpose": "export-authored developer file",
+   "bytes": 84796,
+   "sha256": "85f4be2b996c274386a0ef27615e83c68b73334361fecd26f5d42e6aa3bc156a",
+   "purpose": "Windows distribution layout and pinned resource hashes",
    "provenance": {
-    "kind": "1.6.2-console-avfx-export",
-    "source_commit": "128218b0025e4dd01af996e7b8839009783a90e8"
+    "kind": "export-authored",
+    "source_commit": "877ef14d5792f4cd1aad6fcda190ca2722af5da5"
    }
   },
   {
