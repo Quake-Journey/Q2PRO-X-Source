@@ -1935,18 +1935,22 @@ bool VI_ShouldHighlightPlayer(int entnum)
 
 static const char *VI_PlayerModelNameForEnt(int entnum)
 {
-    int slot = (entnum - 1) & 0xff;
-    const char *mname = NULL;
+    if (entnum <= 0 || entnum >= MAX_EDICTS)
+        return NULL;
 
-    if (slot >= 0 && slot < MAX_CLIENTS) {
-        extern const char *MSO_EffectiveModelName(int slot);
-        mname = MSO_EffectiveModelName(slot);
-    }
-    if ((!mname || !*mname) && slot >= 0 && slot < MAX_CLIENTS)
-        mname = cl.clientinfo[slot].model_name;
-    if ((!mname || !*mname) && cl.baseclientinfo.model_name[0])
-        mname = cl.baseclientinfo.model_name;
-    return mname && *mname ? mname : NULL;
+    const centity_t *cent = &cl_entities[entnum];
+    const centity_state_t *state = &cent->current;
+    if (cent->serverframe != cl.frame.number || state->number != entnum ||
+        (state->modelindex != MODELINDEX_PLAYER && state->modelindex2 != MODELINDEX_PLAYER))
+        return NULL;
+
+    /* A body-queue copy keeps the skin slot but gets a new entity number.
+     * Match the model, overrides and fallback used by CL_AddPacketEntities. */
+    extern const clientinfo_t *MSO_EffectiveClientinfo(const centity_state_t *);
+    const clientinfo_t *ci = MSO_EffectiveClientinfo(state);
+    if (!ci->skin || !ci->model)
+        ci = &cl.baseclientinfo;
+    return ci->model_name[0] ? ci->model_name : NULL;
 }
 
 static int VI_PlayerPartModelIndex(const char *model)

@@ -1,16 +1,10 @@
-# Q2PRO-X 1.6.2 — source
+# Q2PRO-X 1.6.2 HF1 — source
 
-Source of the Q2PRO-X Windows x64 client, version **1.6.2 by ly**: an
-extended Q2PRO-based Quake II client with a GL/GLES renderer (WGL and
-ANGLE/EGL), AVFX visual effects, contact effects, HUD/menu system, OpenAL
-sound with a 32-bit OpenAL bridge, LiveKit voice chat, online music via
-FFmpeg, demo browser/player and game statistics, and the local game module.
+This repository contains the Windows x64 source of **Q2PRO-X 1.6.2 HF1 by ly**. The client extends Q2PRO with GL/GLES rendering (WGL and ANGLE/EGL), AVFX, contact effects, HUD and menus, OpenAL sound with a 32-bit bridge, LiveKit voice chat, online music via FFmpeg, demo browsing and playback, game statistics and the local game module.
 
-This repository is a reviewed developer copy made from the accepted 1.6.2
-source. It has its own history; see [docs/EXPORT.md](docs/EXPORT.md) for what
-it contains, what was left out and how it is updated.
+HF1 fixes the colors of player bodies left behind after respawning. Both Model and Model parts now use the displayed player model when the body receives a new entity number. The standalone regression test is in [tools/test_player_body_colors.c](tools/test_player_body_colors.c).
 
-Russian summary: [README_RU.md](README_RU.md).
+See [docs/EXPORT.md](docs/EXPORT.md) for the scope of this developer copy and [README_RU.md](README_RU.md) for the Russian summary.
 
 ## Quick start (Windows x64)
 

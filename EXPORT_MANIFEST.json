@@ -1,8 +1,8 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6.2 by ly",
- "source_commit": "128218b0025e4dd01af996e7b8839009783a90e8",
- "note": "Clean developer export of the accepted client source. Paths, sizes and SHA-256 of every file in this tree; provenance names the source Git blob or marks an export-authored file.",
+ "product": "Q2PRO-X 1.6.2 HF1 by ly",
+ "source_commit": "877ef14d5792f4cd1aad6fcda190ca2722af5da5",
+ "note": "Developer export of the client source. The manifest covers every tracked file except itself. Sizes and SHA-256 refer to checkout bytes with repository line endings.",
  "files": [
   {
    "path": ".gitattributes",
@@ -452,22 +452,22 @@
   },
   {
    "path": "README.md",
-   "bytes": 3266,
-   "sha256": "a276f959883bc5cdaeed92bdf7274ce6d7953dfdeee3d25b1e1bd3ff321f61fa",
+   "bytes": 3404,
+   "sha256": "30f24656d66f9436c09a489a64d620026b877b09fa8460e153b9343b198d45ce",
    "purpose": "export-authored developer file",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "export-authored",
+    "source_commit": "877ef14d5792f4cd1aad6fcda190ca2722af5da5"
    }
   },
   {
    "path": "README_RU.md",
-   "bytes": 1503,
-   "sha256": "c3726d9ad7be180e80245792e9e2d9f1fccc7a649285004bd3c06a792206a43f",
+   "bytes": 1794,
+   "sha256": "d56ec20c20df99fb719e449d4bf1f67344c3988bdf4dda7d06287bfc97d8d805",
    "purpose": "export-authored developer file",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "export-authored",
+    "source_commit": "877ef14d5792f4cd1aad6fcda190ca2722af5da5"
    }
   },
   {
@@ -2029,12 +2029,12 @@
   },
   {
    "path": "docs/EXPORT.md",
-   "bytes": 4133,
-   "sha256": "a284333c93f66bd3babe293dc14baba3bdd3935a7f37edb852ebbd4cc889d5e2",
-   "purpose": "Portable HF8 FAQ build input",
+   "bytes": 4011,
+   "sha256": "464e162648361c5c5089cd788872a7155e46fe35290046d10ea93ec496ebbb39",
+   "purpose": "developer export scope, source revision and verification instructions",
    "provenance": {
-    "kind": "1.6.2-console-avfx-export",
-    "source_commit": "128218b0025e4dd01af996e7b8839009783a90e8"
+    "kind": "export-authored",
+    "source_commit": "877ef14d5792f4cd1aad6fcda190ca2722af5da5"
    }
   },
   {
@@ -3477,12 +3477,13 @@
   },
   {
    "path": "meson.build",
-   "bytes": 35724,
-   "sha256": "edf62da25417cf2718b9d14354058aa2df1b15479bdb97c95deba27d32255668",
+   "bytes": 35728,
+   "sha256": "93c877429a3ecc3fe85492d4d528606031a81c0c1a915cd8c6d309418728fd06",
    "purpose": "client build description (export transform T1 applied)",
    "provenance": {
-    "kind": "accepted-1.6.2-export",
-    "source_commit": "4734f8b40110f838160f0769e3a43a12b3ab9130"
+    "kind": "1.6.2-HF1-export",
+    "source_commit": "877ef14d5792f4cd1aad6fcda190ca2722af5da5",
+    "transform": "T1"
    }
   },
   {
@@ -6888,12 +6889,13 @@
   },
   {
    "path": "src/client/vis_items.c",
-   "bytes": 131496,
-   "sha256": "d474e3b901b3bea2a877039968a0cac4417f5a3580bc69c0e3c61ac96eeb4d59",
+   "bytes": 131783,
+   "sha256": "a147310e4ff500bef42c2e88060cfa62e461881039a706c17fd858b9462c5570",
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
-    "kind": "accepted-1.6.1-HF5-export",
-    "source_commit": "cf1521f391fec6e9300281ac83d90eae3a8adf9a"
+    "kind": "pinned-commit",
+    "source_commit": "877ef14d5792f4cd1aad6fcda190ca2722af5da5",
+    "blob": "d9f58802940c376b06249a34befca3e89e55c92b"
    }
   },
   {
@@ -11788,6 +11790,17 @@
    "provenance": {
     "kind": "pinned-commit",
     "blob": "8282a8ee2e37aeabc6b44cb756057f70b32f9a54"
+   }
+  },
+  {
+   "path": "tools/test_player_body_colors.c",
+   "bytes": 6190,
+   "sha256": "796c3436f4f392a78452c7ecae3fde6b7c279a49c966158bd7fde7180071b92e",
+   "purpose": "standalone regression test for player model and body part colors",
+   "provenance": {
+    "kind": "pinned-commit",
+    "source_commit": "877ef14d5792f4cd1aad6fcda190ca2722af5da5",
+    "blob": "d7a80f497423d7578f3b5d401b4a336ba821e209"
    }
   },
   {

@@ -1,15 +1,10 @@
 # About this repository
 
-This repository is a clean developer copy of the accepted **Q2PRO-X 1.6.2 by
-ly** client source. It starts a new history; the internal development and
-recovery repositories remain authoritative and are not linked from here.
+This repository contains the **Q2PRO-X 1.6.2 HF1 by ly** client source. It has its own Git history. The export is based on source commit `877ef14d5792f4cd1aad6fcda190ca2722af5da5`.
 
-* Accepted 1.6.2 source commit: `128218b0025e4dd01af996e7b8839009783a90e8`.
-* Every file of this tree is listed in `EXPORT_MANIFEST.json` with size,
-  SHA-256, purpose and provenance (the source Git blob, an export transform,
-  or an export-authored file).
-* It is not a release: no new version, no binaries in Git. The release
-  assets hold reviewed resources and dependencies only.
+* `EXPORT_MANIFEST.json` records the size, SHA-256, purpose and provenance of each tracked file except the manifest itself.
+* Release assets supply the reviewed resources and dependencies. The repository excludes compiled client binaries.
+* HF1 changes player model color selection in `src/client/vis_items.c`. The test in `tools/test_player_body_colors.c` exercises both color modes and the skin fallback.
 
 ## Contents and replacements
 
@@ -45,15 +40,10 @@ new release asset, a rebuild from a fresh clone, and new release assets under
 a new tag when resources change. It is an explicit update, not a mirror; the
 history of this repository only grows.
 
-## Verification of this export
+## Verifying this export
 
-* Built from a fresh clone of this repository with the documented steps only;
-  no file of the internal trees was used (build graph audited).
-* Every non-built file of the assembled `dist\` equals the accepted 1.6.2
-  distribution (text files with line endings normalised).
-* The required-feature guard, the build-profile gates, the 32-bit helper gates
-  and the maintained checks in `tools/checks.json` pass.
-* Tree, history and both release assets (including nested PAK/ZIP members)
-  were scanned for credentials and private data before the first push.
+Use the [Windows build instructions](BUILD.md) and run `python tools/run_checks.py` from the repository root. The build checks the required features, build profile and 32-bit helpers. The source checks are listed in `tools/checks.json`.
+
+To run the additional HF1 regression test, compile `tools/test_player_body_colors.c` with the GCC command in its header and run the resulting executable. The test captures the colors that the client sends to the renderer.
 
 The FAQ source index records hashes of cited external documents. The portable checker resolves client references in this checkout and verifies that external citations belong to the reviewed reference index. The distribution embeds only player-facing fields.
