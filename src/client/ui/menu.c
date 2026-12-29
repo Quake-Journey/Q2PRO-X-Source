@@ -2060,6 +2060,9 @@ menuSound_t Menu_SetChoiceValue(menuSpinControl_t *s, int index)
 
 static int SpinControl_DoEnter(menuSpinControl_t *s)
 {
+    // A summary row opens its editor after the normal hit test and focus change.
+    if (s->generic.activate)
+        return s->generic.activate(&s->generic);
     int next = s->curvalue + 1;
     return Menu_SetChoiceValue(s, next >= s->numItems ? 0 : next);
 }
@@ -2072,7 +2075,7 @@ bool Menu_HasChoices(menuCommon_t *item)
         return ((menuAction_t *)item)->choice != ACTION_CHOICE_NONE && Menu_SoundItemAvailable(item);
     case MTYPE_SPINCONTROL: case MTYPE_BITFIELD: case MTYPE_PAIRS:
     case MTYPE_VALUES: case MTYPE_STRINGS: case MTYPE_TOGGLE:
-        return ((menuSpinControl_t *)item)->numItems > 0 && Menu_SoundItemAvailable(item);
+        return !item->activate && ((menuSpinControl_t *)item)->numItems > 0 && Menu_SoundItemAvailable(item);
     default: break;
     }
     return false;
@@ -2085,6 +2088,8 @@ SpinControl_DoSlide
 */
 static int SpinControl_DoSlide(menuSpinControl_t *s, int dir)
 {
+    if (s->generic.activate)
+        return QMS_NOTHANDLED;
     if (!s->numItems)
         return QMS_BEEP;
 

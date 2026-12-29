@@ -2320,6 +2320,9 @@ void VI_AddPlayerWeaponPartHighlight(const entity_t *original, int entnum, int w
     tint.flags = (tint.flags & ~(RF_VIS_SHELL | RF_VIS_COMBINED
                | RF_VIS_EMIT_COMBINED | RF_SHELL_MASK))
                | RF_TRANSLUCENT | RF_ENTITY_COLOR | RF_VIS_TINT;
+    // A held weapon is a separate, uniformly tinted mesh. Share the
+    // fullbright setting without assigning body-part weights to it.
+    tint.vis_part_bits = cl_vis_player_parts_fullbright && cl_vis_player_parts_fullbright->integer ? 1u : 0u;
     tint.rgba = weapon_color;
     tint.alpha = effective_alpha;
     tint.vis_bloom_gain = brightness * part_color_gain;

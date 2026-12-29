@@ -1,6 +1,6 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6.2 HF1 by ly",
+ "product": "Q2PRO-X 1.6.2 HF2 by ly",
  "note": "dist path <- repository path (from=repo) or build-directory path (from=build). Text files may differ from the shipped copies only in line endings (sha256_lf is over LF-normalised bytes). Generated from the accepted 1.6.2 distribution.",
  "files": [
   {

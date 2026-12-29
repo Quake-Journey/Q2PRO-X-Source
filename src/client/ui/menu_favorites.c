@@ -269,13 +269,13 @@ replay:;
         if (step + 1 == p->depth) {
             trace_pin = index;
             UI_TraceLink(favorite_trace_source,p->path[step].target);
-            if (!UI_OTXBookOpenTable(row)) UI_StartSound(Menu_SelectItem(owner));
+            UI_StartSound(Menu_SelectItem(owner));
             return;
         }
         // Script links are pure pushmenu commands. Native rows need their
         // callback to select the correct group, material or catalog object.
         if (UI_OTXBookTarget(row) || UI_CoveringsBookTarget(row) || UI_PersonalMenuLink(row)) {
-            if (!UI_OTXBookOpenTable(row)) Menu_SelectItem(owner);
+            Menu_SelectItem(owner);
         } else {
             UI_PushMenu(UI_FindMenu(p->path[step].target));
         }

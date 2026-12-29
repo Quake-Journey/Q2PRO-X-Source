@@ -750,12 +750,8 @@ static menuSound_t name_key(menuFrameWork_t *m, int key)
 {
     otx_page_t *p = (otx_page_t *)m;
     menuCommon_t *it = Menu_ItemAtCursor(m);
-    otx_row_t *row = it ? row_of(p, it) : NULL;
     if ((key == K_ENTER || key == K_KP_ENTER) && p->name_field && it == &p->name_field->generic)
         return act_name_save(&p->name_field->generic);
-    if ((key == K_ENTER || key == K_KP_ENTER || key == K_MOUSE1) && row && row->dyn == DYN_TABLE &&
-        !(it->flags & QMF_GRAYED))
-        return act_table(it);
     return QMS_NOTHANDLED;
 }
 
@@ -822,17 +818,6 @@ bool UI_OTXBookMatches(menuCommon_t *item, const menuFrameWork_t *next)
     return child->kind == PG_DOC && child->doc &&
            !strcmp(row->label_en, OJ_GetStr(child->doc, "id", "")) &&
            (item->activate != act_roster || child->entry == row->list_index);
-}
-
-bool UI_OTXBookOpenTable(menuCommon_t *item)
-{
-    if (!otx_book_row(item))
-        return false;
-    otx_row_t *row = row_of(page_of(item), item);
-    if (!row || row->dyn != DYN_TABLE)
-        return false;
-    UI_StartSound(act_table(item));
-    return true;
 }
 
 static menuSound_t act_preset_new(menuCommon_t *it)
@@ -1115,7 +1100,7 @@ static void doc_item(otx_page_t *p, const oj_node_t *item, int *count, int lo, i
     } else if (!strcmp(kind, "mapstyles") || !strcmp(kind, "maps")) {
         int i = param_for(p, item);
         if (i >= 0 && SLOT()) {
-            // label | summary of the list; Enter opens the table editor
+            // Use the two-column layout for a summary that opens an editor.
             const otx_param_t *par = &otx.params[i];
             char **n = strv_new(1), **r = strv_new(1), **v = strv_new(1), sum[160];
             table_summary(i, false, sum, sizeof(sum));
@@ -1129,10 +1114,11 @@ static void doc_item(otx_page_t *p, const oj_node_t *item, int *count, int lo, i
                 bind_common(row, i, item);
                 row->it->id = !strcmp(kind, "mapstyles");
                 row->dyn = DYN_TABLE;
+                row->it->activate = act_table;
                 Z_Free(row->it->status);
                 Z_Free(row->it->status_ru);
-                row->it->status = compose(OJ_Lang(par->help, false, ""), "Press Enter to edit the list.");
-                row->it->status_ru = compose(OJ_Lang(par->help, true, ""), "Enter - изменить список.");
+                row->it->status = compose(OJ_Lang(par->help, false, ""), "Click or press Enter to edit the list.");
+                row->it->status_ru = compose(OJ_Lang(par->help, true, ""), "Щёлкни по строке или нажми Enter, чтобы изменить список.");
             }
         }
     } else if (!strcmp(kind, "roster")) {

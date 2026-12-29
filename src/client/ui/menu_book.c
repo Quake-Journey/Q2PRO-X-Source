@@ -801,7 +801,7 @@ static void Book_Activate(const book_layout_t *layout, int index)
         Menu_SetFocus(item);
         book.drawer = book.focus;
         UI_TraceLink(Book_TraceSource,target);
-        if (!UI_OTXBookOpenTable(item)) UI_StartSound(Menu_SelectItem(owner));
+        UI_StartSound(Menu_SelectItem(owner));
         return;
     }
 }

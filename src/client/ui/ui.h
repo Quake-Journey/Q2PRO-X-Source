@@ -670,7 +670,6 @@ void UI_FavoritesInfo(void);
 const char *UI_OTXBookTarget(menuCommon_t *item);
 const char *UI_CoveringsBookTarget(const menuCommon_t *item);
 bool UI_OTXBookMatches(menuCommon_t *item, const menuFrameWork_t *next);
-bool UI_OTXBookOpenTable(menuCommon_t *item);
 bool UI_MenuBookKey(int key);
 const char *UI_PersonalMenuLink(const menuCommon_t *item);
 bool UI_PersonalAddKey(menuFrameWork_t *menu, int key);

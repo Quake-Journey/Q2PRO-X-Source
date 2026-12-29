@@ -24810,13 +24810,56 @@ static int avfx_warmup_build_keys_(glStateBits_t *out_bits, int cap, bool includ
      * BLOOM_GENERATE.  MD5 where the skeleton path runs; MD2/MD3, lerped and
      * still frames, for models without one.  The reflection keys above stay. */
     extern bool VI_PlayerPartTintWanted(void);
-    if (gl_static.use_gpu_lerp && VI_PlayerPartTintWanted()) {
+    if (VI_PlayerPartTintWanted()) {
         /* The last frame's fog and the fog the current inputs give the next
          * frame (equal, or both across a fog cvar flip; PUSH drops the twin). */
         const glStateBits_t fogs[2] = { active_world_fog, gl_world_fog_bits_now() };
         const glStateBits_t bloom = GLS_BLOOM_GENERATE | GLS_BLOOM_SHELL;
 
-        for (int f = 0; f < 2; f++) {
+        /* An attached weapon uses a uniform tint, not the body classifier.
+         * Its transparent pass does not write the opaque world's depth MRT.
+         * Warm both settings so toggling Fullbright needs no first-draw link.
+         * ANGLE without skeletal upload draws MD5 through the generic path. */
+        glStateBits_t layouts[4];
+        int num_layouts = 0;
+        if (gl_static.use_gpu_lerp) {
+            layouts[num_layouts++] = GLS_MESH_MD2;
+            layouts[num_layouts++] = GLS_MESH_MD2 | GLS_MESH_LERP;
+#if USE_MD5
+            if (gl_md5_use->integer)
+                layouts[num_layouts++] = (gl_config.caps & QGL_CAP_SKELETON_MASK)
+                    ? GLS_MESH_MD5 | GLS_MESH_LERP : 0;
+#endif
+        } else {
+            layouts[num_layouts++] = 0;
+        }
+
+        for (int i = 0; i < num_layouts; i++) {
+            const glStateBits_t layout = layouts[i];
+            const glStateBits_t shade = layout && gl_dotshading->integer ? GLS_MESH_SHADE : 0;
+            if (layout) {
+                /* Normal weapon mesh and its outline, before the tint. */
+                const glStateBits_t base = layout | GLS_INTENSITY_ENABLE | shade | active_world_bits;
+                PUSH(base);
+                PUSH(base | GLS_GLOWMAP_ENABLE);
+                PUSH(layout | active_world_fog);
+                PUSH(layout);
+            }
+            for (int f = 0; f < 2; f++) {
+                const glStateBits_t tint = layout | GLS_INTENSITY_ENABLE | fogs[f];
+                const glStateBits_t output = tint | (maybe_bloom ? bloom : 0);
+                PUSH(output);
+                PUSH(output | shade);
+                PUSH(output | shade | GLS_GLOWMAP_ENABLE);
+                if (maybe_bloom && !avfx_cvar_on_(bloom_cv)) {
+                    PUSH(tint);
+                    PUSH(tint | shade);
+                    PUSH(tint | shade | GLS_GLOWMAP_ENABLE);
+                }
+            }
+        }
+
+        for (int f = 0; gl_static.use_gpu_lerp && f < 2; f++) {
             const glStateBits_t part = GLS_INTENSITY_ENABLE | GLS_MESH_PART_TINT | fogs[f]
                                      | (gl_dotshading->integer ? GLS_MESH_SHADE : 0);
 

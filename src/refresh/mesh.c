@@ -581,6 +581,13 @@ static inline void q2prox_shape_deform_local(float *xyz)
 
 /* ---------------- end P2M-B helper block ---------------- */
 
+static bool fullbright_held_weapon(const entity_t *ent)
+{
+    return ent && ent->bloom_category == BLOOM_PLAYER_WEAPON
+        && (ent->flags & RF_VIS_TINT) && !(ent->flags & RF_VIS_SHELL)
+        && (ent->vis_part_bits & 1u);
+}
+
 static void setup_dotshading(void)
 {
     float cp, cy, sp, sy;
@@ -588,7 +595,7 @@ static void setup_dotshading(void)
 
     dotshading = false;
 
-    if (!gl_dotshading->integer)
+    if (!gl_dotshading->integer || fullbright_held_weapon(glr.ent))
         return;
 
     if (glr.ent->flags & (RF_SHELL_MASK | RF_VIS_SHELL | RF_TRACKER))
@@ -1158,7 +1165,7 @@ static bool player_skin_tint(const entity_t *ent)
  * skin's intensity/glow treatment on the generic (ANGLE CPU-tess) path. */
 static float player_highlight_material(const entity_t *ent)
 {
-    if (ent && (ent->flags & RF_VIS_PART_TINT))
+    if ((ent && (ent->flags & RF_VIS_PART_TINT)) || fullbright_held_weapon(ent))
         return -1.0f;
     return player_skin_tint(ent) ? 1.0f : 0.0f;
 }
@@ -5771,6 +5778,8 @@ void R_AvfxDrawDynamicReceiverReflections(bool water_mode)
 
 static bool q2prox_part_tint_force_white_(const entity_t *ent)
 {
+    if (fullbright_held_weapon(ent))
+        return true;
     return ent && (ent->flags & RF_VIS_PART_TINT)
         && ((ent->vis_part_bits & 1u)
             || (((ent->vis_part_bits >> 6) & 3u) != 0));
@@ -6364,7 +6373,7 @@ static void draw_alias_mesh(const model_t *model,
     int  lite_bits      = is_vis_overlay && gl_vis_overlay_lite
                           ? gl_vis_overlay_lite->integer : 0;
     bool strip_fog   = (lite_bits & 1)  != 0;
-    bool strip_glow  = (lite_bits & 2)  != 0;
+    bool strip_glow  = (lite_bits & 2)  != 0 || fullbright_held_weapon(glr.ent);
     bool strip_bloom = (lite_bits & 4)  != 0;
     bool strip_cel   = (lite_bits & 8)  != 0;
     bool strip_skin  = (lite_bits & 16) != 0 && is_vis_tint;

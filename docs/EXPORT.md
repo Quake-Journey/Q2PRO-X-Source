@@ -1,9 +1,10 @@
 # About this repository
 
-This repository contains the **Q2PRO-X 1.6.2 HF1 by ly** client source. It has its own Git history. The export is based on source commit `877ef14d5792f4cd1aad6fcda190ca2722af5da5`.
+This repository contains the **Q2PRO-X 1.6.2 HF2 by ly** client source. It has its own Git history. The export is based on source commit `6846713187c0c07d3b59334697e49e1c27b068fe`.
 
 * `EXPORT_MANIFEST.json` records the size, SHA-256, purpose and provenance of each tracked file except the manifest itself.
 * Release assets supply the reviewed resources and dependencies. The repository excludes compiled client binaries.
+* HF2 applies **Fullbright colors** to held weapons in **Model parts**. The OpenTDM-X rotation and per-map style editors use the same activation path for a mouse click and Enter.
 * HF1 changes player model color selection in `src/client/vis_items.c`. The test in `tools/test_player_body_colors.c` exercises both color modes and the skin fallback.
 
 ## Contents and replacements

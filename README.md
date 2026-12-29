@@ -1,6 +1,8 @@
-# Q2PRO-X 1.6.2 HF1 — source
+# Q2PRO-X 1.6.2 HF2 — source
 
-This repository contains the Windows x64 source of **Q2PRO-X 1.6.2 HF1 by ly**. The client extends Q2PRO with GL/GLES rendering (WGL and ANGLE/EGL), AVFX, contact effects, HUD and menus, OpenAL sound with a 32-bit bridge, LiveKit voice chat, online music via FFmpeg, demo browsing and playback, game statistics and the local game module.
+This repository contains the Windows x64 source of **Q2PRO-X 1.6.2 HF2 by ly**. The client extends Q2PRO with GL/GLES rendering (WGL and ANGLE/EGL), AVFX, contact effects, HUD and menus, OpenAL sound with a 32-bit bridge, LiveKit voice chat, online music via FFmpeg, demo browsing and playback, game statistics and the local game module.
+
+In HF2, **Fullbright colors** in **Model parts** applies the selected color to weapons held by other players. Turn it off to keep the weapon texture. In the OpenTDM-X menu, a single click opens the map rotation or per-map style editor. **Back** returns to the previous page without reopening the editor.
 
 HF1 fixes the colors of player bodies left behind after respawning. Both Model and Model parts now use the displayed player model when the body receives a new entity number. The standalone regression test is in [tools/test_player_body_colors.c](tools/test_player_body_colors.c).
 
