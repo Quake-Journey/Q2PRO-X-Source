@@ -1,6 +1,6 @@
 # About this repository
 
-This repository contains the **Q2PRO-X 1.6.2 HF2 by ly** client source. It has its own Git history. The export is based on source commit `6846713187c0c07d3b59334697e49e1c27b068fe`.
+This repository contains the **Q2PRO-X 1.6.2 HF2 by ly** client source. It has its own Git history. The export is based on source commit `5e1ef291125f5ce5e4212a38b89e94163c0809e4`.
 
 * `EXPORT_MANIFEST.json` records the size, SHA-256, purpose and provenance of each tracked file except the manifest itself.
 * Release assets supply the reviewed resources and dependencies. The repository excludes compiled client binaries.

@@ -1,7 +1,7 @@
 {
  "format": 1,
  "product": "Q2PRO-X 1.6.2 HF2 by ly",
- "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+ "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
  "note": "Developer export of the client source. The manifest covers every tracked file except itself. Sizes and SHA-256 refer to checkout bytes with repository line endings.",
  "files": [
   {
@@ -457,7 +457,7 @@
    "purpose": "export-authored developer file",
    "provenance": {
     "kind": "export-authored",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe"
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4"
    }
   },
   {
@@ -467,7 +467,7 @@
    "purpose": "export-authored developer file",
    "provenance": {
     "kind": "export-authored",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe"
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4"
    }
   },
   {
@@ -2030,11 +2030,11 @@
   {
    "path": "docs/EXPORT.md",
    "bytes": 4190,
-   "sha256": "e66b6ed5e49ae4ef8a47ca8b1777b2f889305244e500eb5f686f9a849c07cf76",
+   "sha256": "23652906f18e006b11487149f2fb7401c3862389b03ce737797844b9cb2c6340",
    "purpose": "developer export scope, source revision and verification instructions",
    "provenance": {
     "kind": "export-authored",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe"
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4"
    }
   },
   {
@@ -3482,7 +3482,7 @@
    "purpose": "client build description (export transform T1 applied)",
    "provenance": {
     "kind": "1.6.2-HF2-export",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "transform": "T1"
    }
   },
@@ -6484,7 +6484,7 @@
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
     "kind": "pinned-commit",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "blob": "7cbaa47ff6bf370a6657c831632e8ce6e29c7e86"
    }
   },
@@ -6495,7 +6495,7 @@
    "purpose": "HF7 menu navigation source",
    "provenance": {
     "kind": "pinned-commit",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "blob": "a61ddcbd9d65fda56c427b1edac63b968b21e661"
    }
   },
@@ -6516,7 +6516,7 @@
    "purpose": "HF7 menu navigation source",
    "provenance": {
     "kind": "pinned-commit",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "blob": "afaabb3eaa0cbee374f1ec5975afa5e2b51be638"
    }
   },
@@ -6667,7 +6667,7 @@
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
     "kind": "pinned-commit",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "blob": "fd61f36a9d06f4a80dffc910ae267e67a18be06d"
    }
   },
@@ -6858,7 +6858,7 @@
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
     "kind": "pinned-commit",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "blob": "2c5a66cae12a83a1428b269ffa8b3a4f6d844ff3"
    }
   },
@@ -6899,7 +6899,7 @@
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
     "kind": "pinned-commit",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "blob": "b79d86702dcf823cc0cbe28de9990f49a1fbc207"
    }
   },
@@ -8880,7 +8880,7 @@
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
     "kind": "pinned-commit",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "blob": "fc1a9a6896a4c3a9b829284af94dadf7d845580b"
    }
   },
@@ -8921,7 +8921,7 @@
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
     "kind": "pinned-commit",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe",
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
     "blob": "92cb07af52b6e94807311a1c7e15acc05eedcc7d"
    }
   },
@@ -11396,12 +11396,13 @@
   },
   {
    "path": "tools/check_visibility_bloom_pipeline.py",
-   "bytes": 10579,
-   "sha256": "b7065822f37573ccc6efdeb219685c9cfbbc3b44e2bef3569e852a15bdbf676e",
+   "bytes": 11405,
+   "sha256": "07bf1d4c4103acc1e1f2f41e60bfbe848be484365879f26d2364173edd761d32",
    "purpose": "maintained check (passes from this repository)",
    "provenance": {
     "kind": "pinned-commit",
-    "blob": "2835eeccf38c959dfe3b22ae0b8a96f6673b1fe5"
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
+    "blob": "0da367ac78d48d4d8a0cb5c181e56d6d797912fd"
    }
   },
   {
@@ -11776,7 +11777,7 @@
    "purpose": "Windows distribution layout and pinned resource hashes",
    "provenance": {
     "kind": "export-authored",
-    "source_commit": "6846713187c0c07d3b59334697e49e1c27b068fe"
+    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4"
    }
   },
   {

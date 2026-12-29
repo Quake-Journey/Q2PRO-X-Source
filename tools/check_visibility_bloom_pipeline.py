@@ -70,6 +70,8 @@ static int checks,failures;
 '''
     code += function(texture, 'GL_PostProcFloatActive') + '\n'
     code += function(texture, 'GL_InitPostProcTexture') + '\n'
+    code += function(mesh, 'fullbright_held_weapon') + '\n'
+    code += function(mesh, 'q2prox_part_tint_force_white_') + '\n'
     code += function(mesh, 'player_skin_tint') + '\n'
     code += function(mesh, 'player_highlight_material') + '\n'
     # gl_modulate_group_* (2026-10-31): the same draw-local block scales the
@@ -116,6 +118,17 @@ static float routed_glow(model_group_t group,float gain,bool glowmap){
  return bucket_glow(ov.bloom_gain*GL_ModelGroupFactor(ov.model_group));
 }
 int main(void){
+ entity_t held={.flags=RF_TRANSLUCENT|RF_VIS_TINT,.bloom_category=BLOOM_PLAYER_WEAPON};
+ CHECK(player_highlight_material(&held)==0 && !q2prox_part_tint_force_white_(&held));
+ held.vis_part_bits=1;
+ CHECK(player_highlight_material(&held)==-1 && q2prox_part_tint_force_white_(&held));
+ held.bloom_category=BLOOM_MODELS;
+ CHECK(player_highlight_material(&held)==0 && !q2prox_part_tint_force_white_(&held));
+ held.bloom_category=BLOOM_PLAYER_WEAPON;
+ held.flags=RF_TRANSLUCENT|RF_VIS_TINT|RF_VIS_SHELL;
+ CHECK(player_highlight_material(&held)==0 && !q2prox_part_tint_force_white_(&held));
+ held.flags=RF_TRANSLUCENT;
+ CHECK(player_highlight_material(&held)==0 && !q2prox_part_tint_force_white_(&held));
  gl_static.model_group_factor[MODEL_GROUP_PLAYER_CORPSES]=0.5f;
  uint64_t flags[]={0,RF_VIS_SHELL,RF_VIS_TINT,RF_VIS_PART_TINT,RF_SHELL_RED,RF_AVFX_FORCE_BLOOM,RF_VIS_TINT|RF_VIS_SHELL,RF_VIS_TINT|RF_VIS_PART_TINT};
  for(int n=0;n<q_countof(flags);n++)for(int j=0;j<3;j++)for(int player=0;player<2;player++){
