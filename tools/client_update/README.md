@@ -1,6 +1,12 @@
 # Q2PRO-X client updates for Windows x64
 
-The HF3 client checks the latest published stable GitHub Release in [Quake-Journey/Q2PRO-X-Updates](https://github.com/Quake-Journey/Q2PRO-X-Updates). The first public update is planned for 1.6.1 HF4. The menu uses the Q2PRO-X interface language. Automatic updates are off by default.
+The client checks the latest published stable GitHub Release in [Quake-Journey/Q2PRO-X-Updates](https://github.com/Quake-Journey/Q2PRO-X-Updates). The menu uses the Q2PRO-X interface language. Automatic updates are off by default.
+
+## Concurrent checks in 1.6.2 HF3
+
+One writer per installation downloads and applies an update. Opening the menu during an automatic update shows the current download, including its version, progress and release notes. The window asks the player to close the game when the package is ready. A second manual check brings the original window back. The lock file can remain on disk when idle. Its open handle identifies the current writer. With a legacy writer the window displays a generic busy message.
+
+The new interface becomes available after installing HF3. An earlier client uses its own updater for that first installation.
 
 ## Preparing a release
 

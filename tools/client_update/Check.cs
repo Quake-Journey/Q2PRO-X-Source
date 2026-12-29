@@ -17,8 +17,48 @@ namespace Q2ProX.Update
         static void Main(string[] args)
         {
             string root = Path.GetFullPath(args[0]);
+            if (args.Length == 2 && args[1] == "observe") {
+                var state = UpdateChannel.Read(root);
+                if (state == null || state.Tag != "v1.6.2-hf1" || state.Step != UpdateChannel.Ready ||
+                    UpdateChannel.Claim(root) != null) Environment.Exit(3);
+                return;
+            }
             if (Directory.Exists(root)) throw new IOException("Fresh directory required");
             Directory.CreateDirectory(root);
+            // The updater must observe the version that owns the transaction, even if Latest changes.
+            string other = Path.Combine(root, "second install");
+            Directory.CreateDirectory(other);
+            using (var owner = UpdateChannel.Claim(root)) {
+                Require(owner != null, "writer");
+                owner.Publish("v1.6.2-hf1", 37);
+                Require(UpdateChannel.Claim(root) == null, "no second writer");
+                Require(UpdateChannel.Claim(root) == null, "no duplicate after repeat click");
+                using (var independent = UpdateChannel.Claim(other)) {
+                    Require(independent != null, "independent installation");
+                    independent.Publish("v1.6.2-hf2", UpdateChannel.Ready);
+                    var otherState = UpdateChannel.Read(other);
+                    Require(otherState.Tag == "v1.6.2-hf2" && otherState.Step == UpdateChannel.Ready, "independent status");
+                }
+                var busy = UpdateChannel.Read(root);
+                Require(busy != null && busy.Tag == "v1.6.2-hf1" && busy.Step == 37, "observe actual release");
+                Require(busy.Text(true).Contains("37%") && busy.Text(false).Contains("37%"), "localized progress");
+                owner.Publish("v1.6.2-hf1", UpdateChannel.Ready);
+                Require(UpdateChannel.Read(root).Text(true).Contains("Закрой"), "waiting for exit");
+                using (var child=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    System.Reflection.Assembly.GetExecutingAssembly().Location, "\"" + root + "\" observe") {
+                        CreateNoWindow=true,UseShellExecute=false })) {
+                    Require(child.WaitForExit(10000) && child.ExitCode == 0, "observer process");
+                }
+            }
+            Require(UpdateChannel.Read(root) == null, "stale file is idle");
+            string guard = Path.Combine(root, ".q2prox-update", "writer.lock");
+            using (var old = File.Open(guard, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) {
+                var oldState=UpdateChannel.Read(root);
+                Require(oldState != null && oldState.Tag == null && UpdateChannel.Claim(root) == null, "older updater");
+            }
+            using (var retry = UpdateChannel.Claim(root)) Require(retry != null, "retry after interrupted update");
+            Require(UpdateChannel.Read(root) == null, "no stale status");
+            Console.WriteLine("PASS cross-process version, repeated clicks, progress RU/EN, release, legacy writer, isolation, retry");
             string job = Path.Combine(root, "transaction"), zip = Path.Combine(root, "fixture.zip");
             Directory.CreateDirectory(job);
             string exe = Path.Combine(root, "Q2PRO-X.exe");

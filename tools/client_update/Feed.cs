@@ -73,23 +73,38 @@ namespace Q2ProX.Update
             throw new IOException("HTTP redirects");
         }
 
-        static long Copy(Stream input, Stream output, long max)
+        static long Copy(Stream input, Stream output, long max, Action<int> progress = null)
         {
             byte[] buf = new byte[65536];
             long total = 0;
+            int last = -1;
             int n;
             while ((n = input.Read(buf, 0, buf.Length)) > 0) {
                 total += n;
                 if (total > max) throw new InvalidDataException("Size limit");
                 output.Write(buf, 0, n);
+                if (progress != null) {
+                    int percent = (int)(total * 100 / max);
+                    if (percent != last) progress(last = percent);
+                }
             }
             return total;
         }
 
-        public static Release Latest()
+        public static Release Latest() { return Fetch(Api); }
+
+        public static Release Published(string tag)
+        {
+            VersionOf(tag);
+            var found = Fetch("https://api.github.com/repos/" + Repo + "/releases/tags/" + Uri.EscapeDataString(tag));
+            if (found != null && found.tag_name != tag) throw new InvalidDataException("Release tag");
+            return found;
+        }
+
+        static Release Fetch(string uri)
         {
             try {
-                using (HttpWebResponse response = Open(new Uri(Api)))
+                using (HttpWebResponse response = Open(new Uri(uri)))
                 using (MemoryStream data = new MemoryStream()) {
                     Copy(response.GetResponseStream(), data, 1024 * 1024);
                     Release r = new JavaScriptSerializer().Deserialize<Release>(Encoding.UTF8.GetString(data.ToArray()));
@@ -116,7 +131,7 @@ namespace Q2ProX.Update
             using (Stream f = File.OpenRead(path)) return Hash(f);
         }
 
-        public static void Download(Release r, Asset a, Stream dest, long limit)
+        public static void Download(Release r, Asset a, Stream dest, long limit, Action<int> progress = null)
         {
             Uri url = new Uri(a.browser_download_url);
             string expected = "/" + Repo + "/releases/download/" + r.tag_name + "/" + a.name;
@@ -124,7 +139,7 @@ namespace Q2ProX.Update
                 a.size <= 0 || a.size > limit || a.digest == null ||
                 !Regex.IsMatch(a.digest, "^sha256:[a-f0-9]{64}$")) throw new InvalidDataException(a.name);
             using (HttpWebResponse res = Open(url)) {
-                if (Copy(res.GetResponseStream(), dest, a.size) != a.size) throw new EndOfStreamException(a.name);
+                if (Copy(res.GetResponseStream(), dest, a.size, progress) != a.size) throw new EndOfStreamException(a.name);
             }
             dest.Position = 0;
             if ("sha256:" + Hash(dest) != a.digest) throw new InvalidDataException("SHA-256: " + a.name);

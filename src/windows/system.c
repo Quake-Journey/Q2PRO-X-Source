@@ -917,7 +917,7 @@ void Sys_ClientUpdate(bool manual, bool automatic, bool russian)
     if (sscanf(BRAND_VERSION, "%d.%d.%d HF%d", &major, &minor, &patch, &hf) < 3)
         return;
     if (swprintf(cmd, q_countof(cmd), L"\"%ls\" %ls %ls %d.%d.%d-hf%d", path,
-                 recovery ? L"recover" : manual ? L"manual" : L"auto",
+                 manual ? L"manual" : recovery ? L"recover" : L"auto",
                  russian ? L"ru" : L"en", major, minor, patch, hf) < 0)
         return;
     STARTUPINFOW si = { sizeof(si) };

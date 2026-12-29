@@ -1,7 +1,7 @@
 {
  "format": 1,
- "product": "Q2PRO-X 1.6.2 HF2 by ly",
- "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
+ "product": "Q2PRO-X 1.6.2 HF3 by ly",
+ "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13",
  "note": "Developer export of the client source. The manifest covers every tracked file except itself. Sizes and SHA-256 refer to checkout bytes with repository line endings.",
  "files": [
   {
@@ -452,22 +452,22 @@
   },
   {
    "path": "README.md",
-   "bytes": 3709,
-   "sha256": "8ab8c83def7472ea65e8064f58bb343832ee4b6464efa461005e1822d6c0fa8a",
+   "bytes": 3960,
+   "sha256": "41f694972aad1fb544483f2217b3b550861b8be690598f3c0bd5f4357fe471ea",
    "purpose": "export-authored developer file",
    "provenance": {
     "kind": "export-authored",
-    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4"
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13"
    }
   },
   {
    "path": "README_RU.md",
-   "bytes": 2475,
-   "sha256": "b3ff86547438086ffa2273bbb63525a1d1e221960b1ebcc7feb05441329332e9",
+   "bytes": 2888,
+   "sha256": "6e7e7f46002f4945e4cd1a1dafcd7edd5035226ea26a03ec793f1e489a88c1cc",
    "purpose": "export-authored developer file",
    "provenance": {
     "kind": "export-authored",
-    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4"
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13"
    }
   },
   {
@@ -2029,12 +2029,12 @@
   },
   {
    "path": "docs/EXPORT.md",
-   "bytes": 4190,
-   "sha256": "23652906f18e006b11487149f2fb7401c3862389b03ce737797844b9cb2c6340",
+   "bytes": 4292,
+   "sha256": "735a38c6915f696559ee69fd75f66ee206f8c214634a221c7e4bd8e91a964a02",
    "purpose": "developer export scope, source revision and verification instructions",
    "provenance": {
     "kind": "export-authored",
-    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4"
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13"
    }
   },
   {
@@ -3478,11 +3478,11 @@
   {
    "path": "meson.build",
    "bytes": 35728,
-   "sha256": "07638b32c2a2d993c04131dc2bff2d20e99d55f6a173c771296e9ae0c1c0c30a",
+   "sha256": "c167040cd7c2154f353bde9705242ffeaf607dd3884194ced808fb3df52d4956",
    "purpose": "client build description (export transform T1 applied)",
    "provenance": {
-    "kind": "1.6.2-HF2-export",
-    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4",
+    "kind": "1.6.2-HF3-export",
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13",
     "transform": "T1"
    }
   },
@@ -9808,11 +9808,12 @@
   {
    "path": "src/windows/system.c",
    "bytes": 41522,
-   "sha256": "220fb2c59358c4a3657eaf5544515fba6f717278d4c302d948251b8349782226",
+   "sha256": "1375383fa548904bcf85cd52eea070f6f4a799152e32e7cb3b9769d447dd29b4",
    "purpose": "client, renderer, sound, network, platform, UI, AVFX, local game module and helper sources",
    "provenance": {
-    "kind": "accepted-1.6.1-HF3-export",
-    "source_commit": "5e9813668eb2a221889ebbd11c43306b0dd18060"
+    "kind": "pinned-commit",
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13",
+    "blob": "a01bc4f5a99f97a1fec2284d840113904e5a8dc8"
    }
   },
   {
@@ -11416,22 +11417,24 @@
   },
   {
    "path": "tools/client_update/Check.cs",
-   "bytes": 3408,
-   "sha256": "add2a7d369e0db73bb0d122275d61067f84278686be7dab418187ecca8ca4053",
+   "bytes": 6367,
+   "sha256": "d9c3ca69cb92be02f49d088c08899921ffe038bc05a5443e4d00809df9577aa3",
    "purpose": "Build tools",
    "provenance": {
-    "kind": "accepted-1.6.1-HF3-export",
-    "source_commit": "5e9813668eb2a221889ebbd11c43306b0dd18060"
+    "kind": "pinned-commit",
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13",
+    "blob": "a8e0d2bfb958626f8c42e97bdee9769409954747"
    }
   },
   {
    "path": "tools/client_update/Feed.cs",
-   "bytes": 5956,
-   "sha256": "6c3d23314a654e3348b09f7f08ec22921efb5383755dcc973ddb662c450edb76",
+   "bytes": 6650,
+   "sha256": "595144081aa43d088bd5877011a45d0dbe002623ef9284c8dd5cb1a8daacdfc5",
    "purpose": "Build tools",
    "provenance": {
-    "kind": "accepted-1.6.1-HF3-export",
-    "source_commit": "5e9813668eb2a221889ebbd11c43306b0dd18060"
+    "kind": "pinned-commit",
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13",
+    "blob": "def6601c32dc9529f0c1b138555275c577ba011e"
    }
   },
   {
@@ -11446,22 +11449,24 @@
   },
   {
    "path": "tools/client_update/Program.cs",
-   "bytes": 9320,
-   "sha256": "39315ad2c7af2e2ef8a2c789e90a04756dc436a62b47eea96f6f99dd4c979c63",
+   "bytes": 23719,
+   "sha256": "5de944192c44c636ea19fc4bbbba411103c817a5d0c3708f85eb1e9cab45c578",
    "purpose": "Build tools",
    "provenance": {
-    "kind": "accepted-1.6.1-HF3-export",
-    "source_commit": "5e9813668eb2a221889ebbd11c43306b0dd18060"
+    "kind": "pinned-commit",
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13",
+    "blob": "c8c4a4a732a5f8a61afc89ff711f0a5d054fd25e"
    }
   },
   {
    "path": "tools/client_update/README.md",
-   "bytes": 2014,
-   "sha256": "d67e3793889938c6cc5551dc3428205f543d5ba0b3282ebf3923b8571563e628",
+   "bytes": 2590,
+   "sha256": "f9645d1b7e0070c1b51df7bbe4016e226e360371964aa41c1298671332904f29",
    "purpose": "Build tools",
    "provenance": {
-    "kind": "accepted-1.6.1-HF3-export",
-    "source_commit": "5e9813668eb2a221889ebbd11c43306b0dd18060"
+    "kind": "pinned-commit",
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13",
+    "blob": "c18c6d0baeb523d06e7958b272f6873fc1cc4b60"
    }
   },
   {
@@ -11476,12 +11481,13 @@
   },
   {
    "path": "tools/client_update/check.ps1",
-   "bytes": 773,
-   "sha256": "105f16e845a5ee71a1690db0e3c6e50f0dbfa801d00e692aec9690f595ac5076",
+   "bytes": 879,
+   "sha256": "81b8d3262956d22b88281e3bb8057b1c67f1ebb56f925e04801e1c2038540422",
    "purpose": "Build tools",
    "provenance": {
-    "kind": "accepted-1.6.1-HF3-export",
-    "source_commit": "5e9813668eb2a221889ebbd11c43306b0dd18060"
+    "kind": "pinned-commit",
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13",
+    "blob": "a19126e6e59a5189a045b8caf26369a866fb3f06"
    }
   },
   {
@@ -11773,11 +11779,11 @@
   {
    "path": "tools/runtime_layout.json",
    "bytes": 84796,
-   "sha256": "38dd1a76ef9bacbd9d48ddfc2b46be9f236ddeb82a8f963b5c84c00f4a1cdef7",
+   "sha256": "e97bfebbbad5f9b5cb0325089ccaa1d226bdf6415bf740a126b3f4384f313b28",
    "purpose": "Windows distribution layout and pinned resource hashes",
    "provenance": {
     "kind": "export-authored",
-    "source_commit": "5e1ef291125f5ce5e4212a38b89e94163c0809e4"
+    "source_commit": "934d447a2fdbbb91ad4b75a39dea54f70a45cc13"
    }
   },
   {
